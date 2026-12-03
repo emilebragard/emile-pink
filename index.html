@@ -168,14 +168,17 @@ footer a{color:var(--orange)}
   ];
   const wall = document.getElementById('wall');
   wall.style.position = 'relative';
-  // Each page load drops the stickers somewhere random on the wall: on photos or blank wall, never on text or each other.
+  // Each page load drops the stickers somewhere random on blank wall: never on text, photos, the sticker of the month or each other.
+  // If a screen has no blank spot big enough, the sticker goes in a row under everything instead.
   const phone = matchMedia('(max-width:600px)'), narrow = matchMedia('(max-width:1000px)');
-  const TEXT = 'h2, p, .junk:not([hidden]), button, figcaption';
+  const KEEP_CLEAR = 'h2, p, .junk:not([hidden]), button, .photos img, .sotm';
   const drags = [];
   const hit = (a, b) => a.l < b.r && a.r > b.l && a.t < b.b && a.b > b.t;
   const place = () => {
-    const w = wall.getBoundingClientRect();
-    const taken = [...wall.querySelectorAll(TEXT)].filter(e => !e.closest('.drag')).map(e => {
+    wall.style.paddingBottom = '';
+    const w = wall.getBoundingClientRect(), pad = parseFloat(getComputedStyle(wall).paddingBottom);
+    let rowX = 12, rowY = w.height - pad + 10, rowH = 0;
+    const taken = [...wall.querySelectorAll(KEEP_CLEAR)].filter(e => !e.closest('.drag')).map(e => {
       const r = e.getBoundingClientRect();
       return { l: r.left - w.left - 8, r: r.right - w.left + 8, t: r.top - w.top - 8, b: r.bottom - w.top + 8 };
     }).filter(r => r.r > r.l + 16);
@@ -184,11 +187,21 @@ footer a{color:var(--orange)}
       if (d.dataset.moved) return;
       const sh = shapes[k], h = sh.h * (phone.matches ? .6 : narrow.matches ? .8 : 1), wd = h * sh.ratio;
       const a = sh.rot * Math.PI / 180, bw = wd * Math.abs(Math.cos(a)) + h * Math.abs(Math.sin(a)), bh = wd * Math.abs(Math.sin(a)) + h * Math.abs(Math.cos(a));
-      let box;
-      for (let tries = 0; tries < 400; tries++) {
+      let box = null;
+      for (let tries = 0; tries < 600 && !box; tries++) {
         const cx = bw / 2 + 6 + Math.random() * (w.width - bw - 12), cy = bh / 2 + 6 + Math.random() * (w.height - bh - 12);
-        box = { l: cx - bw / 2, r: cx + bw / 2, t: cy - bh / 2, b: cy + bh / 2, cx, cy };
-        if (!taken.some(t => hit(box, t))) break;
+        const b = { l: cx - bw / 2, r: cx + bw / 2, t: cy - bh / 2, b: cy + bh / 2, cx, cy };
+        if (!taken.some(t => hit(b, t))) box = b;
+      }
+      if (!box) {
+        for (;;) {
+          if (rowX + bw > w.width - 12) { rowX = 12; rowY += Math.max(rowH, 20) + 12; rowH = 0; }
+          box = { l: rowX, r: rowX + bw, t: rowY, b: rowY + bh, cx: rowX + bw / 2, cy: rowY + bh / 2 };
+          if (!taken.some(t => hit(box, t))) break;
+          rowX += 16;
+        }
+        rowX += bw + 14 + Math.random() * 20; rowH = Math.max(rowH, bh);
+        wall.style.paddingBottom = Math.max(pad, rowY + rowH + 16 - (w.height - pad)) + 'px';
       }
       taken.push(box);
       d.style.height = h + 'px';
