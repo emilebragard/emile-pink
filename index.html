@@ -48,6 +48,7 @@ h1 .dot{color:var(--ink)!important;-webkit-text-stroke:0;text-shadow:none}
 .photos{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:8px}
 .photos img{display:block;width:100%;height:auto;border:8px solid #fff;outline:2px solid var(--ink);box-shadow:4px 6px 0 rgba(42,8,56,.35);transition:transform .3s}
 .photos img:first-child{transform:rotate(-3deg)}.photos img:last-child{transform:rotate(2.5deg) translateY(14px)}
+.photos.trio img:first-child{grid-row:span 2;align-self:center}.photos.trio img:nth-child(2){transform:rotate(1.5deg)}.photos.trio img:hover{transform:rotate(0) scale(1.04)}
 .photos img:hover{transform:rotate(0) scale(1.04);position:relative;z-index:3}
 .sotm{margin:0;width:min(270px,100%);text-align:center;background:var(--orange);border:3px solid var(--ink);border-radius:36px;padding:18px 18px 12px;transform:rotate(-3deg);box-shadow:5px 6px 0 rgba(42,8,56,.35);transition:transform .3s}
 .sotm:hover{transform:rotate(1deg) scale(1.03)}
@@ -88,6 +89,15 @@ footer a{color:var(--orange)}
 
   <section class="feed" aria-label="Recent adventures">
     <h2 class="stream">recent adventures</h2>
+
+    <article class="post" id="day-1-pch">
+      <h2>Day 1 - PCH Exploration</h2>
+      <div class="photos trio">
+        <img src="adventures/day-1-pch-waterfall.webp" width="786" height="1048" loading="lazy" alt="Twin waterfalls pouring down a mossy rock face into a clear green pool, with a big grey boulder in the foreground.">
+        <img src="adventures/day-1-pch-cove.webp" width="1200" height="901" loading="lazy" alt="Looking down from a cliff at a turquoise cove: a waterfall spills onto a sandy beach, kelp in the water, cypress trees on the rocks and grey ocean to the horizon.">
+        <img src="adventures/day-1-pch-van-window.webp" width="1200" height="901" loading="lazy" alt="A foggy ocean shoreline seen through the van's side window, past a strip of green scrub, a boardwalk and a bench, with the van's counter at the edge of the frame.">
+      </div>
+    </article>
 
     <article class="post" id="2026-06-13-van">
       <h2>Van Build Complete, the Journey Begins!</h2>
