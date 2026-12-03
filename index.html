@@ -168,45 +168,42 @@ footer a{color:var(--orange)}
   ];
   const wall = document.getElementById('wall');
   wall.style.position = 'relative';
-  // Each page load drops the stickers somewhere random on blank wall: never on text, photos, the sticker of the month or each other.
-  // If a screen has no blank spot big enough, the sticker goes in a row under everything instead.
+  // Each page load drops the stickers somewhere random among the page's own content (no space added for them):
+  // never on text, photos, the sticker of the month or each other. Where a gap is too small, a sticker shrinks to fit.
   const phone = matchMedia('(max-width:600px)'), narrow = matchMedia('(max-width:1000px)');
   const KEEP_CLEAR = 'h2, p, .junk:not([hidden]), button, .photos img, .sotm';
   const drags = [];
   const hit = (a, b) => a.l < b.r && a.r > b.l && a.t < b.b && a.b > b.t;
+  const area = (a, b) => Math.max(0, Math.min(a.r, b.r) - Math.max(a.l, b.l)) * Math.max(0, Math.min(a.b, b.b) - Math.max(a.t, b.t));
   const place = () => {
-    wall.style.paddingBottom = '';
-    const w = wall.getBoundingClientRect(), pad = parseFloat(getComputedStyle(wall).paddingBottom);
-    let rowX = 12, rowY = w.height - pad + 10, rowH = 0;
+    const w = wall.getBoundingClientRect(), cs = getComputedStyle(wall);
+    const top = parseFloat(cs.paddingTop), bottom = w.height - parseFloat(cs.paddingBottom) * .5;
+    const gap = phone.matches ? 4 : 8;
     const taken = [...wall.querySelectorAll(KEEP_CLEAR)].filter(e => !e.closest('.drag')).map(e => {
       const r = e.getBoundingClientRect();
-      return { l: r.left - w.left - 8, r: r.right - w.left + 8, t: r.top - w.top - 8, b: r.bottom - w.top + 8 };
+      return { l: r.left - w.left - gap, r: r.right - w.left + gap, t: r.top - w.top - gap, b: r.bottom - w.top + gap };
     }).filter(r => r.r > r.l + 16);
     drags.forEach(d => { if (d.dataset.moved) { const r = d.getBoundingClientRect(); taken.push({ l: r.left - w.left, r: r.right - w.left, t: r.top - w.top, b: r.bottom - w.top }); } });
     drags.forEach((d, k) => {
       if (d.dataset.moved) return;
-      const sh = shapes[k], h = sh.h * (phone.matches ? .6 : narrow.matches ? .8 : 1), wd = h * sh.ratio;
-      const a = sh.rot * Math.PI / 180, bw = wd * Math.abs(Math.cos(a)) + h * Math.abs(Math.sin(a)), bh = wd * Math.abs(Math.sin(a)) + h * Math.abs(Math.cos(a));
-      let box = null;
-      for (let tries = 0; tries < 600 && !box; tries++) {
-        const cx = bw / 2 + 6 + Math.random() * (w.width - bw - 12), cy = bh / 2 + 6 + Math.random() * (w.height - bh - 12);
-        const b = { l: cx - bw / 2, r: cx + bw / 2, t: cy - bh / 2, b: cy + bh / 2, cx, cy };
-        if (!taken.some(t => hit(b, t))) box = b;
-      }
-      if (!box) {
-        for (;;) {
-          if (rowX + bw > w.width - 12) { rowX = 12; rowY += Math.max(rowH, 20) + 12; rowH = 0; }
-          box = { l: rowX, r: rowX + bw, t: rowY, b: rowY + bh, cx: rowX + bw / 2, cy: rowY + bh / 2 };
-          if (!taken.some(t => hit(box, t))) break;
-          rowX += 16;
+      const sh = shapes[k], base = sh.h * (phone.matches ? .6 : narrow.matches ? .8 : 1), a = sh.rot * Math.PI / 180;
+      let pick = null, best = null;
+      for (const scale of [1, .9, .8, .7, .6, .5]) {
+        const h = base * scale, wd = h * sh.ratio;
+        const bw = wd * Math.abs(Math.cos(a)) + h * Math.abs(Math.sin(a)), bh = wd * Math.abs(Math.sin(a)) + h * Math.abs(Math.cos(a));
+        for (let tries = 0; tries < 400 && !pick; tries++) {
+          const peek = phone.matches ? bw * .3 : 0, cx = bw / 2 + 4 - peek + Math.random() * (w.width - bw - 8 + 2 * peek), cy = top + bh / 2 + Math.random() * (bottom - top - bh);
+          const b = { l: cx - bw / 2, r: cx + bw / 2, t: cy - bh / 2, b: cy + bh / 2, cx, cy, h, wd };
+          const over = taken.reduce((s, t) => s + area(b, t), 0);
+          if (!over) pick = b; else if (!best || over < best.over) best = Object.assign(b, { over });
         }
-        rowX += bw + 14 + Math.random() * 20; rowH = Math.max(rowH, bh);
-        wall.style.paddingBottom = Math.max(pad, rowY + rowH + 16 - (w.height - pad)) + 'px';
+        if (pick) break;
       }
+      const box = pick || best;
       taken.push(box);
-      d.style.height = h + 'px';
-      d.style.left = box.cx - wd / 2 + 'px';
-      d.style.top = box.cy - h / 2 + 'px';
+      d.style.height = box.h + 'px';
+      d.style.left = box.cx - box.wd / 2 + 'px';
+      d.style.top = box.cy - box.h / 2 + 'px';
       d.style.visibility = '';
     });
   };
