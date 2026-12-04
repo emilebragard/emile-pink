@@ -24,7 +24,8 @@ a{color:var(--purple);text-decoration-thickness:3px;text-underline-offset:3px}
 a:hover{color:var(--orange)}
 .marquee{background:var(--purple);color:var(--paper);font:20px/1 "Permanent Marker",cursive;overflow:hidden;white-space:nowrap;padding:10px 0;border-bottom:4px solid var(--ink)}
 .marquee[hidden]{display:none}
-.marquee span{display:inline-block;animation:crawl 30s linear infinite}
+#says{display:inline-block;animation:crawl 30s linear infinite}
+#says span{display:inline-block}
 @keyframes crawl{to{transform:translateX(-50%)}}
 header{padding:clamp(24px,5vw,56px) max(16px,4vw) 8px;position:relative;display:flex;align-items:center;gap:clamp(12px,3vw,48px)}
 h1{font:400 min(190px,calc((100vw - 2 * max(16px,4vw) - clamp(12px,3vw,48px) - clamp(124px,24vw,320px)) / 5.6))/.82 "Bagel Fat One",Impact,sans-serif;margin:0;letter-spacing:-.03em;display:flex;flex-wrap:nowrap;gap:0 .02em} /* sized so emile.pink fits on one line beside the sticker of the month */
@@ -75,7 +76,7 @@ footer a{color:var(--orange)}
 /* the adventures box is up to 1260px wide, enough for Day 1's photos and video in one row; below 1790px the margins are too narrow, so the margin bits move under the posts */
 @media(max-width:1790px){.wall{grid-template-columns:minmax(0,1fr);padding-top:12px}.feed,.left,.right{grid-column:1;grid-row:auto}.margin{flex-direction:row;flex-wrap:wrap;justify-content:center;padding-top:0;gap:28px}.right{padding-top:0}}
 @media(max-width:600px){.post{box-shadow:6px 8px 0 var(--purple)}.post::before,.post::after{width:80px}.marquee{font-size:17px}h1{flex-wrap:wrap;font-size:calc((100vw - 32px - clamp(12px,3vw,48px) - clamp(124px,24vw,320px)) / 3.4)}h1 .br{display:block;flex-basis:100%;height:0}h1 span{-webkit-text-stroke:2px var(--ink);text-shadow:4px 4px 0 var(--ink)}.junk{max-width:46%}}
-@media(prefers-reduced-motion:reduce){.marquee span{animation:none;padding-left:16px;white-space:normal}body,h1 span,.sotm{transition:none}}
+@media(prefers-reduced-motion:reduce){#says{animation:none;padding-left:16px;white-space:normal}body,h1 span,.sotm{transition:none}}
 </style>
 </head>
 <body>
@@ -133,17 +134,19 @@ footer a{color:var(--orange)}
 <dialog class="full" id="full" aria-label="Full view"><img id="full-img" alt=""></dialog>
 <script>
 {
-  // Marquee: Emile's own text from marquee.txt, run together as one line that loops without a gap.
+  // Marquee: Emile's own lines from marquee.txt, looping. Each line is followed by a gap of 90% of the window,
+  // so a line has (almost) left the screen before the next one comes in: at most a 10% overlap.
   const bar = document.getElementById('marquee'), says = document.getElementById('says');
   fetch('marquee.txt', { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => {
-    const text = t.split('\n').map(s => s.trim()).filter(Boolean).join(' ');
-    if (!text) return;
+    const lines = t.split('\n').map(s => s.trim()).filter(Boolean);
+    if (!lines.length) return;
     bar.hidden = false;
     const fill = () => {
-      says.textContent = text + '  ';
-      const unit = says.offsetWidth, n = Math.max(1, Math.ceil(innerWidth / unit));
-      says.textContent = (text + '  ').repeat(n * 2); // two identical halves: sliding one half's width loops seamlessly
-      says.style.animationDuration = unit * n / 90 + 's'; // about 90px a second
+      const gap = Math.round(innerWidth * .9);
+      says.replaceChildren(...[...lines, ...lines].map(l => { // two identical halves: sliding one half's width loops seamlessly
+        const s = document.createElement('span'); s.textContent = l; s.style.paddingRight = gap + 'px'; return s;
+      }));
+      says.style.animationDuration = says.offsetWidth / 2 / 90 + 's'; // about 90px a second
     };
     fill();
     let lw = innerWidth;
