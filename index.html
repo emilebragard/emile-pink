@@ -134,15 +134,15 @@ footer a{color:var(--orange)}
 <dialog class="full" id="full" aria-label="Full view"><img id="full-img" alt=""></dialog>
 <script>
 {
-  // Marquee: Emile's own lines from marquee.txt, looping. Each line is followed by a gap of 90% of the window,
-  // so a line has (almost) left the screen before the next one comes in: at most a 10% overlap.
+  // Marquee: Emile's own lines from marquee.txt, looping. Each line is followed by a gap of half the window width,
+  // so the next line comes in once the end of the last one is halfway across the screen.
   const bar = document.getElementById('marquee'), says = document.getElementById('says');
   fetch('marquee.txt', { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => {
     const lines = t.split('\n').map(s => s.trim()).filter(Boolean);
     if (!lines.length) return;
     bar.hidden = false;
     const fill = () => {
-      const gap = Math.round(innerWidth * .9);
+      const gap = Math.round(innerWidth * .5);
       says.replaceChildren(...[...lines, ...lines].map(l => { // two identical halves: sliding one half's width loops seamlessly
         const s = document.createElement('span'); s.textContent = l; s.style.paddingRight = gap + 'px'; return s;
       }));
