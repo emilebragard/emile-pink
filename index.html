@@ -24,18 +24,19 @@ a{color:var(--purple);text-decoration-thickness:3px;text-underline-offset:3px}
 a:hover{color:var(--orange)}
 .marquee{background:var(--purple);color:var(--paper);font:20px/1 "Permanent Marker",cursive;overflow:hidden;white-space:nowrap;padding:10px 0;border-bottom:4px solid var(--ink)}
 .marquee[hidden]{display:none}
-.marquee span{display:inline-block;padding-left:100%;animation:crawl 16s linear forwards}
-@keyframes crawl{to{transform:translateX(-100%)}}
-header{padding:clamp(24px,5vw,56px) max(16px,4vw) 8px;position:relative}
-h1{font:400 clamp(64px,15vw,190px)/.82 "Bagel Fat One",Impact,sans-serif;margin:0;letter-spacing:-.03em;display:flex;flex-wrap:wrap;gap:0 .02em}
+.marquee span{display:inline-block;animation:crawl 30s linear infinite}
+@keyframes crawl{to{transform:translateX(-50%)}}
+header{padding:clamp(24px,5vw,56px) max(16px,4vw) 8px;position:relative;display:flex;align-items:center;gap:clamp(12px,3vw,48px)}
+h1{font:400 min(190px,calc((100vw - 2 * max(16px,4vw) - clamp(12px,3vw,48px) - clamp(124px,24vw,320px)) / 5.6))/.82 "Bagel Fat One",Impact,sans-serif;margin:0;letter-spacing:-.03em;display:flex;flex-wrap:nowrap;gap:0 .02em} /* sized so emile.pink fits on one line beside the sticker of the month */
 h1 span{display:inline-block;color:var(--paper);-webkit-text-stroke:3px var(--ink);text-shadow:6px 6px 0 var(--ink);transition:transform .25s}
-h1 span:nth-child(3n+1){color:var(--orange);transform:rotate(-7deg) translateY(.06em)}
-h1 span:nth-child(3n+2){color:var(--paper);transform:rotate(4deg) translateY(-.08em)}
-h1 span:nth-child(3n){color:var(--violet);transform:rotate(-2deg) translateY(.12em)}
+h1 span:nth-of-type(3n+1){color:var(--orange);transform:rotate(-7deg) translateY(.06em)}
+h1 span:nth-of-type(3n+2){color:var(--paper);transform:rotate(4deg) translateY(-.08em)}
+h1 span:nth-of-type(3n){color:var(--violet);transform:rotate(-2deg) translateY(.12em)}
 h1 span:hover{transform:rotate(20deg) scale(1.15)}
+h1 .br{display:none}
 h1 .dot{color:var(--ink)!important;-webkit-text-stroke:0;text-shadow:none}
-.wall{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,640px) minmax(0,1fr);gap:clamp(16px,3vw,40px);padding:24px max(16px,4vw) 80px}
-.feed{grid-column:2;display:flex;flex-direction:column;gap:56px}
+.wall{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1260px) minmax(0,1fr);gap:clamp(16px,3vw,40px);padding:24px max(16px,4vw) 80px}
+.feed{grid-column:2;width:100%;max-width:1260px;justify-self:center;display:flex;flex-direction:column;gap:56px}
 .margin{display:flex;flex-direction:column;gap:48px;align-items:center;padding-top:40px}
 .left{grid-column:1;grid-row:1}.right{grid-column:3;grid-row:1;padding-top:90px}
 .post{background:var(--paper);border:3px solid var(--ink);padding:28px clamp(18px,4vw,36px) 30px;position:relative;box-shadow:10px 12px 0 var(--purple)}
@@ -45,24 +46,25 @@ h1 .dot{color:var(--ink)!important;-webkit-text-stroke:0;text-shadow:none}
 .post h2{font:400 clamp(34px,6vw,50px)/1.02 "Bagel Fat One",Impact,sans-serif;margin:0 0 6px;letter-spacing:-.01em;color:var(--purple)}
 .when{font:18px/1.2 "Permanent Marker",cursive;color:var(--orange);-webkit-text-stroke:.4px var(--ink);margin:0 0 18px}
 .stream{font:400 clamp(30px,5vw,44px)/1 "Permanent Marker",cursive;color:var(--paper);margin:0 0 -24px;transform:rotate(-2deg);text-shadow:4px 4px 0 var(--ink)}
-.photos{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:8px}
-.photos img{display:block;width:100%;height:auto;border:8px solid #fff;outline:2px solid var(--ink);box-shadow:4px 6px 0 rgba(42,8,56,.35);transition:transform .3s}
-.photos img:first-child{transform:rotate(-3deg)}.photos img:last-child{transform:rotate(2.5deg) translateY(14px)}
-.photos.trio img:first-child{grid-row:span 2;align-self:center}.photos.trio img:nth-child(2){transform:rotate(1.5deg)}.photos.trio img:hover{transform:rotate(0) scale(1.04)}
-.photos img:hover{transform:rotate(0) scale(1.04);position:relative;z-index:3}
-.sotm{margin:0;width:min(270px,100%);text-align:center;background:var(--orange);border:3px solid var(--ink);border-radius:36px;padding:18px 18px 12px;transform:rotate(-3deg);box-shadow:5px 6px 0 rgba(42,8,56,.35);transition:transform .3s}
+.photos{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:26px 22px;margin-top:10px} /* every photo and video is one fixed height; they wrap to fit: one row on wide cards, a single column on phones */
+.photos>*{display:block;flex:var(--r,1) 1 calc(var(--h) * var(--r,1) + 16px);max-width:min(100%,calc(var(--hmax) * var(--r,1) + 16px));height:auto;background:#fff;border:8px solid #fff;outline:2px solid var(--ink);box-shadow:4px 6px 0 rgba(42,8,56,.35);transition:transform .3s;--h:240px;--hmax:440px} /* at least 240px tall; a row with spare room (a post with only two photos) grows its items together, up to 440px tall, so they keep one height */
+.photos>:nth-child(4n+1){transform:rotate(-3deg)}.photos>:nth-child(4n+2){transform:rotate(1.5deg) translateY(8px)}.photos>:nth-child(4n+3){transform:rotate(-1deg)}.photos>:nth-child(4n){transform:rotate(2.5deg) translateY(10px)}
+.photos>:hover{transform:rotate(0) scale(1.04);position:relative;z-index:3}
+.sotm{margin:0;flex:none;width:clamp(124px,24vw,320px);text-align:center;background:var(--orange);border:3px solid var(--ink);border-radius:clamp(20px,3vw,36px);padding:clamp(8px,1.2vw,16px) clamp(8px,1.4vw,18px) clamp(10px,1.6vw,20px);transform:rotate(-3deg);box-shadow:5px 6px 0 rgba(42,8,56,.35);transition:transform .3s}
 .sotm:hover{transform:rotate(1deg) scale(1.03)}
 .sotm .sticker{display:block;width:100%;height:auto;margin:0 auto}
-.sotm figcaption{font:400 19px/1.1 "Bagel Fat One",Impact,sans-serif;color:var(--ink);margin-top:10px}
+.sotm figcaption{font:400 clamp(13px,2vw,24px)/1.05 "Bagel Fat One",Impact,sans-serif;color:var(--ink);margin-bottom:clamp(4px,.8vw,10px)}
 .empty{font:22px/1.3 "Permanent Marker",cursive;color:var(--paper);text-align:center;transform:rotate(-2deg);margin:0;text-shadow:3px 3px 0 var(--ink)}
 .empty small{display:block;font:16px/1.4 "Atkinson Hyperlegible",sans-serif;text-shadow:none;color:var(--ink);margin-top:8px}
 .junk{background:var(--paper);border:3px solid var(--ink);padding:14px 16px;font-size:15px;line-height:1.35;box-shadow:6px 6px 0 var(--ink);max-width:220px;text-align:center}
 .counter{transform:rotate(5deg);background:var(--ink);color:var(--orange);font:400 15px/1.3 "Atkinson Hyperlegible",sans-serif}
 .counter b{display:block;font:34px/1 "Bagel Fat One",Impact,sans-serif;color:var(--wall2);letter-spacing:.06em;font-variant-numeric:tabular-nums}
-.weather{transform:rotate(-6deg);background:var(--violet);color:var(--paper)}
-.weather b{display:block;font:400 26px/1 "Bagel Fat One",Impact,sans-serif}
 button.dont{font:400 22px/1 "Bagel Fat One",Impact,sans-serif;background:var(--orange);color:var(--ink);border:3px solid var(--ink);border-radius:50% 46% 52% 44%;padding:26px 24px;box-shadow:5px 5px 0 var(--ink);transform:rotate(-9deg);cursor:pointer;min-height:44px}
 button.dont:hover{background:var(--paper)}button.dont:active{transform:rotate(-9deg) translate(4px,4px);box-shadow:1px 1px 0 var(--ink)}
+.photos img,.sotm .sticker{cursor:zoom-in}
+.full{border:0;padding:0;background:transparent;max-width:none;max-height:none;width:100vw;height:100vh;margin:0;cursor:zoom-out}
+.full::backdrop{background:rgba(42,8,56,.88)}
+.full img{display:block;max-width:calc(100vw - 32px);max-height:calc(100vh - 32px);width:auto;height:auto;margin:auto;position:absolute;inset:0;border:8px solid #fff;outline:3px solid var(--ink);box-shadow:8px 10px 0 var(--orange)}
 button.dont:focus-visible{outline:4px dashed var(--purple);outline-offset:6px}
 .drag{position:absolute;touch-action:none;cursor:grab;z-index:5;transform:rotate(var(--rot,0deg));filter:drop-shadow(3px 4px 0 rgba(42,8,56,.5))}
 .drag:active{cursor:grabbing}
@@ -70,16 +72,21 @@ button.dont:focus-visible{outline:4px dashed var(--purple);outline-offset:6px}
 footer{background:var(--ink);color:var(--paper2);padding:28px max(16px,4vw);font-size:15px;display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between;align-items:center;border-top:4px solid var(--orange)}
 footer a{color:var(--orange)}
 .upside{display:inline-block;transform:rotate(180deg)}
-@media(max-width:1000px){.wall{grid-template-columns:minmax(0,1fr);padding-top:12px}.feed,.left,.right{grid-column:1;grid-row:auto}.margin{flex-direction:row;flex-wrap:wrap;justify-content:center;padding-top:0;gap:28px}.right{padding-top:0}}
-@media(max-width:600px){.post{box-shadow:6px 8px 0 var(--purple)}.post::before,.post::after{width:80px}.marquee{font-size:17px}h1 span{-webkit-text-stroke:2px var(--ink);text-shadow:4px 4px 0 var(--ink)}.junk{max-width:46%}}
-@media(prefers-reduced-motion:reduce){.marquee span{animation:none;padding-left:16px}body,h1 span,.sotm{transition:none}}
+/* the adventures box is up to 1260px wide, enough for Day 1's photos and video in one row; below 1790px the margins are too narrow, so the margin bits move under the posts */
+@media(max-width:1790px){.wall{grid-template-columns:minmax(0,1fr);padding-top:12px}.feed,.left,.right{grid-column:1;grid-row:auto}.margin{flex-direction:row;flex-wrap:wrap;justify-content:center;padding-top:0;gap:28px}.right{padding-top:0}}
+@media(max-width:600px){.post{box-shadow:6px 8px 0 var(--purple)}.post::before,.post::after{width:80px}.marquee{font-size:17px}h1{flex-wrap:wrap;font-size:calc((100vw - 32px - clamp(12px,3vw,48px) - clamp(124px,24vw,320px)) / 3.4)}h1 .br{display:block;flex-basis:100%;height:0}h1 span{-webkit-text-stroke:2px var(--ink);text-shadow:4px 4px 0 var(--ink)}.junk{max-width:46%}}
+@media(prefers-reduced-motion:reduce){.marquee span{animation:none;padding-left:16px;white-space:normal}body,h1 span,.sotm{transition:none}}
 </style>
 </head>
 <body>
 <div class="marquee" id="marquee" hidden><span id="says"></span></div>
 
 <header id="top">
-  <h1 aria-label="emile.pink"><span>e</span><span>m</span><span>i</span><span>l</span><span>e</span><span class="dot">.</span><span>p</span><span>i</span><span>n</span><span>k</span></h1>
+  <h1 aria-label="emile.pink"><span>e</span><span>m</span><span>i</span><span>l</span><span>e</span><span class="dot">.</span><b class="br"></b><span>p</span><span>i</span><span>n</span><span>k</span></h1>
+  <figure class="sotm" id="sticker-2026-12" aria-label="Sticker of the month">
+    <figcaption>sticker of the month</figcaption>
+    <img class="sticker" src="stickers/2026-12.webp" width="580" height="606" alt="A street sticker. Turquoise letters read 'Don't bust the crust!!!' over a desert crust pattern. A turquoise hand squirts white liquid over a photo of Elon Musk mid salute, with 'Bust on Musk!' in pink. Small print at the bottom: 'Protect sacred land, resist fascism! Respect the desert's fragile soil, stay on trails!'">
+  </figure>
 </header>
 
 <main class="wall" id="wall">
@@ -92,10 +99,11 @@ footer a{color:var(--orange)}
 
     <article class="post" id="day-1-pch">
       <h2>Day 1 - PCH Exploration</h2>
-      <div class="photos trio">
-        <img src="adventures/day-1-pch-waterfall.webp" width="786" height="1048" loading="lazy" alt="Twin waterfalls pouring down a mossy rock face into a clear green pool, with a big grey boulder in the foreground.">
-        <img src="adventures/day-1-pch-cove.webp" width="1200" height="901" loading="lazy" alt="Looking down from a cliff at a turquoise cove: a waterfall spills onto a sandy beach, kelp in the water, cypress trees on the rocks and grey ocean to the horizon.">
-        <img src="adventures/day-1-pch-van-window.webp" width="1200" height="901" loading="lazy" alt="A foggy ocean shoreline seen through the van's side window, past a strip of green scrub, a boardwalk and a bench, with the van's counter at the edge of the frame.">
+      <div class="photos">
+        <img style="--r:0.750" src="adventures/day-1-pch-waterfall.webp" width="786" height="1048" loading="lazy" alt="Twin waterfalls pouring down a mossy rock face into a clear green pool, with a big grey boulder in the foreground.">
+        <img style="--r:1.332" src="adventures/day-1-pch-cove.webp" width="1200" height="901" loading="lazy" alt="Looking down from a cliff at a turquoise cove: a waterfall spills onto a sandy beach, kelp in the water, cypress trees on the rocks and grey ocean to the horizon.">
+        <img style="--r:1.332" src="adventures/day-1-pch-van-window.webp" width="1200" height="901" loading="lazy" alt="A foggy ocean shoreline seen through the van's side window, past a strip of green scrub, a boardwalk and a bench, with the van's counter at the edge of the frame.">
+        <video style="--r:0.876" src="adventures/day-1-pch-juggling.mp4" poster="adventures/day-1-pch-juggling.webp" width="720" height="822" muted loop playsinline autoplay controls preload="metadata" aria-label="Juggling three pink and orange clubs on a grey beach, with kelp on the sand and waves behind."></video>
       </div>
     </article>
 
@@ -103,8 +111,8 @@ footer a{color:var(--orange)}
       <h2>Van Build Complete, the Journey Begins!</h2>
       <p class="when">June 13</p>
       <div class="photos">
-        <img src="adventures/2026-06-13-van-back.webp" width="900" height="1200" loading="lazy" alt="The back doors of a white van open on a gear wall: an orange helmet, a pack, coiled ropes in orange, black, green and red, green slings, pink lines, and a unicycle hung by its wheel, with bags and crates stored underneath.">
-        <img src="adventures/2026-06-13-van-inside.webp" width="900" height="1200" loading="lazy" alt="Inside the finished van: a wood plank ceiling with a roof fan, a stove and sink in plywood cabinets, purple bench cushions at a fold-down table, and a bed across the back.">
+        <img style="--r:0.750" src="adventures/2026-06-13-van-back.webp" width="900" height="1200" loading="lazy" alt="The back doors of a white van open on a gear wall: an orange helmet, a pack, coiled ropes in orange, black, green and red, green slings, pink lines, and a unicycle hung by its wheel, with bags and crates stored underneath.">
+        <img style="--r:0.750" src="adventures/2026-06-13-van-inside.webp" width="900" height="1200" loading="lazy" alt="Inside the finished van: a wood plank ceiling with a roof fan, a stove and sink in plywood cabinets, purple bench cushions at a fold-down table, and a bed across the back.">
       </div>
     </article>
 
@@ -112,11 +120,6 @@ footer a{color:var(--orange)}
   </section>
 
   <aside class="margin right" aria-label="More things stuck to the wall">
-    <figure class="sotm" id="sticker-2026-12" aria-label="Sticker of the month">
-      <img class="sticker" src="stickers/2026-12.webp" width="580" height="606" alt="A street sticker. Turquoise letters read 'Don't bust the crust!!!' over a desert crust pattern. A turquoise hand squirts white liquid over a photo of Elon Musk mid salute, with 'Bust on Musk!' in pink. Small print at the bottom: 'Protect sacred land, resist fascism! Respect the desert's fragile soil, stay on trails!'">
-      <figcaption>sticker of the month</figcaption>
-    </figure>
-    <div class="junk weather">forecast<b>pink</b>with a 70% chance of orange</div>
     <button class="dont" id="dont" type="button">don't</button>
   </aside>
 </main>
@@ -127,22 +130,24 @@ footer a{color:var(--orange)}
   <span>stickers are drag-able. nobody will tell you where they go.</span>
 </footer>
 
+<dialog class="full" id="full" aria-label="Full view"><img id="full-img" alt=""></dialog>
 <script>
 {
-  // Marquee: Emile's own messages, one per line in marquee.txt, shown one at a time in turn.
+  // Marquee: Emile's own text from marquee.txt, run together as one line that loops without a gap.
   const bar = document.getElementById('marquee'), says = document.getElementById('says');
   fetch('marquee.txt', { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => {
-    const msgs = t.split('\n').map(s => s.trim()).filter(Boolean);
-    if (!msgs.length) return;
-    let m = 0;
-    const next = () => {
-      says.textContent = msgs[m];
-      m = (m + 1) % msgs.length;
-      says.style.animation = 'none'; void says.offsetWidth; says.style.animation = '';
-    };
-    says.addEventListener('animationend', next);
+    const text = t.split('\n').map(s => s.trim()).filter(Boolean).join(' ');
+    if (!text) return;
     bar.hidden = false;
-    next();
+    const fill = () => {
+      says.textContent = text + '  ';
+      const unit = says.offsetWidth, n = Math.max(1, Math.ceil(innerWidth / unit));
+      says.textContent = (text + '  ').repeat(n * 2); // two identical halves: sliding one half's width loops seamlessly
+      says.style.animationDuration = unit * n / 90 + 's'; // about 90px a second
+    };
+    fill();
+    let lw = innerWidth;
+    addEventListener('resize', () => { if (innerWidth !== lw) { lw = innerWidth; fill(); } });
   }).catch(() => {});
 
   // Visitor count: real numbers from GoatCounter. Stays hidden until the count loads.
@@ -181,7 +186,7 @@ footer a{color:var(--orange)}
   // Each page load drops the stickers somewhere random among the page's own content (no space added for them):
   // never on text, photos, the sticker of the month or each other. Where a gap is too small, a sticker shrinks to fit.
   const phone = matchMedia('(max-width:600px)'), narrow = matchMedia('(max-width:1000px)');
-  const KEEP_CLEAR = 'h2, p, .junk:not([hidden]), button, .photos img, .sotm';
+  const KEEP_CLEAR = 'h2, p, .junk:not([hidden]), button, .photos > *, .sotm';
   const drags = [];
   const hit = (a, b) => a.l < b.r && a.r > b.l && a.t < b.b && a.b > b.t;
   const area = (a, b) => Math.max(0, Math.min(a.r, b.r) - Math.max(a.l, b.l)) * Math.max(0, Math.min(a.b, b.b) - Math.max(a.t, b.t));
@@ -239,6 +244,17 @@ footer a{color:var(--orange)}
   if (document.readyState === 'complete') go(); else addEventListener('load', go);
   let lastW = innerWidth;
   addEventListener('resize', () => { if (innerWidth !== lastW) { lastW = innerWidth; place(); } });
+
+  // Clicking a post photo or the sticker of the month opens it full view; a click anywhere or Esc closes it.
+  const full = document.getElementById('full'), fullImg = document.getElementById('full-img');
+  document.addEventListener('click', e => {
+    const img = e.target.closest('.photos img, .sotm .sticker');
+    if (!img) return;
+    fullImg.src = img.currentSrc || img.src; fullImg.alt = img.alt;
+    full.showModal();
+  });
+  full.addEventListener('click', () => full.close());
+
 }
 </script>
 </body>
