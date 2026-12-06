@@ -359,7 +359,7 @@ async function choose(m, min) {
 
 let ticks = 0;
 refresh(true);
-setInterval(() => refresh(++ticks % 3 === 0), 20000);
+setInterval(() => refresh(++ticks % 6 === 0), 10000);   // watts are 30-second averages, refreshed every 10 s
 addEventListener("resize", () => { if (live) draw(); });
 </script>
 </body>
