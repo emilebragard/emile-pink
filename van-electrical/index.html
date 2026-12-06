@@ -87,7 +87,7 @@ body{margin:0;background:var(--bg);color:var(--text);font:16px/1.25 "Segoe UI",s
   <div class="dim small" id="invStatus"></div>
  </div>
  <div class="panel full">
-  <div class="dim">Last 14 days · net kWh (blue ahead, red behind)</div>
+  <div class="dim">Last 14 days · net Wh (blue ahead, red behind)</div>
   <div class="strip" id="strip"></div>
  </div>
  <div class="panel full">
@@ -127,7 +127,8 @@ let live = null, screen = null, tapped = "", tapTimer = 0;
 const $ = id => document.getElementById(id);
 const num = v => (v === undefined || v === null || isNaN(v)) ? NaN : Number(v);
 const watts = w => isNaN(w) ? "–" : Math.abs(Math.round(w)) >= 1000 ? (w / 1000).toFixed(1) + " kW" : Math.round(w) + " W";
-const kwh = wh => (wh === null || wh === undefined || isNaN(wh)) ? "–" : (wh / 1000).toFixed(1) + " kWh";
+const grp = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ",");   // 1234 -> "1,234"
+const kwh = wh => (wh === null || wh === undefined || isNaN(wh)) ? "–" : grp(wh) + " Wh";   // whole watt-hours
 const hours = h => h < 1 ? Math.round(h * 60) + " min" : h < 10 ? h.toFixed(1).replace(".0", "") + " h" : Math.round(h) + " h";
 const mins = m => m >= 60 ? Math.floor(m / 60) + " h" + (m % 60 ? " " + m % 60 + " min" : "") : m + " min";
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -303,7 +304,7 @@ function drawMore() {
     const none = d.net === null || d.net === undefined;
     const bg = none ? "transparent" : d.net >= 0 ? C("gain") : C("loss"), fg = none ? C("dim") : d.net >= 0 ? "#fff" : "#151515";
     const wd = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"][new Date(d.d + "T12:00:00").getDay()];
-    return `<div><div class="cell${d.today ? " today" : ""}" style="background:${bg};color:${fg}">${none ? "–" : (d.net >= 0 ? "+" : "−") + (Math.abs(d.net) / 1000).toFixed(1)}</div>
+    return `<div><div class="cell${d.today ? " today" : ""}" style="background:${bg};color:${fg}">${none ? "–" : (d.net >= 0 ? "+" : "−") + grp(Math.abs(d.net))}</div>
       <div class="lab">${d.today ? "today" : wd + " " + Number(d.d.slice(8))}</div></div>`;
   }).join("");
   let used = 0, sl = 0, ac = 0;
