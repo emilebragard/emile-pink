@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Van power</title>
+<meta name="robots" content="noindex">
+<style>
+/* Same design as the GX Touch page (cerbo-dashboard/gui-plugin/VanDashboard_Content.qml).
+   Served two ways: by the Cerbo at http://<cerbo>:8099/ (reads its own files, inverter switch works)
+   and at emile.pink/van-electrical (reads the van-relay Worker, view only). Made by Emile. */
+:root{--bg:#000;--panel:#1e1e1e;--line:#3c3c3c;--text:#fff;--dim:#969591;
+--alt:#2ea043;--sol:#f2a600;--shore:#00b894;--use:#8f8f8f;--sl:#a371f7;--gain:#338ced;--loss:#eb6263;--heat:#e8743b;--ac:#d4a5a5;--warn:#fb9100;--bad:#de3a2c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.25 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:10px;display:grid;gap:10px;grid-template-columns:1fr 210px}
+.panel{background:var(--panel);border-radius:10px;padding:10px;position:relative;min-width:0}
+.dim{color:var(--dim)} .b{font-weight:700}
+#flow{grid-column:1}
+#flow svg{width:100%;height:auto;display:block}
+#tanks{display:flex;gap:10px}
+.tank{flex:1;display:flex;flex-direction:column;align-items:center;text-align:center}
+.tank .big{font-size:28px;font-weight:700}
+.shell{flex:1;width:60px;min-height:110px;border:2px solid var(--line);border-radius:10px;margin:4px 0;position:relative}
+.shell .fill{position:absolute;left:5px;right:5px;bottom:5px;border-radius:6px}
+.shell i{position:absolute;left:2px;width:8px;height:2px;background:var(--line)}
+.small{font-size:13px}
+#today{display:flex;gap:10px;min-height:150px}
+#today .stats{width:220px;flex:none}
+#today .stats .v{font-size:22px;font-weight:700}
+.key{display:flex;flex-wrap:wrap;gap:4px 8px;font-size:13px;color:var(--dim);margin-top:4px}
+.key span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;background:var(--c)}
+#chart{flex:1;min-width:0;height:150px}
+#inv .row{display:flex;justify-content:space-between;align-items:center}
+.tag{border:1px solid var(--gain);color:var(--gain);font-size:12px;font-weight:700;padding:0 6px;border-radius:4px}
+.pill{margin:8px 0;height:54px;border-radius:27px;border:2px solid var(--line);position:relative;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;user-select:none}
+.pill .knob{position:absolute;top:3px;width:44px;height:44px;border-radius:22px;background:var(--dim);left:5px;transition:left .15s}
+.pill.on{background:var(--heat);border-color:var(--heat);color:#151515}
+.pill.on .knob{left:calc(100% - 49px);background:#151515}
+.pill.tap{cursor:pointer}
+.full{grid-column:1/-1}
+.strip{display:grid;grid-template-columns:repeat(14,1fr);gap:4px;margin-top:8px}
+.cell{height:44px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px}
+.cell.today{outline:2px solid var(--text);outline-offset:-2px}
+.lab{text-align:center;font-size:12px;color:var(--dim)}
+.bar{display:flex;gap:2px;height:22px;margin:8px 0}
+.bar div{border-radius:4px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:14px}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;background:var(--c)}
+#water canvas{width:100%;height:110px;display:block;margin-top:8px}
+.note{grid-column:1/-1;text-align:center;font-size:12px;color:var(--dim);padding-bottom:8px}
+#pop{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;padding:20px}
+#pop .box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;width:min(600px,100%)}
+.btns{display:grid;gap:6px;margin:6px 0 10px}
+.btn{height:52px;border-radius:8px;border:2px solid var(--line);background:none;color:var(--text);font:inherit;font-size:17px;cursor:pointer}
+.btn.auto{background:var(--gain);border-color:var(--gain);color:#151515;font-weight:700;width:100%}
+@media (max-width:700px){
+ .wrap{grid-template-columns:1fr}
+ #tanks{min-height:230px}
+ #today{flex-direction:column}
+ #today .stats{width:auto}
+ #chart{height:140px;flex:none}
+ .cell{font-size:11px;height:38px}
+ .lab{font-size:10px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="panel" id="flow"><svg id="fsvg" viewBox="0 0 560 240"></svg></div>
+ <div class="panel" id="tanks"></div>
+ <div class="panel" id="today">
+  <div class="stats">
+   <div class="dim" id="tHead">Today</div>
+   <div style="display:flex;gap:18px;margin-top:4px">
+    <div><div class="dim small">Charged</div><div class="v" id="tChg">–</div></div>
+    <div><div class="dim small">Used</div><div class="v" id="tUsed">–</div></div>
+   </div>
+   <div class="b" id="tNet"></div>
+   <div class="key" id="tKey"></div>
+  </div>
+  <canvas id="chart"></canvas>
+ </div>
+ <div class="panel" id="inv">
+  <div class="row"><span class="dim">Inverter</span><span class="tag" id="autoTag" hidden>AUTO</span></div>
+  <div class="pill" id="pill"><div class="knob"></div><span id="pillText">–</span></div>
+  <div class="dim small" id="invStatus"></div>
+ </div>
+ <div class="panel full">
+  <div class="dim">Last 14 days · net kWh (blue ahead, red behind)</div>
+  <div class="strip" id="strip"></div>
+ </div>
+ <div class="panel full">
+  <div class="dim" id="uHead">Used today</div>
+  <div class="bar" id="uBar"></div>
+  <div class="legend" id="uLeg"></div>
+ </div>
+ <div class="panel full" id="water">
+  <div class="dim" id="wHead">Fresh water use</div>
+  <canvas id="wChart"></canvas>
+ </div>
+ <div class="note" id="note"></div>
+</div>
+<div id="pop"><div class="box">
+ <div style="display:flex;justify-content:space-between;align-items:start">
+  <div><div class="b" style="font-size:22px">Inverter</div><div class="dim small" id="popStatus"></div></div>
+  <button class="btn" style="width:52px" onclick="pop(false)">✕</button>
+ </div>
+ <div class="dim small" style="margin-top:10px">Turn on</div>
+ <div class="btns" style="grid-template-columns:repeat(5,1fr)">
+  <button class="btn" onclick="choose('on',30)">30 min</button><button class="btn" onclick="choose('on',60)">1 h</button>
+  <button class="btn" onclick="choose('on',120)">2 h</button><button class="btn" onclick="choose('on',240)">4 h</button>
+  <button class="btn" onclick="choose('on',0)">Until off</button>
+ </div>
+ <div class="dim small">Turn off</div>
+ <div class="btns" style="grid-template-columns:1fr 1fr">
+  <button class="btn" onclick="choose('off',0)">Until I turn it on</button><button class="btn" onclick="choose('off',120)">For 2 h, then Auto</button>
+ </div>
+ <button class="btn auto" onclick="choose('auto',0)">Auto · on at 70%, off at 60%</button>
+</div></div>
+<script>
+const LOCAL = location.port === "8099";                       // served by the Cerbo itself
+const SRC = LOCAL ? "" : "https://van-relay.emile-bragard.workers.dev";
+const C = n => getComputedStyle(document.documentElement).getPropertyValue("--" + n).trim();
+const BATTERY_WH = 2 * 314 * 12.8, HEATER_AC_W = 773;
+let live = null, screen = null, tapped = "", tapTimer = 0;
+const $ = id => document.getElementById(id);
+const num = v => (v === undefined || v === null || isNaN(v)) ? NaN : Number(v);
+const watts = w => isNaN(w) ? "–" : Math.abs(Math.round(w)) >= 1000 ? (w / 1000).toFixed(1) + " kW" : Math.round(w) + " W";
+const kwh = wh => (wh === null || wh === undefined || isNaN(wh)) ? "–" : (wh / 1000).toFixed(1) + " kWh";
+const hours = h => h < 1 ? Math.round(h * 60) + " min" : h < 10 ? h.toFixed(1).replace(".0", "") + " h" : Math.round(h) + " h";
+const mins = m => m >= 60 ? Math.floor(m / 60) + " h" + (m % 60 ? " " + m % 60 + " min" : "") : m + " min";
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+async function get(name) {
+  const r = await fetch(SRC + "/" + name + "?t=" + Date.now(), {cache: "no-store"});
+  if (!r.ok) throw new Error(r.status);
+  return r.json();
+}
+async function refresh(withScreen) {
+  try {
+    live = await get("live.json");
+    if (withScreen || !screen) screen = await get("screen.json");
+    draw();
+  } catch (e) { $("note").textContent = "Can't reach the van's data right now."; }
+}
+
+function state() {
+  const n = live && live.now || {};
+  const s = {alt: Math.max(0, num(n.alt) || 0), pv: Math.max(0, num(n.pv) || 0), shore: Math.max(0, num(n.shore) || 0),
+    shoreIn: !!n.shore_in, soc: num(n.soc), bat: num(n.w), v: num(n.v), dc: Math.max(0, num(n.dc) || 0),
+    ac: Math.max(0, num(n.ac) || 0), sl: num(n.sl), mode: n.mode, auto: !!n.auto};
+  s.invOn = s.mode === "Inverter only" || s.mode === "On";
+  s.heater = s.ac >= 650 ? Math.min(s.ac, HEATER_AC_W) : 0;
+  s.otherAc = Math.max(0, s.ac - s.heater);
+  s.hold = live && live.hold;
+  s.sw = tapped || (s.hold ? (s.hold.mode === "on" ? "On" : "Off") : s.auto ? "Auto" : s.invOn ? "On" : s.mode === "Off" ? "Off" : "");
+  const h = live && live.heater;
+  s.status = tapped ? "Switching…"
+    : s.hold ? (s.hold.mode === "on" ? (s.hold.until ? `On until ${s.hold.until} · ${mins(s.hold.left_min)} left` : "On until you turn it off")
+                                     : (s.hold.until ? `Off until ${s.hold.until}, then Auto` : "Off until you turn it on"))
+    : s.auto ? (h && h.k === "no" ? h.detail : s.invOn ? "Auto · off at 60%" : "Auto · on at 70%")
+    : s.sw ? "Set elsewhere · Auto at midnight" : "";
+  s.runway = isNaN(s.soc) || isNaN(s.bat) || Math.abs(s.bat) < 15 ? ""
+    : s.bat > 0 ? (s.soc >= 99 ? "full" : "full in ≈ " + hours((100 - s.soc) / 100 * BATTERY_WH / s.bat))
+    : s.soc <= 20 ? "below 20%" : "20% in ≈ " + hours((s.soc - 20) / 100 * BATTERY_WH / -s.bat);
+  return s;
+}
+
+// ---- power flow (SVG, 560 x 240) ----
+function node(x, y, w, h, label, value, note, accent, on) {
+  const compact = h < 70, col = on ? accent : C("line");
+  return `<rect x="${x+1}" y="${y+1}" width="${w-2}" height="${h-2}" rx="8" fill="${C("panel")}" stroke="${col}" stroke-width="2"/>
+  <rect x="${x+7}" y="${y+7}" width="6" height="${h-14}" rx="3" fill="${col}"/>
+  <text x="${x+20}" y="${y + h/2 + (compact ? -6 : note ? -14 : -6)}" fill="${C("dim")}" font-size="${compact ? 14 : 16}">${esc(label)}</text>
+  <text x="${x+20}" y="${y + h/2 + (compact ? 15 : note ? 14 : 22)}" fill="${on ? C("text") : C("dim")}" font-size="${compact ? 22 : 28}" font-weight="700">${esc(value)}</text>
+  ${!compact && note ? `<text x="${x+20}" y="${y + h/2 + 32}" fill="${C("dim")}" font-size="14">${esc(note)}</text>` : ""}`;
+}
+function line(x1, y1, x2, y2, w, accent, id) {
+  const on = w >= 5, mx = (x1 + x2) / 2, d = `M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}`;
+  const dur = Math.max(0.9, 2.4 - w * 0.0015);
+  let s = `<path id="${id}" d="${d}" fill="none" stroke="${on ? accent : C("line")}" stroke-opacity="${on ? .55 : 1}" stroke-width="3"/>`;
+  if (on) for (let i = 0; i < 3; i++)
+    s += `<circle r="5" fill="${accent}"><animateMotion dur="${dur}s" repeatCount="indefinite" begin="-${(dur * i / 3).toFixed(2)}s"><mpath href="#${id}"/></animateMotion></circle>`;
+  return s;
+}
+function drawFlow(s) {
+  const W = 540, H = 220, colW = 150, rightX = W - colW, ringD = Math.min(rightX - colW - 80, H - 56), cx = W / 2, cy = 4 + ringD / 2;
+  const ringL = cx - ringD / 2, ringR = cx + ringD / 2;
+  const sources = [["Alternator", s.alt, C("alt"), ""], ["Solar", s.pv, C("sol"), ""]]
+    .concat(s.shoreIn || s.shore > 5 ? [["Shore", s.shore, C("shore"), "plugged in"]] : []);
+  const loads = [["DC loads", s.dc, C("use"), watts(s.dc), isNaN(s.sl) ? "Starlink off" : "Starlink " + watts(s.sl)],
+    ["Water heater", s.heater, C("heat"), s.invOn ? watts(s.heater) : "Off", !s.invOn ? (s.auto ? "on at 70%" : "inverter off") : s.heater > 0 ? "heating" : "ready"]]
+    .concat(s.invOn || s.otherAc > 5 ? [["Other AC", s.otherAc, C("ac"), watts(s.otherAc), "≈ estimate"]] : []);
+  const slotY = (i, n) => i * (H + 8) / n, slotH = n => (H + 8) / n - 8;
+  let g = `<g transform="translate(10,10)">`;
+  sources.forEach((p, i) => { const n = sources.length, ny = slotY(i, n) + slotH(n) / 2;
+    g += line(colW, ny, ringL + 6, cy + (i - (n - 1) / 2) * ringD * .22, p[1], p[2], "s" + i); });
+  loads.forEach((p, i) => { const n = loads.length, ny = slotY(i, n) + slotH(n) / 2;
+    g += line(ringR - 6, cy + (i - (n - 1) / 2) * ringD * .22, rightX, ny, isNaN(p[1]) ? 0 : p[1], p[2], "l" + i); });
+  sources.forEach((p, i) => g += node(0, slotY(i, sources.length), colW, slotH(sources.length), p[0], watts(p[1]), p[3], p[2], p[1] >= 5));
+  loads.forEach((p, i) => g += node(rightX, slotY(i, loads.length), colW, slotH(loads.length), p[0], p[3], p[4], p[2], p[1] >= 5));
+  // battery ring: 270° arc, the heater's 60% and 70% marks
+  const lw = 14, r = ringD / 2 - lw / 2 - 1, a0 = Math.PI * .75, sweep = Math.PI * 1.5;
+  const lvl = isNaN(s.soc) ? 0 : Math.max(0, Math.min(100, s.soc)) / 100;
+  const pt = a => [cx + Math.cos(a) * r, cy + Math.sin(a) * r];
+  const arc = (from, to) => { const [x1, y1] = pt(from), [x2, y2] = pt(to); return `M${x1},${y1} A${r},${r} 0 ${to - from > Math.PI ? 1 : 0} 1 ${x2},${y2}`; };
+  const col = s.soc <= 20 ? C("bad") : s.soc <= 35 ? C("warn") : C("gain");
+  g += `<path d="${arc(a0, a0 + sweep)}" fill="none" stroke="${C("line")}" stroke-width="${lw}" stroke-linecap="round"/>`;
+  if (lvl > 0) g += `<path d="${arc(a0, a0 + sweep * Math.max(lvl, .001))}" fill="none" stroke="${col}" stroke-width="${lw}" stroke-linecap="round"/>`;
+  for (const p of [.6, .7]) { const a = a0 + sweep * p;
+    g += `<line x1="${cx + Math.cos(a) * (r - lw / 2 - 3)}" y1="${cy + Math.sin(a) * (r - lw / 2 - 3)}" x2="${cx + Math.cos(a) * (r + lw / 2 + 1)}" y2="${cy + Math.sin(a) * (r + lw / 2 + 1)}" stroke="${C("text")}" stroke-width="3"/>`; }
+  g += `<text x="${cx}" y="${cy + 14}" text-anchor="middle" fill="${C("text")}" font-size="42" font-weight="700">${isNaN(s.soc) ? "–" : Math.round(s.soc) + "%"}</text>`;
+  g += `<text x="${cx}" y="${cy + 36}" text-anchor="middle" fill="${C("dim")}" font-size="14">${isNaN(s.v) ? "" : s.v.toFixed(2) + " V"}</text>`;
+  const netCol = isNaN(s.bat) || Math.abs(s.bat) < 5 ? C("dim") : s.bat > 0 ? C("gain") : C("loss");
+  const net = isNaN(s.bat) ? "" : Math.abs(s.bat) < 5 ? "0 W" : (s.bat > 0 ? "+" : "−") + watts(Math.abs(s.bat));
+  g += `<text x="${cx}" y="${cy + ringD / 2 + 18}" text-anchor="middle" fill="${netCol}" font-size="28" font-weight="700">${net}</text>`;
+  g += `<text x="${cx}" y="${cy + ringD / 2 + 38}" text-anchor="middle" fill="${C("dim")}" font-size="14">${isNaN(s.bat) ? "" : Math.abs(s.bat) < 15 ? "idle" : s.runway}</text>`;
+  $("fsvg").innerHTML = g + "</g>";
+}
+
+function drawTanks() {
+  const tanks = live && live.tanks && live.tanks.length ? live.tanks.slice(0, 2) : [{type: 1, level: NaN}, {type: 2, level: NaN}];
+  const water = live && live.water || {};
+  $("tanks").innerHTML = tanks.map(t => {
+    const fresh = t.type === 1, lvl = num(t.level), ws = fresh ? water.fresh : water.grey;
+    const warn = isNaN(lvl) ? 0 : fresh ? (lvl <= 10 ? 2 : lvl <= 25 ? 1 : 0) : (lvl >= 90 ? 2 : lvl >= 75 ? 1 : 0);
+    const fill = warn === 2 ? C("bad") : warn === 1 ? C("warn") : fresh ? C("gain") : C("use");
+    const days = !ws ? "" : ws.days_left !== null && ws.days_left !== undefined
+      ? "≈ " + (ws.days_left < 10 ? ws.days_left.toFixed(1).replace(".0", "") : Math.round(ws.days_left)) + (fresh ? " days left" : " days to full") : "learning use";
+    const word = warn ? (fresh ? (warn === 2 ? "Very low" : "Low") : (warn === 2 ? "Full" : "Nearly full")) : days;
+    return `<div class="tank"><div class="dim">${fresh ? "Fresh" : "Grey"}</div><div class="big">${isNaN(lvl) ? "–" : Math.round(lvl) + "%"}</div>
+      <div class="shell"><div class="fill" style="height:calc((100% - 10px) * ${isNaN(lvl) ? 0 : Math.max(0, Math.min(100, lvl)) / 100});background:${fill}"></div>
+      <i style="top:25%"></i><i style="top:50%"></i><i style="top:75%"></i></div>
+      <div class="dim small">${t.gal !== undefined ? t.gal.toFixed(0) + " / " + t.cap.toFixed(0) + " gal" : ""}</div>
+      <div class="small b" style="color:${warn ? fill : C("text")}">${esc(word)}</div></div>`;
+  }).join("");
+}
+
+function drawToday() {
+  const t = screen && screen.today;
+  const charged = t ? (t.alt || 0) + (t.sol || 0) + (t.shore || 0) : NaN;
+  $("tHead").textContent = "Today" + (screen ? "  ·  " + screen.updated.slice(11) : "");
+  $("tChg").textContent = kwh(charged);
+  $("tUsed").textContent = t ? kwh(t.used) : "–";
+  const n = t ? t.net : null;
+  $("tNet").textContent = n === null || n === undefined ? "" : "Net " + (n >= 0 ? "+" : "−") + kwh(Math.abs(n));
+  $("tNet").style.color = n >= 0 ? C("gain") : C("loss");
+  $("tKey").innerHTML = [["Alt", "alt"], ["Solar", "sol"]].concat(t && t.shore ? [["Shore", "shore"]] : []).concat([["Use", "use"], ["Starlink", "sl"]])
+    .map(k => `<span style="--c:var(--${k[1]})">${k[0]}</span>`).join("");
+  const cv = $("chart"), dpr = devicePixelRatio || 1, w0 = cv.clientWidth, h0 = cv.clientHeight;
+  cv.width = w0 * dpr; cv.height = h0 * dpr;
+  const ctx = cv.getContext("2d"); ctx.scale(dpr, dpr);
+  if (!screen) return;
+  const left = 4, right = 46, top = 4, bottom = 18, w = w0 - left - right, h = h0 - top - bottom;
+  let maxW = 300;
+  for (const s of screen.slots) maxW = Math.max(maxW, s[1] + s[2] + s[3], s[4]);
+  const y0 = top + h / 2, sc = (h / 2) / maxW, bw = Math.max(1, w / 96 - 1);
+  for (const s of screen.slots) {
+    const x = left + w * s[0] / 1440; let y = y0;
+    for (const p of [[s[1], "alt"], [s[2], "sol"], [s[3], "shore"]]) {
+      if (p[0] <= 0) continue;
+      ctx.fillStyle = C(p[1]); ctx.fillRect(x, y - p[0] * sc, bw, p[0] * sc); y -= p[0] * sc;
+    }
+    if (s[4] > 0) {
+      const sl = Math.min(s[4], s[6] || 0);
+      ctx.fillStyle = C("sl"); if (sl > 0) ctx.fillRect(x, y0, bw, sl * sc);
+      ctx.fillStyle = C("use"); ctx.fillRect(x, y0 + sl * sc, bw, (s[4] - sl) * sc);
+    }
+  }
+  ctx.strokeStyle = C("line"); ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(left, y0); ctx.lineTo(left + w, y0); ctx.stroke();
+  ctx.strokeStyle = C("text"); ctx.lineWidth = 2; ctx.beginPath();
+  let started = false;
+  for (const s of screen.slots) {
+    if (s[5] === null || s[5] === undefined) continue;
+    const lx = left + w * (s[0] + 7.5) / 1440, ly = top + h * (1 - s[5] / 100);
+    if (started) ctx.lineTo(lx, ly); else { ctx.moveTo(lx, ly); started = true; }
+  }
+  ctx.stroke();
+  ctx.font = "13px sans-serif"; ctx.fillStyle = C("dim"); ctx.textAlign = "center";
+  const step = w < 240 ? 12 : 6;
+  for (let hr = 0; hr <= 24; hr += step) ctx.fillText((hr < 10 ? "0" : "") + hr + ":00",Math.min(left + w - 14, Math.max(left + 18, left + w * hr / 24)), h0 - 2);
+  ctx.textAlign = "left";
+  ctx.fillText("100%", left + w + 4, top + 10); ctx.fillText("0%", left + w + 4, top + h);
+  ctx.fillText(Math.round(maxW) + " W", left + w + 4, top + h / 4 + 4);
+}
+
+function drawInverter(s) {
+  const pillOn = tapped ? tapped === "On" || (tapped === "Auto" && s.invOn) : s.invOn;
+  $("pill").classList.toggle("on", pillOn);
+  $("pill").classList.toggle("tap", LOCAL);
+  $("pillText").textContent = s.sw ? (pillOn ? "ON" : "OFF") : "–";
+  $("pillText").style.transform = `translateX(${pillOn ? -22 : 22}px)`;
+  $("autoTag").hidden = s.sw !== "Auto";
+  $("invStatus").textContent = s.status + (LOCAL ? "" : " · view only");
+  $("popStatus").textContent = s.status;
+}
+
+function drawMore() {
+  const days = screen && screen.days || [];
+  $("strip").innerHTML = days.map(d => {
+    const none = d.net === null || d.net === undefined;
+    const bg = none ? "transparent" : d.net >= 0 ? C("gain") : C("loss"), fg = none ? C("dim") : d.net >= 0 ? "#fff" : "#151515";
+    const wd = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"][new Date(d.d + "T12:00:00").getDay()];
+    return `<div><div class="cell${d.today ? " today" : ""}" style="background:${bg};color:${fg}">${none ? "–" : (d.net >= 0 ? "+" : "−") + (Math.abs(d.net) / 1000).toFixed(1)}</div>
+      <div class="lab">${d.today ? "today" : wd + " " + Number(d.d.slice(8))}</div></div>`;
+  }).join("");
+  let used = 0, sl = 0, ac = 0;
+  for (const s of (screen ? screen.slots : [])) { used += (s[4] || 0) * .25; sl += (s[6] || 0) * .25; ac += (s[7] || 0) * .25; }
+  const acDc = Math.min(used - sl, ac * 1.1);
+  const parts = [["Starlink", sl, "sl"], ["Inverter (AC)", acDc, "heat"], ["Other DC", Math.max(0, used - sl - acDc), "use"]];
+  $("uHead").textContent = "Used today · " + kwh(used);
+  $("uBar").innerHTML = parts.filter(p => p[1] > 0).map(p => `<div style="flex:${p[1]};background:var(--${p[2]})"></div>`).join("");
+  $("uLeg").innerHTML = parts.map(p => `<span style="--c:var(--${p[2]})">${p[0]}  ${kwh(p[1])}${used > 0 ? "  (" + Math.round(100 * p[1] / used) + "%)" : ""}</span>`).join("");
+  const water = live && live.water || {}, f = water.fresh, g = water.grey;
+  $("wHead").textContent = !f ? "Fresh water use · starts tracking now (15-minute readings)"
+    : f.per_day === null ? `Fresh water use · learning: ${f.days_tracked} of 2 days tracked`
+    : `Fresh water ≈ ${f.per_day} gal/day` + (f.days_left !== null ? ` · ≈ ${Math.round(f.days_left)} days left` : "") + (f.last_event ? " · last fill " + f.last_event.slice(5, 10).replace("-", "/") : "");
+  const cv = $("wChart"), dpr = devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
+  cv.width = W * dpr; cv.height = H * dpr;
+  const c = cv.getContext("2d"); c.scale(dpr, dpr);
+  if (!f || !f.history) return;
+  const n = f.history.length, bw = W / n, h = H - 18;
+  let mx = 2;
+  for (const d of f.history) mx = Math.max(mx, d.gal);
+  if (g && g.history) for (const d of g.history) mx = Math.max(mx, d.gal);
+  c.font = "12px sans-serif"; c.textAlign = "center";
+  for (let i = 0; i < n; i++) {
+    const fv = f.history[i].gal, gv = g && g.history ? g.history[i].gal : 0, x = i * bw;
+    c.fillStyle = C("gain"); c.fillRect(x + 4, h - fv / mx * h, bw / 2 - 5, fv / mx * h);
+    c.fillStyle = C("use"); c.fillRect(x + bw / 2 + 1, h - gv / mx * h, bw / 2 - 5, gv / mx * h);
+    c.fillStyle = C("dim"); c.fillText(f.history[i].d.slice(8), x + bw / 2, H - 2);
+    if (fv > 0) { c.fillStyle = C("text"); c.fillText(fv.toFixed(1), x + bw / 4 + 2, h - fv / mx * h - 3); }
+  }
+}
+
+function draw() {
+  if (!live) return;
+  const s = state();
+  drawFlow(s); drawTanks(); drawToday(); drawInverter(s); drawMore();
+  // how old the reading is (the relay keeps the last one if the van goes offline)
+  const t = live.now && live.now.t, age = t ? (Date.now() - new Date(t.replace(" ", "T"))) / 60000 : NaN;
+  $("note").textContent = (t ? "Van reading " + t.slice(11) + (age > 5 ? " (van offline since then)" : "") : "") + (LOCAL ? " · " : " · view only");
+  if (LOCAL) { const a = document.createElement("a"); a.href = "history.html"; a.textContent = "95-day history"; a.style.color = "inherit"; $("note").append(a); }
+}
+
+function pop(open) { if (LOCAL) $("pop").style.display = open ? "flex" : "none"; }
+$("pill").onclick = () => pop(true);
+$("pop").onclick = e => { if (e.target.id === "pop") pop(false); };
+async function choose(m, min) {
+  pop(false);
+  tapped = m === "auto" ? "Auto" : m === "on" ? "On" : "Off";
+  clearTimeout(tapTimer); tapTimer = setTimeout(() => { tapped = ""; draw(); }, 8000);
+  draw();
+  try { await fetch(`/set?m=${m}&min=${min}`); } catch (e) {}
+  setTimeout(async () => { await refresh(false); tapped = ""; draw(); }, 1500);
+}
+
+let ticks = 0;
+refresh(true);
+setInterval(() => refresh(++ticks % 3 === 0), 20000);
+addEventListener("resize", () => { if (live) draw(); });
+</script>
+</body>
+</html>
