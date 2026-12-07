@@ -8,7 +8,8 @@
 <style>
 /* Same design as the GX Touch page (cerbo-dashboard/gui-plugin/VanDashboard_Content.qml).
    Served two ways: by the Cerbo at http://<cerbo>:8099/ (reads its own files, inverter switch works)
-   and at emile.pink/van-electrical (reads the van-relay Worker, view only). Made by Emile. */
+   and at emile.pink/van-electrical (reads the van-relay Worker; view only until Emile signs in as admin,
+   then the water heater and gas heater controls send through the relay). Made by Emile. */
 :root{--bg:#000;--panel:#1e1e1e;--line:#3c3c3c;--text:#fff;--dim:#969591;
 --alt:#2ea043;--sol:#f2a600;--shore:#00b894;--use:#8f8f8f;--sl:#a371f7;--gain:#338ced;--loss:#eb6263;--heat:#e8743b;--ac:#d4a5a5;--warn:#fb9100;--bad:#de3a2c}
 *{box-sizing:border-box}
@@ -60,8 +61,9 @@ body{margin:0;background:var(--bg);color:var(--text);font:16px/1.25 "Segoe UI",s
 .legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;background:var(--c)}
 #water canvas{width:100%;height:110px;display:block;margin-top:8px}
 .note{grid-column:1/-1;text-align:center;font-size:12px;color:var(--dim);padding-bottom:8px}
-#pop{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;padding:20px}
-#pop .box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;width:min(600px,100%)}
+#pop,#login{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;padding:20px}
+#pop .box,#login .box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;width:min(600px,100%)}
+#login input{width:100%;height:48px;margin:10px 0;padding:0 12px;border-radius:8px;border:2px solid var(--line);background:#000;color:var(--text);font:inherit;font-size:17px}
 .btns{display:grid;gap:6px;margin:6px 0 10px}
 .btn{height:52px;border-radius:8px;border:2px solid var(--line);background:none;color:var(--text);font:inherit;font-size:17px;cursor:pointer}
 .btn.auto{background:var(--gain);border-color:var(--gain);color:#151515;font-weight:700;width:100%}
@@ -114,7 +116,7 @@ body{margin:0;background:var(--bg);color:var(--text);font:16px/1.25 "Segoe UI",s
   <div id="fSetup" hidden></div>
  </div>
  <div class="panel full">
-  <div class="dim">Last 14 days · net Wh (blue ahead, red behind)</div>
+  <div class="dim">Last 14 days · net kWh (blue ahead, red behind)</div>
   <div class="strip" id="strip"></div>
  </div>
  <div class="panel full">
@@ -128,6 +130,16 @@ body{margin:0;background:var(--bg);color:var(--text);font:16px/1.25 "Segoe UI",s
  </div>
  <div class="note" id="note"></div>
 </div>
+<div id="login"><div class="box">
+ <div style="display:flex;justify-content:space-between;align-items:start">
+  <div class="b" style="font-size:22px">Admin sign-in</div>
+  <button class="btn" style="width:52px" onclick="login(false)">✕</button>
+ </div>
+ <div class="dim small">Lets this browser switch the water heater and the gas heater for 30 days.</div>
+ <form onsubmit="signIn(event)"><input id="pw" type="password" placeholder="Password" autocomplete="current-password">
+ <button class="btn auto" type="submit">Sign in</button></form>
+ <div class="small" id="loginMsg" style="margin-top:8px"></div>
+</div></div>
 <div id="pop"><div class="box">
  <div style="display:flex;justify-content:space-between;align-items:start">
   <div><div class="b" style="font-size:22px">Water heater</div><div class="dim small" id="popStatus"></div></div>
@@ -148,6 +160,10 @@ body{margin:0;background:var(--bg);color:var(--text);font:16px/1.25 "Segoe UI",s
 <script>
 const LOCAL = location.port === "8099";                       // served by the Cerbo itself
 const SRC = LOCAL ? "" : "https://van-relay.emile-bragard.workers.dev";
+// Off the Cerbo the page is view only until Emile signs in as admin: the relay checks the password and
+// gives this browser a 30-day token; commands then go to the relay, which hands them to the van within ~10 s.
+let token = LOCAL ? "" : (localStorage.getItem("vanAdmin") || "");
+const CTRL = () => LOCAL || !!token;
 const C = n => getComputedStyle(document.documentElement).getPropertyValue("--" + n).trim();
 const BATTERY_WH = 2 * 314 * 12.8, HEATER_AC_W = 773;
 let live = null, screen = null, tapped = "", tapTimer = 0;
@@ -320,11 +336,11 @@ function drawToday() {
 function drawInverter(s) {
   const pillOn = tapped ? tapped === "On" || (tapped === "Auto" && s.invOn) : s.invOn;
   $("pill").classList.toggle("on", pillOn);
-  $("pill").classList.toggle("tap", LOCAL);
+  $("pill").classList.toggle("tap", CTRL());
   $("pillText").textContent = s.sw ? (pillOn ? "ON" : "OFF") : "–";
   $("pillText").style.transform = `translateX(${pillOn ? -22 : 22}px)`;
   $("autoTag").hidden = s.sw !== "Auto";
-  $("invStatus").textContent = s.status + (LOCAL ? "" : " · view only");
+  $("invStatus").textContent = s.status + (CTRL() ? "" : " · view only");
   $("popStatus").textContent = s.status;
 }
 
@@ -334,7 +350,7 @@ function drawMore() {
     const none = d.net === null || d.net === undefined;
     const bg = none ? "transparent" : d.net >= 0 ? C("gain") : C("loss"), fg = none ? C("dim") : d.net >= 0 ? "#fff" : "#151515";
     const wd = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"][new Date(d.d + "T12:00:00").getDay()];
-    return `<div><div class="cell${d.today ? " today" : ""}" style="background:${bg};color:${fg}">${none ? "–" : (d.net >= 0 ? "+" : "−") + grp(Math.abs(d.net))}</div>
+    return `<div><div class="cell${d.today ? " today" : ""}" style="background:${bg};color:${fg}">${none ? "–" : (d.net >= 0 ? "+" : "−") + (Math.abs(d.net) / 1000).toFixed(1)}</div>
       <div class="lab">${d.today ? "today" : wd + " " + Number(d.d.slice(8))}</div></div>`;
   }).join("");
   let used = 0, sl = 0, ac = 0;
@@ -373,8 +389,10 @@ function draw() {
   drawFlow(s); drawTanks(); drawToday(); drawInverter(s); drawMore(); drawGas(); drawFord();
   // how old the reading is (the relay keeps the last one if the van goes offline)
   const t = live.now && live.now.t, age = t ? (Date.now() - new Date(t.replace(" ", "T"))) / 60000 : NaN;
-  $("note").textContent = (t ? "Van reading " + t.slice(11) + (age > 5 ? " (van offline since then)" : "") : "") + (LOCAL ? " · " : " · view only");
+  $("note").textContent = (t ? "Van reading " + t.slice(11) + (age > 5 ? " (van offline since then)" : "") : "") + (LOCAL ? " · " : token ? " · admin · " : " · view only · ");
   if (LOCAL) { const a = document.createElement("a"); a.href = "history.html"; a.textContent = "95-day history"; a.style.color = "inherit"; $("note").append(a); }
+  else { const a = document.createElement("a"); a.href = "#"; a.textContent = token ? "sign out" : "admin sign-in"; a.style.color = "inherit";
+    a.onclick = e => { e.preventDefault(); if (token) { signOut(); } else login(true); }; $("note").append(a); }
 }
 
 // Velit gas heater (velit.py). On the Cerbo the page reads gas-heater.json every 10 s and can send
@@ -391,7 +409,7 @@ function drawGas() {
   $("gSt").style.color = code === 1 ? C("heat") : s.fault ? C("bad") : "";
   if (s.set && !gasTap) gSet = s.set;
   $("gSet").textContent = gSet + "°" + (s.unit || "F");
-  $("gCtl").hidden = !LOCAL;
+  $("gCtl").hidden = !CTRL();
   $("gOn").disabled = code !== 0 && code !== 5 && code !== undefined;
   $("gOn").style.opacity = $("gOn").disabled ? .4 : 1;
   const td = h.today || {}, cyc = h.cycle, lc = h.last_cmd;
@@ -411,11 +429,11 @@ async function refreshGas() {
 async function gas(c, t) {
   if (c === "set") { gSet = Math.max(50, Math.min(80, t)); }
   gasTap = c === "on" ? "Starting…" : c === "off" ? "Stopping…" : "";
-  clearTimeout(gasTimer); gasTimer = setTimeout(() => { gasTap = ""; drawGas(); }, 12000);
+  clearTimeout(gasTimer); gasTimer = setTimeout(() => { gasTap = ""; drawGas(); }, LOCAL ? 12000 : 30000);
   drawGas();
-  try { await fetch(`/gas?c=${c}` + (c === "set" ? `&t=${gSet}` : "")); } catch (e) {}
-  for (const ms of [2500, 6000, 11000]) setTimeout(refreshGas, ms);
-  setTimeout(() => { gasTap = ""; }, 11000);
+  await send(`/gas?c=${c}` + (c === "set" ? `&t=${gSet}` : ""));
+  if (LOCAL) { for (const ms of [2500, 6000, 11000]) setTimeout(refreshGas, ms); setTimeout(() => { gasTap = ""; }, 11000); }
+  else for (const ms of [10000, 20000, 30000]) setTimeout(() => refresh(false), ms);
 }
 
 // The Transit's own data from Ford's cloud (ford.py). On the Cerbo the page also does the one-time setup.
@@ -475,17 +493,46 @@ async function fordSave(body) {
   for (const ms of [4000, 9000, 16000]) setTimeout(refreshFord, ms);
 }
 
-function pop(open) { if (LOCAL) $("pop").style.display = open ? "flex" : "none"; }
+function pop(open) { if (CTRL()) $("pop").style.display = open ? "flex" : "none"; }
 $("pill").onclick = () => pop(true);
 $("pop").onclick = e => { if (e.target.id === "pop") pop(false); };
 async function choose(m, min) {
   pop(false);
   tapped = m === "auto" ? "Auto" : m === "on" ? "On" : "Off";
-  clearTimeout(tapTimer); tapTimer = setTimeout(() => { tapped = ""; draw(); }, 8000);
+  clearTimeout(tapTimer); tapTimer = setTimeout(() => { tapped = ""; draw(); }, LOCAL ? 8000 : 30000);
   draw();
-  try { await fetch(`/set?m=${m}&min=${min}`); } catch (e) {}
-  setTimeout(async () => { await refresh(false); tapped = ""; draw(); }, 1500);
+  await send(`/set?m=${m}&min=${min}`);
+  if (LOCAL) setTimeout(async () => { await refresh(false); tapped = ""; draw(); }, 1500);
+  else for (const ms of [10000, 20000, 30000]) setTimeout(() => refresh(false), ms);
 }
+
+// A command: straight to the collector on the Cerbo, or through the relay when signed in as admin.
+async function send(path) {
+  if (LOCAL) { try { await fetch(path); } catch (e) {} return; }
+  try {
+    const r = await fetch(SRC + "/cmd", {method: "POST", headers: {"Content-Type": "application/json", "Authorization": "Bearer " + token}, body: JSON.stringify({path})});
+    if (r.status === 401) { signOut(); alert("Signed out: sign in again to switch things."); }
+    else if (!r.ok) alert("The relay refused that command.");
+  } catch (e) { alert("Couldn't reach the relay."); }
+}
+function login(open) {
+  $("login").style.display = open ? "flex" : "none";
+  $("loginMsg").textContent = "";
+  if (open) { $("pw").value = ""; setTimeout(() => $("pw").focus(), 50); }
+}
+async function signIn(e) {
+  e.preventDefault();
+  $("loginMsg").textContent = "Checking…";
+  try {
+    const r = await fetch(SRC + "/login", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({pw: $("pw").value})});
+    const j = await r.json();
+    if (j.token) { token = j.token; localStorage.setItem("vanAdmin", token); login(false); draw(); }
+    else $("loginMsg").textContent = j.error || "Couldn't sign in.";
+  } catch (e) { $("loginMsg").textContent = "Couldn't reach the relay."; }
+}
+function signOut() { token = ""; localStorage.removeItem("vanAdmin"); pop(false); draw(); }
+$("login").onclick = e => { if (e.target.id === "login") login(false); };
+if (token) fetch(SRC + "/me", {headers: {"Authorization": "Bearer " + token}}).then(r => { if (r.status === 401) signOut(); }).catch(() => {});
 
 let ticks = 0;
 refresh(true);
