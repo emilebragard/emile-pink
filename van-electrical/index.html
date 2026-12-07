@@ -20,7 +20,10 @@ body{margin:0;background:var(--bg);color:var(--text);font:16px/1.25 "Segoe UI",s
 .dim{color:var(--dim)} .b{font-weight:700}
 #flow{grid-column:1}
 #flow svg{width:100%;height:auto;display:block}
-#tanks{display:flex;gap:10px}
+#tanks{display:flex;flex-direction:column;gap:8px}
+.tankrow{display:flex;gap:10px;flex:1}
+.level{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;font-size:14px}
+.level .chip{padding:2px 8px;border-radius:6px;font-weight:700}
 .tank{flex:1;display:flex;flex-direction:column;align-items:center;text-align:center}
 .tank .big{font-size:28px;font-weight:700}
 .shell{flex:1;width:60px;min-height:110px;border:2px solid var(--line);border-radius:10px;margin:4px 0;position:relative}
@@ -52,7 +55,7 @@ body{margin:0;background:var(--bg);color:var(--text);font:16px/1.25 "Segoe UI",s
 #ford input{width:100%;height:44px;margin:4px 0 8px;padding:0 10px;border-radius:8px;border:2px solid var(--line);background:#000;color:var(--text);font:inherit}
 #ford ol{margin:6px 0;padding-left:20px;font-size:14px}
 #gas .facts{display:flex;gap:6px 22px;flex-wrap:wrap;margin-top:8px;font-size:14px}
-.strip{display:grid;grid-template-columns:repeat(14,1fr);gap:4px;margin-top:8px}
+.strip{display:grid;gap:4px;margin-top:8px}
 .cell{height:44px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px}
 .cell.today{outline:2px solid var(--text);outline-offset:-2px}
 .lab{text-align:center;font-size:12px;color:var(--dim)}
@@ -117,7 +120,7 @@ body{margin:0;background:var(--bg);color:var(--text);font:16px/1.25 "Segoe UI",s
   <div id="fSetup" hidden></div>
  </div>
  <div class="panel full">
-  <div class="dim">Last 14 days · net kWh (blue ahead, red behind)</div>
+  <div class="dim" id="stripHead">Last 14 days · net kWh (blue ahead, red behind)</div>
   <div class="strip" id="strip"></div>
  </div>
  <div class="panel full">
@@ -267,7 +270,7 @@ function drawFlow(s) {
 function drawTanks() {
   const tanks = live && live.tanks && live.tanks.length ? live.tanks.slice(0, 2) : [{type: 1, level: NaN}, {type: 2, level: NaN}];
   const water = live && live.water || {};
-  $("tanks").innerHTML = tanks.map(t => {
+  $("tanks").innerHTML = '<div class="tankrow">' + tanks.map(t => {
     const fresh = t.type === 1, lvl = num(t.level), ws = fresh ? water.fresh : water.grey;
     const warn = isNaN(lvl) ? 0 : fresh ? (lvl <= 10 ? 2 : lvl <= 25 ? 1 : 0) : (lvl >= 90 ? 2 : lvl >= 75 ? 1 : 0);
     const fill = warn === 2 ? C("bad") : warn === 1 ? C("warn") : fresh ? C("gain") : C("use");
@@ -279,7 +282,18 @@ function drawTanks() {
       <i style="top:25%"></i><i style="top:50%"></i><i style="top:75%"></i></div>
       <div class="dim small">${t.gal !== undefined ? t.gal.toFixed(0) + " / " + t.cap.toFixed(0) + " gal" : ""}</div>
       <div class="small b" style="color:${warn ? fill : C("text")}">${esc(word)}</div></div>`;
-  }).join("");
+  }).join("") + "</div>" + levelHtml();
+}
+
+// The van's levelness from the LevelMate (read once per stop): an overall word on the risk scale,
+// then front-back and side-to-side degrees.
+function levelHtml() {
+  const l = live && live.level;
+  if (!l) return "";
+  const step = l.off < 1 ? ["Level", "#2fb594", "#151515"] : l.off < 3 ? ["Slightly off", "#ffdb14", "#151515"]
+             : l.off < 6 ? ["Off level", "#fb9100", "#151515"] : ["Very off level", "#de3a2c", "#fff"];
+  return `<div class="level"><span class="chip" style="background:${step[1]};color:${step[2]}">${step[0]} · ${l.off.toFixed(1)}°</span>
+    <span class="dim">front–back ${Math.abs(l.fb).toFixed(1)}° · side ${Math.abs(l.ss).toFixed(1)}°${l.t ? " · read " + esc(l.t.slice(11)) : ""}</span></div>`;
 }
 
 function drawToday() {
@@ -346,7 +360,9 @@ function drawInverter(s) {
 }
 
 function drawMore() {
-  const days = screen && screen.days || [];
+  const days = screen && screen.days || [];   // up to 14, from the first day with data
+  $("strip").style.gridTemplateColumns = `repeat(${Math.max(days.length, 1)},1fr)`;
+  $("stripHead").textContent = (days.length === 1 ? "Today" : "Last " + days.length + " days") + " · net kWh (blue ahead, red behind)";
   $("strip").innerHTML = days.map(d => {
     const none = d.net === null || d.net === undefined;
     const bg = none ? "transparent" : d.net >= 0 ? C("gain") : C("loss"), fg = none ? C("dim") : d.net >= 0 ? "#fff" : "#151515";
@@ -398,13 +414,17 @@ function draw() {
 
 // Velit gas heater (velit.py). On the Cerbo the page reads gas-heater.json every 10 s and can send
 // on / off / set; elsewhere it shows live.json's copy, view only.
-let gasLive = null, gSet = 64, gasTap = "", gasTimer = 0;
+let gasLive = null, gSet = 64, gasTap = "", gasTimer = 0, gasTapCode;
 function drawGas() {
   const h = (LOCAL && gasLive) || (live && live.gas_heater);
   if (!h) { $("gSt").textContent = "No link to the heater"; return; }
   const s = h.status || {}, x = h.sensors || {}, code = s.state_code;
   const words = {0: "Off", 1: "Burning", 2: "Cooling down (fan)", 3: "On · warm enough, waiting", 4: "Cleaning", 5: "Clean done"};
   let st = !h.connected ? "Not connected" : s.fault ? "Fault: " + s.fault : (words[code] || "–");
+  // after Turn off the heater runs its fan for about 4 minutes before standby: say so, so it doesn't look still on
+  if (code === 2 && h.last_cmd && /^off/.test(h.last_cmd.cmd)) st = "Turning off · fan cooling down";
+  // keep "Starting…" / "Stopping…" until the heater's state actually changes (or 60 s)
+  if (gasTap && gasTapCode !== undefined && code !== gasTapCode) { gasTap = ""; clearTimeout(gasTimer); }
   if (gasTap) st = gasTap;
   $("gSt").textContent = st;
   $("gSt").style.color = code === 1 ? C("heat") : s.fault ? C("bad") : "";
@@ -430,11 +450,13 @@ async function refreshGas() {
 async function gas(c, t) {
   if (c === "set") { gSet = Math.max(50, Math.min(80, t)); }
   gasTap = c === "on" ? "Starting…" : c === "off" ? "Stopping…" : "";
-  clearTimeout(gasTimer); gasTimer = setTimeout(() => { gasTap = ""; drawGas(); }, LOCAL ? 12000 : 30000);
+  const h = (LOCAL && gasLive) || (live && live.gas_heater);
+  gasTapCode = h && h.status ? h.status.state_code : undefined;
+  clearTimeout(gasTimer); gasTimer = setTimeout(() => { gasTap = ""; drawGas(); }, 60000);
   drawGas();
   await send(`/gas?c=${c}` + (c === "set" ? `&t=${gSet}` : ""));
-  if (LOCAL) { for (const ms of [2500, 6000, 11000]) setTimeout(refreshGas, ms); setTimeout(() => { gasTap = ""; }, 11000); }
-  else for (const ms of [10000, 20000, 30000]) setTimeout(() => refresh(false), ms);
+  if (LOCAL) for (const ms of [2500, 6000, 11000]) setTimeout(refreshGas, ms);
+  else for (const ms of [5000, 10000, 15000, 20000, 30000, 45000]) setTimeout(() => refresh(false), ms);
 }
 
 // The Transit's own data from Ford's cloud (ford.py). On the Cerbo the page also does the one-time setup.
