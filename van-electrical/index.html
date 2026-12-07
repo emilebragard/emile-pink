@@ -39,6 +39,17 @@ body{margin:0;background:var(--bg);color:var(--text);font:16px/1.25 "Segoe UI",s
 .pill.on .knob{left:calc(100% - 49px);background:#151515}
 .pill.tap{cursor:pointer}
 .full{grid-column:1/-1}
+#gas .top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+#gas .st{font-size:22px;font-weight:700}
+#gas .ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#gas .btn{width:auto;padding:0 18px}
+#gas .btn.go{background:var(--heat);border-color:var(--heat);color:#151515;font-weight:700}
+#gas .setv{font-size:22px;font-weight:700;min-width:64px;text-align:center}
+#ford .vals{display:flex;gap:6px 26px;flex-wrap:wrap;margin-top:6px}
+#ford .vals .v{font-size:22px;font-weight:700}
+#ford input{width:100%;height:44px;margin:4px 0 8px;padding:0 10px;border-radius:8px;border:2px solid var(--line);background:#000;color:var(--text);font:inherit}
+#ford ol{margin:6px 0;padding-left:20px;font-size:14px}
+#gas .facts{display:flex;gap:6px 22px;flex-wrap:wrap;margin-top:8px;font-size:14px}
 .strip{display:grid;grid-template-columns:repeat(14,1fr);gap:4px;margin-top:8px}
 .cell{height:44px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px}
 .cell.today{outline:2px solid var(--text);outline-offset:-2px}
@@ -82,9 +93,25 @@ body{margin:0;background:var(--bg);color:var(--text);font:16px/1.25 "Segoe UI",s
   <canvas id="chart"></canvas>
  </div>
  <div class="panel" id="inv">
-  <div class="row"><span class="dim">Inverter</span><span class="tag" id="autoTag" hidden>AUTO</span></div>
+  <div class="row"><span class="dim">Water heater</span><span class="tag" id="autoTag" hidden>AUTO</span></div>
   <div class="pill" id="pill"><div class="knob"></div><span id="pillText">–</span></div>
   <div class="dim small" id="invStatus"></div>
+ </div>
+ <div class="panel full" id="gas">
+  <div class="top">
+   <div><div class="dim">Gas heater</div><div class="st" id="gSt">–</div></div>
+   <div class="ctl" id="gCtl" hidden>
+    <button class="btn" onclick="gas('set', gSet - 1)">−</button><span class="setv" id="gSet">–</span><button class="btn" onclick="gas('set', gSet + 1)">+</button>
+    <button class="btn go" id="gOn" onclick="gas('on')">Turn on</button><button class="btn" id="gOff" onclick="gas('off')">Turn off</button>
+   </div>
+  </div>
+  <div class="facts dim" id="gFacts"></div>
+ </div>
+ <div class="panel full" id="ford">
+  <div class="dim" id="fHead">Van (Ford)</div>
+  <div class="vals" id="fVals"></div>
+  <div class="facts dim small" id="fFacts" style="margin-top:6px"></div>
+  <div id="fSetup" hidden></div>
  </div>
  <div class="panel full">
   <div class="dim">Last 14 days · net Wh (blue ahead, red behind)</div>
@@ -103,7 +130,7 @@ body{margin:0;background:var(--bg);color:var(--text);font:16px/1.25 "Segoe UI",s
 </div>
 <div id="pop"><div class="box">
  <div style="display:flex;justify-content:space-between;align-items:start">
-  <div><div class="b" style="font-size:22px">Inverter</div><div class="dim small" id="popStatus"></div></div>
+  <div><div class="b" style="font-size:22px">Water heater</div><div class="dim small" id="popStatus"></div></div>
   <button class="btn" style="width:52px" onclick="pop(false)">✕</button>
  </div>
  <div class="dim small" style="margin-top:10px">Turn on</div>
@@ -191,7 +218,7 @@ function drawFlow(s) {
   const sources = [["Alternator", s.alt, C("alt"), ""], ["Solar", s.pv, C("sol"), ""]]
     .concat(s.shoreIn || s.shore > 5 ? [["Shore", s.shore, C("shore"), "plugged in"]] : []);
   const loads = [["DC loads", s.dc, C("use"), watts(s.dc), isNaN(s.sl) ? "Starlink off" : "Starlink " + watts(s.sl)],
-    ["Water heater", s.heater, C("heat"), s.invOn ? watts(s.heater) : "Off", !s.invOn ? (s.auto ? "on at 70%" : "inverter off") : s.heater > 0 ? "heating" : "ready"]]
+    ["Water heater", s.heater, C("heat"), s.invOn ? watts(s.heater) : "Off", !s.invOn ? (s.auto ? "on at 70%" : "switched off") : s.heater > 0 ? "heating" : "ready"]]
     .concat(s.invOn || s.otherAc > 5 ? [["Other AC", s.otherAc, C("ac"), watts(s.otherAc), "≈ estimate"]] : []);
   const slotY = (i, n) => i * (H + 8) / n, slotH = n => (H + 8) / n - 8;
   let g = `<g transform="translate(10,10)">`;
@@ -247,7 +274,7 @@ function drawToday() {
   const n = t ? t.net : null;
   $("tNet").textContent = n === null || n === undefined ? "" : "Net " + (n >= 0 ? "+" : "−") + kwh(Math.abs(n));
   $("tNet").style.color = n >= 0 ? C("gain") : C("loss");
-  $("tKey").innerHTML = [["Alt", "alt"], ["Solar", "sol"]].concat(t && t.shore ? [["Shore", "shore"]] : []).concat([["Use", "use"], ["Starlink", "sl"]])
+  $("tKey").innerHTML = [["Alt", "alt"], ["Solar", "sol"]].concat(t && t.shore ? [["Shore", "shore"]] : []).concat([["Water heating", "heat"], ["Starlink", "sl"], ["Passive", "use"]])
     .map(k => `<span style="--c:var(--${k[1]})">${k[0]}</span>`).join("");
   const cv = $("chart"), dpr = devicePixelRatio || 1, w0 = cv.clientWidth, h0 = cv.clientHeight;
   cv.width = w0 * dpr; cv.height = h0 * dpr;
@@ -264,9 +291,12 @@ function drawToday() {
       ctx.fillStyle = C(p[1]); ctx.fillRect(x, y - p[0] * sc, bw, p[0] * sc); y -= p[0] * sc;
     }
     if (s[4] > 0) {
-      const sl = Math.min(s[4], s[6] || 0);
-      ctx.fillStyle = C("sl"); if (sl > 0) ctx.fillRect(x, y0, bw, sl * sc);
-      ctx.fillStyle = C("use"); ctx.fillRect(x, y0 + sl * sc, bw, (s[4] - sl) * sc);
+      const sl = Math.min(s[4], s[6] || 0), ht = Math.min(s[4] - sl, (s[7] || 0) * 1.1);   // AC out + ~10% inverter loss = water heating
+      let yy = y0;
+      for (const p of [[ht, "heat"], [sl, "sl"], [s[4] - sl - ht, "use"]]) {
+        if (p[0] <= 0) continue;
+        ctx.fillStyle = C(p[1]); ctx.fillRect(x, yy, bw, p[0] * sc); yy += p[0] * sc;
+      }
     }
   }
   ctx.strokeStyle = C("line"); ctx.lineWidth = 1;
@@ -310,18 +340,19 @@ function drawMore() {
   let used = 0, sl = 0, ac = 0;
   for (const s of (screen ? screen.slots : [])) { used += (s[4] || 0) * .25; sl += (s[6] || 0) * .25; ac += (s[7] || 0) * .25; }
   const acDc = Math.min(used - sl, ac * 1.1);
-  const parts = [["Starlink", sl, "sl"], ["Inverter (AC)", acDc, "heat"], ["Other DC", Math.max(0, used - sl - acDc), "use"]];
-  $("uHead").textContent = "Used today · " + kwh(used);
+  const parts = [["Water heating", acDc, "heat"], ["Starlink", sl, "sl"], ["Passive (always on)", Math.max(0, used - sl - acDc), "use"]];
+  const heatPct = used > 0 ? Math.round(100 * acDc / used) : 0;
+  $("uHead").innerHTML = "Used today · " + kwh(used) + (acDc > 0 ? ` · <b style="color:var(--text)">${heatPct}% went to heating water</b> (${kwh(acDc)})` : " · no water heating yet today");
   $("uBar").innerHTML = parts.filter(p => p[1] > 0).map(p => `<div style="flex:${p[1]};background:var(--${p[2]})"></div>`).join("");
   $("uLeg").innerHTML = parts.map(p => `<span style="--c:var(--${p[2]})">${p[0]}  ${kwh(p[1])}${used > 0 ? "  (" + Math.round(100 * p[1] / used) + "%)" : ""}</span>`).join("");
   const water = live && live.water || {}, f = water.fresh, g = water.grey;
   $("wHead").textContent = !f ? "Fresh water use · starts tracking now (15-minute readings)"
-    : f.per_day === null ? `Fresh water use · learning: ${f.days_tracked} of 2 days tracked`
+    : f.per_day === null ? `Fresh water use · learning: ${f.days_tracked} of 7 days tracked`
     : `Fresh water ≈ ${f.per_day} gal/day` + (f.days_left !== null ? ` · ≈ ${Math.round(f.days_left)} days left` : "") + (f.last_event ? " · last fill " + f.last_event.slice(5, 10).replace("-", "/") : "");
   const cv = $("wChart"), dpr = devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
   cv.width = W * dpr; cv.height = H * dpr;
   const c = cv.getContext("2d"); c.scale(dpr, dpr);
-  if (!f || !f.history) return;
+  if (!f || !f.history || f.per_day === null) return;   // no daily bars until a week is tracked
   const n = f.history.length, bw = W / n, h = H - 18;
   let mx = 2;
   for (const d of f.history) mx = Math.max(mx, d.gal);
@@ -339,11 +370,109 @@ function drawMore() {
 function draw() {
   if (!live) return;
   const s = state();
-  drawFlow(s); drawTanks(); drawToday(); drawInverter(s); drawMore();
+  drawFlow(s); drawTanks(); drawToday(); drawInverter(s); drawMore(); drawGas(); drawFord();
   // how old the reading is (the relay keeps the last one if the van goes offline)
   const t = live.now && live.now.t, age = t ? (Date.now() - new Date(t.replace(" ", "T"))) / 60000 : NaN;
   $("note").textContent = (t ? "Van reading " + t.slice(11) + (age > 5 ? " (van offline since then)" : "") : "") + (LOCAL ? " · " : " · view only");
   if (LOCAL) { const a = document.createElement("a"); a.href = "history.html"; a.textContent = "95-day history"; a.style.color = "inherit"; $("note").append(a); }
+}
+
+// Velit gas heater (velit.py). On the Cerbo the page reads gas-heater.json every 10 s and can send
+// on / off / set; elsewhere it shows live.json's copy, view only.
+let gasLive = null, gSet = 64, gasTap = "", gasTimer = 0;
+function drawGas() {
+  const h = (LOCAL && gasLive) || (live && live.gas_heater);
+  if (!h) { $("gSt").textContent = "No link to the heater"; return; }
+  const s = h.status || {}, x = h.sensors || {}, code = s.state_code;
+  const words = {0: "Off", 1: "Burning", 2: "Cooling down (fan)", 3: "On · warm enough, waiting", 4: "Cleaning", 5: "Clean done"};
+  let st = !h.connected ? "Not connected" : s.fault ? "Fault: " + s.fault : (words[code] || "–");
+  if (gasTap) st = gasTap;
+  $("gSt").textContent = st;
+  $("gSt").style.color = code === 1 ? C("heat") : s.fault ? C("bad") : "";
+  if (s.set && !gasTap) gSet = s.set;
+  $("gSet").textContent = gSet + "°" + (s.unit || "F");
+  $("gCtl").hidden = !LOCAL;
+  $("gOn").disabled = code !== 0 && code !== 5 && code !== undefined;
+  $("gOn").style.opacity = $("gOn").disabled ? .4 : 1;
+  const td = h.today || {}, cyc = h.cycle, lc = h.last_cmd;
+  const f = [];
+  if (x.inlet !== undefined && x.inlet !== null) f.push("Air in " + x.inlet + "°");
+  if (cyc) f.push("Burning since " + cyc.since + " (" + cyc.min + " min)");
+  f.push("Today " + (td.cycles || 0) + " cycles · " + mins(Math.round(td.min || 0)) + " · ≈ " + (td.gal || 0).toFixed(2) + " gal");
+  if (code === 2) f.push("Can turn on again once the fan stops");
+  if (LOCAL && lc && lc.result !== "sent") f.push("Last command " + lc.cmd + ": " + lc.result);
+  $("gFacts").innerHTML = f.map(t => `<span>${esc(t)}</span>`).join("");
+}
+async function refreshGas() {
+  if (!LOCAL) return;
+  try { gasLive = await get("gas-heater.json"); } catch (e) {}
+  drawGas();
+}
+async function gas(c, t) {
+  if (c === "set") { gSet = Math.max(50, Math.min(80, t)); }
+  gasTap = c === "on" ? "Starting…" : c === "off" ? "Stopping…" : "";
+  clearTimeout(gasTimer); gasTimer = setTimeout(() => { gasTap = ""; drawGas(); }, 12000);
+  drawGas();
+  try { await fetch(`/gas?c=${c}` + (c === "set" ? `&t=${gSet}` : "")); } catch (e) {}
+  for (const ms of [2500, 6000, 11000]) setTimeout(refreshGas, ms);
+  setTimeout(() => { gasTap = ""; }, 11000);
+}
+
+// The Transit's own data from Ford's cloud (ford.py). On the Cerbo the page also does the one-time setup.
+let fordLive = null, fordMsg = "";
+function drawFord() {
+  const f = (LOCAL && fordLive) || (live && live.ford);
+  const v = f && f.values || {};
+  const has = Object.keys(v).length > 1;
+  $("ford").hidden = !LOCAL && !has;   // view-only copies show it once there is data
+  const mi = km => km === undefined || km === null ? "–" : grp(km * 0.621371) + " mi";
+  const t = s => s ? new Date(s).toLocaleString([], {month: "numeric", day: "numeric", hour: "numeric", minute: "2-digit"}) : "";
+  const items = [];
+  if (v.fuel_pct !== undefined) items.push(["Fuel", Math.round(v.fuel_pct) + "%"]);
+  if (v.range_km !== undefined) items.push(["Range", mi(v.range_km)]);
+  if (v.odometer_km !== undefined) items.push(["Odometer", mi(v.odometer_km)]);
+  if (v.outside_c !== undefined) items.push(["Outside", Math.round(v.outside_c * 9 / 5 + 32) + "°F"]);
+  if (v.oil_pct !== undefined) items.push(["Oil life", Math.round(v.oil_pct) + "%"]);
+  if (v.battery_v !== undefined) items.push(["Starter battery", Number(v.battery_v).toFixed(1) + " V"]);
+  if (v.tires_psi) items.push(["Tires", Object.values(v.tires_psi).map(p => Math.round(p)).join(" · ") + " psi"]);
+  $("fVals").innerHTML = items.map(i => `<div><div class="dim small">${i[0]}</div><div class="v">${esc(i[1])}</div></div>`).join("");
+  const facts = [];
+  if (has) facts.push("Ford reading " + t(v.updated) + (v.ignition ? " · ignition " + String(v.ignition).toLowerCase() : ""));
+  if (f && f.fills && f.fills.length) { const l = f.fills[f.fills.length - 1]; facts.push("Last fill-up " + l.t.slice(5, 16).replace("-", "/") + " (" + Math.round(l.from) + "% → " + Math.round(l.to) + "%)"); }
+  if (f && f.error) facts.push(f.error);
+  if (!f && LOCAL) facts.push("ford.py isn't running yet");
+  $("fFacts").innerHTML = facts.map(x => `<span>${esc(x)}</span>`).join(" · ");
+  const need = LOCAL && f && f.need, box = $("fSetup");
+  box.hidden = !need;
+  if (!need) { box.innerHTML = ""; box.dataset.need = ""; return; }
+  if (box.dataset.need === need && !fordMsg) return;   // don't wipe what is being typed
+  box.dataset.need = need;
+  box.innerHTML = need === "app"
+    ? `<div class="small" style="margin-top:8px">Step 1 of 2: paste the app details from developer.ford.com</div>
+       <input id="fId" placeholder="Client ID" autocomplete="off"><input id="fSec" placeholder="Client Secret" type="password" autocomplete="off">
+       <button class="btn auto" onclick="fordSave({client_id: $('fId').value, client_secret: $('fSec').value})">Save</button>`
+    : `<div class="small" style="margin-top:8px">Step 2 of 2</div>
+       <ol><li><a href="${esc(f.login_url)}" target="_blank" style="color:var(--gain)">Sign in with Ford</a> (opens a new tab) with the Ford account the van is shared to, pick the van and press Consent.</li>
+       <li>The tab ends on a page that won't load. Copy its whole address and paste it here.</li></ol>
+       <input id="fAddr" placeholder="http://localhost:8099/ford?code=…" autocomplete="off">
+       <button class="btn auto" onclick="fordSave({address: $('fAddr').value})">Save</button>`;
+  if (fordMsg) box.insertAdjacentHTML("beforeend", `<div class="small" style="margin-top:6px">${esc(fordMsg)}</div>`);
+  fordMsg = "";
+}
+async function refreshFord() {
+  if (!LOCAL) return;
+  try { fordLive = await get("ford.json"); } catch (e) { fordLive = null; }
+  drawFord();
+}
+async function fordSave(body) {
+  try {
+    const r = await fetch("/ford", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+    const j = await r.json();
+    fordMsg = j.ok ? "Saved. Checking with Ford…" : j.msg;
+  } catch (e) { fordMsg = "Couldn't reach the Cerbo."; }
+  $("fSetup").dataset.need = "";
+  drawFord();
+  for (const ms of [4000, 9000, 16000]) setTimeout(refreshFord, ms);
 }
 
 function pop(open) { if (LOCAL) $("pop").style.display = open ? "flex" : "none"; }
@@ -360,7 +489,9 @@ async function choose(m, min) {
 
 let ticks = 0;
 refresh(true);
-setInterval(() => refresh(++ticks % 6 === 0), 10000);   // watts are 30-second averages, refreshed every 10 s
+setInterval(() => refresh(++ticks % 6 === 0), 10000);
+refreshGas(); setInterval(refreshGas, 10000);
+refreshFord(); setInterval(refreshFord, 20000);   // watts are 30-second averages, refreshed every 10 s
 addEventListener("resize", () => { if (live) draw(); });
 </script>
 </body>
