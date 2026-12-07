@@ -6,124 +6,144 @@
 <title>Van power</title>
 <meta name="robots" content="noindex">
 <style>
-/* Same design as the GX Touch page (cerbo-dashboard/gui-plugin/VanDashboard_Content.qml).
-   Served two ways: by the Cerbo at http://<cerbo>:8099/ (reads its own files, inverter switch works)
+/* Same design as the GX Touch page (cerbo-dashboard/gui-plugin/VanDashboard_Content.qml), Emile's round 3
+   pick "R1 + G1" (2026-12-07): power flow over Today on the left; tanks with spirit-level bars, the water
+   heater switch and the gas heater dial on the right; tap the dial for the night view, tap Today for past days.
+   Served two ways: by the Cerbo at http://<cerbo>:8099/ (reads its own files, switches work)
    and at emile.pink/van-electrical (reads the van-relay Worker; view only until Emile signs in as admin,
    then the water heater and gas heater controls send through the relay). Made by Emile. */
 :root{--bg:#000;--panel:#1e1e1e;--line:#3c3c3c;--text:#fff;--dim:#969591;
---alt:#338ced;--sol:#f2a600;--shore:#00b894;--use:#8f8f8f;--sl:#a371f7;--gain:#2ea043;--fresh:#338ced;--loss:#eb6263;--heat:#e8743b;--ac:#d4a5a5;--warn:#fb9100;--bad:#de3a2c}
+--alt:#338ced;--sol:#f2a600;--shore:#00b894;--use:#8f8f8f;--sl:#a371f7;--gain:#2ea043;--fresh:#338ced;--loss:#eb6263;--heat:#e8743b;--ac:#d4a5a5;--warn:#fb9100;--bad:#de3a2c;--level:#2fb594}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--text);font:16px/1.25 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
-.wrap{max-width:1100px;margin:0 auto;padding:10px;display:grid;gap:10px;grid-template-columns:1fr 210px}
+.wrap{max-width:1100px;margin:0 auto;padding:10px;display:grid;gap:10px;grid-template-columns:1fr 270px}
+.col{display:flex;flex-direction:column;gap:10px;min-width:0}
+.span{grid-column:1/-1}
 .panel{background:var(--panel);border-radius:10px;padding:10px;position:relative;min-width:0}
-.dim{color:var(--dim)} .b{font-weight:700}
-#flow{grid-column:1}
+.dim{color:var(--dim)} .b{font-weight:700} .small{font-size:13px}
 #flow svg{width:100%;height:auto;display:block}
-#tanks{display:flex;flex-direction:column;gap:8px}
-.tankrow{display:flex;gap:10px;flex:1}
-.level{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;font-size:14px}
-.level .chip{padding:2px 8px;border-radius:6px;font-weight:700}
-.tank{flex:1;display:flex;flex-direction:column;align-items:center;text-align:center}
-.tank .big{font-size:28px;font-weight:700}
-.shell{flex:1;width:60px;min-height:110px;border:2px solid var(--line);border-radius:10px;margin:4px 0;position:relative}
-.shell .fill{position:absolute;left:5px;right:5px;bottom:5px;border-radius:6px}
-.shell i{position:absolute;left:2px;width:8px;height:2px;background:var(--line)}
-.small{font-size:13px}
-#today{display:flex;gap:10px;min-height:150px}
-#today .stats{width:220px;flex:none}
-#today .stats .v{font-size:22px;font-weight:700}
-.key{display:flex;flex-wrap:wrap;gap:4px 8px;font-size:13px;color:var(--dim);margin-top:4px}
-.key span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;background:var(--c)}
-#chart{flex:1;min-width:0;height:150px}
-#inv .row{display:flex;justify-content:space-between;align-items:center}
-.tag{border:1px solid var(--gain);color:var(--gain);font-size:12px;font-weight:700;padding:0 6px;border-radius:4px}
-.pill{margin:8px 0;height:54px;border-radius:27px;border:2px solid var(--line);position:relative;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;user-select:none}
-.pill .knob{position:absolute;top:3px;width:44px;height:44px;border-radius:22px;background:var(--dim);left:5px;transition:left .15s}
+/* tanks and spirit levels */
+.trow{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.trow .nm{width:42px;color:var(--dim);font-size:15px}
+.trow .track{flex:1;height:12px;border-radius:6px;background:var(--line);position:relative;overflow:hidden}
+.trow .track div{position:absolute;left:0;top:0;bottom:0;border-radius:6px}
+.trow .pc{width:44px;text-align:right;font-weight:700}
+.trow .sub{font-size:11px;color:var(--dim);width:100%}
+.lvl{margin-top:8px}
+.lvl .lab{text-align:center;font-size:13px;font-weight:700}
+.lvl .bar{display:flex;align-items:center;gap:6px;margin-top:3px;font-size:11px;color:var(--dim)}
+.lvl .tr{flex:1;height:10px;border-radius:5px;background:var(--line);position:relative}
+.lvl .tr i{position:absolute;left:50%;top:0;width:2px;height:10px;margin-left:-1px;background:#5a5a5a}
+.lvl .tr b{position:absolute;top:-2px;width:14px;height:14px;border-radius:7px;margin-left:-7px}
+/* water heater switch */
+#sw{cursor:default}
+#sw.tap{cursor:pointer}
+#sw .head{display:flex;justify-content:space-between;align-items:center;color:var(--dim);font-size:15px}
+#sw .head small{color:#777}
+#sw .row{display:flex;gap:10px;align-items:center;margin-top:8px}
+.tag{border:1px solid var(--gain);color:var(--gain);font-size:11px;font-weight:700;padding:0 6px;border-radius:4px}
+.pill{flex:none;width:104px;height:42px;border-radius:21px;border:2px solid var(--line);position:relative;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700;user-select:none}
+.pill .knob{position:absolute;top:2px;width:34px;height:34px;border-radius:17px;background:var(--dim);left:2px;transition:left .15s}
 .pill.on{background:var(--heat);border-color:var(--heat);color:#151515}
-.pill.on .knob{left:calc(100% - 49px);background:#151515}
-.pill.tap{cursor:pointer}
-.full{grid-column:1/-1}
-#gas .top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-#gas .st{font-size:22px;font-weight:700}
-#gas .ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-#gas .btn{width:auto;padding:0 18px}
-#gas .btn.go{background:var(--heat);border-color:var(--heat);color:#151515;font-weight:700}
-#gas .setv{font-size:22px;font-weight:700;min-width:64px;text-align:center}
-#gas .facts{display:flex;gap:6px 22px;flex-wrap:wrap;margin-top:8px;font-size:14px}
+.pill.on .knob{left:calc(100% - 36px);background:#151515}
+#swStatus{font-size:12px;color:var(--dim);white-space:pre-line}
+/* gas heater card */
+#gas{display:flex;flex-direction:column;flex:1}
+#gas .head{display:flex;justify-content:space-between;align-items:baseline;color:var(--dim);font-size:15px}
+#gas .head span:last-child{font-size:12px}
+#gas .dialrow{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:6px}
+#gasDial{cursor:pointer;display:block}
+.sq{width:42px;height:42px;padding:0;font-size:22px}
+/* today */
+#today{cursor:pointer;display:flex;flex-direction:column}
+#today .top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+#today .net{text-align:right;flex:none}
+#today .net .k{font-size:10px;letter-spacing:1px;color:var(--dim)}
+#today .net .v{font-size:30px;font-weight:700;line-height:1.05;white-space:nowrap}
+#today .net .cu{font-size:11px;color:var(--dim)}
+#today .net .cu b{color:var(--text)}
+.key{display:flex;flex-wrap:wrap;gap:3px 7px;font-size:11px;color:var(--dim);margin-top:4px}
+.key span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;background:var(--c);vertical-align:-1px}
+#chart{width:100%;height:190px;display:block;margin-top:2px}
+/* below */
 .strip{display:grid;gap:4px;margin-top:8px}
 .cell{height:44px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px}
 .cell.today{outline:2px solid var(--text);outline-offset:-2px}
-.lab{text-align:center;font-size:12px;color:var(--dim)}
-.bar{display:flex;gap:2px;height:22px;margin:8px 0}
-.bar div{border-radius:4px}
+.dl{text-align:center;font-size:12px;color:var(--dim)}
+.ubar{display:flex;gap:2px;height:22px;margin:8px 0}
+.ubar div{border-radius:4px}
 .legend{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:14px}
 .legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;background:var(--c)}
-#water canvas{width:100%;height:110px;display:block;margin-top:8px}
-.note{grid-column:1/-1;text-align:center;font-size:12px;color:var(--dim);padding-bottom:8px}
-#pop,#login,#dayPop{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;padding:20px}
-#pop .box,#login .box,#dayPop .box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;width:min(600px,100%)}
+.note{text-align:center;font-size:12px;color:var(--dim);padding-bottom:8px}
+/* pop-ups */
+.ov{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;padding:20px;z-index:5}
+.ov .box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;width:min(600px,100%);max-height:100%;overflow:auto}
 #login input{width:100%;height:48px;margin:10px 0;padding:0 12px;border-radius:8px;border:2px solid var(--line);background:#000;color:var(--text);font:inherit;font-size:17px}
 #dayPop .box{width:min(900px,100%)}
 #dpChart{width:100%;height:260px;display:block;margin-top:10px}
-#today{cursor:pointer}
+#night .box{width:min(980px,100%);display:flex;gap:18px}
+#night .left{width:220px;flex:none;display:flex;flex-direction:column;align-items:center;gap:8px}
+#night .right{flex:1;min-width:0;display:flex;flex-direction:column}
+#nWords{align-self:stretch;font-size:14px;min-height:34px}
+#gasChart{width:100%;flex:1;min-height:260px;display:block;margin-top:8px}
 .btns{display:grid;gap:6px;margin:6px 0 10px}
 .btn{height:52px;border-radius:8px;border:2px solid var(--line);background:none;color:var(--text);font:inherit;font-size:17px;cursor:pointer}
 .btn.auto{background:var(--gain);border-color:var(--gain);color:#151515;font-weight:700;width:100%}
-@media (max-width:700px){
+.btn.go{background:var(--heat);border-color:var(--heat);color:#151515;font-weight:700}
+.btn:disabled{opacity:.4;cursor:default}
+@media (max-width:760px){
  .wrap{grid-template-columns:1fr}
- #tanks{min-height:230px}
- #today{flex-direction:column}
- #today .stats{width:auto}
- #chart{height:140px;flex:none}
+ #chart{height:160px}
+ #gas .dialrow{min-height:180px}
  .cell{font-size:11px;height:38px}
- .lab{font-size:10px}
+ .dl{font-size:10px}
+ #night .box{flex-direction:column}
+ #night .left{width:auto}
+ #gasChart{min-height:200px}
 }
 </style>
 </head>
 <body>
 <div class="wrap">
+ <div class="col">
  <div class="panel" id="flow"><svg id="fsvg" viewBox="0 0 560 240"></svg></div>
- <div class="panel" id="tanks"></div>
  <div class="panel" id="today">
-  <div class="stats">
-   <div class="dim" id="tHead">Today</div>
-   <div style="display:flex;gap:18px;margin-top:4px">
-    <div><div class="dim small">Charged</div><div class="v" id="tChg">–</div></div>
-    <div><div class="dim small">Used</div><div class="v" id="tUsed">–</div></div>
-   </div>
-   <div class="b" id="tNet"></div>
-   <div class="key" id="tKey"></div>
+  <div class="top">
+   <div><div class="dim small" id="tHead">Today</div><div class="key" id="tKey"></div></div>
+   <div class="net"><div class="k">NET TODAY</div><div class="v" id="tNet">–</div><div class="cu" id="tCU"></div></div>
   </div>
   <canvas id="chart"></canvas>
  </div>
- <div class="panel" id="inv">
-  <div class="row"><span class="dim">Water heater</span><span class="tag" id="autoTag" hidden>AUTO</span></div>
-  <div class="pill" id="pill"><div class="knob"></div><span id="pillText">–</span></div>
-  <div class="dim small" id="invStatus"></div>
  </div>
- <div class="panel full" id="gas">
-  <div class="top">
-   <div><div class="dim">Gas heater</div><div class="st" id="gSt">–</div></div>
-   <div class="ctl" id="gCtl" hidden>
-    <button class="btn" onclick="gas('set', gSet - 1)">−</button><span class="setv" id="gSet">–</span><button class="btn" onclick="gas('set', gSet + 1)">+</button>
-    <button class="btn go" id="gOn" onclick="gas('on')">Turn on</button><button class="btn" id="gOff" onclick="gas('off')">Turn off</button>
-   </div>
+ <div class="col">
+ <div class="panel" id="tanks"></div>
+ <div class="panel" id="sw">
+  <div class="head"><span>Water heater <small>(inverter)</small></span><span class="tag" id="autoTag" hidden>AUTO</span></div>
+  <div class="row"><div class="pill" id="pill"><div class="knob"></div><span id="pillText">–</span></div><div id="swStatus"></div></div>
+ </div>
+ <div class="panel" id="gas">
+  <div class="head"><span>Gas heater</span><span id="gGal"></span></div>
+  <div class="dialrow">
+   <button class="btn sq gctl" onclick="gas('set', gSet - 1)">−</button>
+   <canvas id="gasDial" width="150" height="150" title="Tap for the night view"></canvas>
+   <button class="btn sq gctl" onclick="gas('set', gSet + 1)">+</button>
   </div>
-  <div class="facts dim" id="gFacts"></div>
  </div>
- <div class="panel full">
+ </div>
+ <div class="panel span" id="days">
   <div class="dim" id="stripHead">Last 14 days · net kWh (green ahead, red behind)</div>
   <div class="strip" id="strip"></div>
  </div>
- <div class="panel full">
+ <div class="panel span" id="usage">
   <div class="dim" id="uHead">Used today</div>
-  <div class="bar" id="uBar"></div>
+  <div class="ubar" id="uBar"></div>
   <div class="legend" id="uLeg"></div>
  </div>
- <div class="note" id="note"></div>
+ <div class="note span" id="note"></div>
 </div>
-<div id="dayPop"><div class="box">
+
+<div class="ov" id="dayPop"><div class="box">
  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
   <button class="btn" id="dpPrev" style="width:52px" onclick="dayStep(1)">←</button>
   <div style="flex:1;text-align:center"><div class="b" style="font-size:20px" id="dpTitle">Today</div><div class="dim small" id="dpFacts"></div></div>
@@ -131,9 +151,25 @@ body{margin:0;background:var(--bg);color:var(--text);font:16px/1.25 "Segoe UI",s
   <button class="btn" style="width:52px" onclick="dayPop(false)">✕</button>
  </div>
  <canvas id="dpChart"></canvas>
- <div class="key" id="dpKey" style="margin-top:6px"></div>
+ <div class="key" id="dpKey" style="margin-top:6px;font-size:13px"></div>
 </div></div>
-<div id="login"><div class="box">
+
+<div class="ov" id="night"><div class="box">
+ <div class="left">
+  <div style="align-self:stretch;font-size:20px">Gas heater</div>
+  <div id="nWords" class="dim"></div>
+  <canvas id="nDial" width="200" height="200"></canvas>
+  <div class="gctl" style="display:flex;gap:8px;align-self:stretch"><button class="btn" style="flex:1;font-size:24px" onclick="gas('set', gSet - 1)">−</button><button class="btn" style="flex:1;font-size:24px" onclick="gas('set', gSet + 1)">+</button></div>
+  <button class="btn gctl" id="nOnOff" style="align-self:stretch;height:48px" onclick="gasOnOff()">Turn on</button>
+ </div>
+ <div class="right">
+  <div style="display:flex;justify-content:space-between;align-items:center"><span class="dim small">Van temperature and burns, last 24 h</span><button class="btn" style="width:52px;height:44px" onclick="night(false)">✕</button></div>
+  <canvas id="gasChart"></canvas>
+  <div class="dim small" id="nFoot" style="margin-top:6px"></div>
+ </div>
+</div></div>
+
+<div class="ov" id="login"><div class="box">
  <div style="display:flex;justify-content:space-between;align-items:start">
   <div class="b" style="font-size:22px">Admin sign-in</div>
   <button class="btn" style="width:52px" onclick="login(false)">✕</button>
@@ -143,7 +179,8 @@ body{margin:0;background:var(--bg);color:var(--text);font:16px/1.25 "Segoe UI",s
  <button class="btn auto" type="submit">Sign in</button></form>
  <div class="small" id="loginMsg" style="margin-top:8px"></div>
 </div></div>
-<div id="pop"><div class="box">
+
+<div class="ov" id="pop"><div class="box">
  <div style="display:flex;justify-content:space-between;align-items:start">
   <div><div class="b" style="font-size:22px">Water heater</div><div class="dim small" id="popStatus"></div></div>
   <button class="btn" style="width:52px" onclick="pop(false)">✕</button>
@@ -160,6 +197,7 @@ body{margin:0;background:var(--bg);color:var(--text);font:16px/1.25 "Segoe UI",s
  </div>
  <button class="btn auto" onclick="choose('auto',0)">Auto · on at 70%, off at 60%</button>
 </div></div>
+
 <script>
 const LOCAL = location.port === "8099";                       // served by the Cerbo itself
 const SRC = LOCAL ? "" : "https://van-relay.emile-bragard.workers.dev";
@@ -175,9 +213,12 @@ const num = v => (v === undefined || v === null || isNaN(v)) ? NaN : Number(v);
 const watts = w => isNaN(w) ? "–" : Math.abs(Math.round(w)) >= 1000 ? (w / 1000).toFixed(1) + " kW" : Math.round(w) + " W";
 const grp = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ",");   // 1234 -> "1,234"
 const kwh = wh => (wh === null || wh === undefined || isNaN(wh)) ? "–" : grp(wh) + " Wh";   // whole watt-hours
+// Today's numbers: Wh under 1 kWh ("850 Wh"), kWh with one decimal from there ("5.8 kWh")
+const kwh1 = wh => (wh === null || wh === undefined || isNaN(wh)) ? "–" : Math.abs(wh) < 1000 ? Math.round(wh) + " Wh" : (wh / 1000).toFixed(1) + " kWh";
 const hours = h => h < 1 ? Math.round(h * 60) + " min" : h < 10 ? h.toFixed(1).replace(".0", "") + " h" : Math.round(h) + " h";
 const mins = m => m >= 60 ? Math.floor(m / 60) + " h" + (m % 60 ? " " + m % 60 + " min" : "") : m + " min";
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const hhmm = min => { const h = Math.floor(min / 60); return (h < 10 ? "0" : "") + h + ":00"; };
 
 async function get(name) {
   const r = await fetch(SRC + "/" + name + "?t=" + Date.now(), {cache: "no-store"});
@@ -215,13 +256,17 @@ function state() {
 }
 
 // ---- power flow (SVG, 560 x 240) ----
-function node(x, y, w, h, label, value, note, accent, on) {
+function node(x, y, w, h, label, value, note, accent, on, sub) {
   const compact = h < 70, col = on ? accent : C("line");
+  const lines = [[label, C("dim"), compact ? 14 : 16, 400]];
+  if (!compact && sub) lines.push([sub, "#777", 12, 400]);
+  lines.push([value, on ? C("text") : C("dim"), compact ? 22 : 28, 700]);
+  if (!compact && note && (!sub || h >= 92)) lines.push([note, C("dim"), 14, 400]);
+  const total = lines.reduce((a, l) => a + l[2] * 1.15, 0);
+  let y1 = y + h / 2 - total / 2, t = "";
+  for (const l of lines) { y1 += l[2] * 1.15; t += `<text x="${x+20}" y="${(y1 - l[2] * .22).toFixed(1)}" fill="${l[1]}" font-size="${l[2]}" font-weight="${l[3]}">${esc(l[0])}</text>`; }
   return `<rect x="${x+1}" y="${y+1}" width="${w-2}" height="${h-2}" rx="8" fill="${C("panel")}" stroke="${col}" stroke-width="2"/>
-  <rect x="${x+7}" y="${y+7}" width="6" height="${h-14}" rx="3" fill="${col}"/>
-  <text x="${x+20}" y="${y + h/2 + (compact ? -6 : note ? -14 : -6)}" fill="${C("dim")}" font-size="${compact ? 14 : 16}">${esc(label)}</text>
-  <text x="${x+20}" y="${y + h/2 + (compact ? 15 : note ? 14 : 22)}" fill="${on ? C("text") : C("dim")}" font-size="${compact ? 22 : 28}" font-weight="700">${esc(value)}</text>
-  ${!compact && note ? `<text x="${x+20}" y="${y + h/2 + 32}" fill="${C("dim")}" font-size="14">${esc(note)}</text>` : ""}`;
+  <rect x="${x+7}" y="${y+7}" width="6" height="${h-14}" rx="3" fill="${col}"/>${t}`;
 }
 function line(x1, y1, x2, y2, w, accent, id) {
   const on = w >= 5, mx = (x1 + x2) / 2, d = `M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}`;
@@ -231,22 +276,23 @@ function line(x1, y1, x2, y2, w, accent, id) {
     s += `<circle r="5" fill="${accent}"><animateMotion dur="${dur}s" repeatCount="indefinite" begin="-${(dur * i / 3).toFixed(2)}s"><mpath href="#${id}"/></animateMotion></circle>`;
   return s;
 }
+let flowKey = "";
 function drawFlow(s) {
   const W = 540, H = 220, colW = 150, rightX = W - colW, ringD = Math.min(rightX - colW - 80, H - 56), cx = W / 2, cy = 4 + ringD / 2;
   const ringL = cx - ringD / 2, ringR = cx + ringD / 2;
   const sources = [["Alternator", s.alt, C("alt"), ""], ["Solar", s.pv, C("sol"), ""]]
     .concat(s.shoreIn || s.shore > 5 ? [["Shore", s.shore, C("shore"), "plugged in"]] : []);
-  const loads = [["DC loads", s.dc, C("use"), watts(s.dc), isNaN(s.sl) ? "Starlink off" : "Starlink " + watts(s.sl)],
-    ["Water heater", s.heater, C("heat"), s.invOn ? watts(s.heater) : "Off", !s.invOn ? (s.auto ? "on at 70%" : "switched off") : s.heater > 0 ? "heating" : "ready"]]
-    .concat(s.invOn || s.otherAc > 5 ? [["Other AC", s.otherAc, C("ac"), watts(s.otherAc), "≈ estimate"]] : []);
+  const loads = [["DC loads", s.dc, C("use"), watts(s.dc), isNaN(s.sl) ? "Starlink off" : "Starlink " + watts(s.sl), ""],
+    ["Water heater", s.heater, C("heat"), s.invOn ? watts(s.heater) : "Off", !s.invOn ? (s.auto ? "on at 70%" : "switched off") : s.heater > 0 ? "heating" : "ready", "(inverter)"]]
+    .concat(s.invOn || s.otherAc > 5 ? [["Other AC", s.otherAc, C("ac"), watts(s.otherAc), "≈ estimate", ""]] : []);
   const slotY = (i, n) => i * (H + 8) / n, slotH = n => (H + 8) / n - 8;
   let g = `<g transform="translate(10,10)">`;
   sources.forEach((p, i) => { const n = sources.length, ny = slotY(i, n) + slotH(n) / 2;
     g += line(colW, ny, ringL + 6, cy + (i - (n - 1) / 2) * ringD * .22, p[1], p[2], "s" + i); });
   loads.forEach((p, i) => { const n = loads.length, ny = slotY(i, n) + slotH(n) / 2;
     g += line(ringR - 6, cy + (i - (n - 1) / 2) * ringD * .22, rightX, ny, isNaN(p[1]) ? 0 : p[1], p[2], "l" + i); });
-  sources.forEach((p, i) => g += node(0, slotY(i, sources.length), colW, slotH(sources.length), p[0], watts(p[1]), p[3], p[2], p[1] >= 5));
-  loads.forEach((p, i) => g += node(rightX, slotY(i, loads.length), colW, slotH(loads.length), p[0], p[3], p[4], p[2], p[1] >= 5));
+  sources.forEach((p, i) => g += node(0, slotY(i, sources.length), colW, slotH(sources.length), p[0], watts(p[1]), p[3], p[2], p[1] >= 5, ""));
+  loads.forEach((p, i) => g += `<g class="ld${p[0] === "Water heater" ? " wh" : ""}">` + node(rightX, slotY(i, loads.length), colW, slotH(loads.length), p[0], p[3], p[4], p[2], p[1] >= 5, p[5]) + "</g>");
   // battery ring: 270° arc, the heater's 60% and 70% marks
   const lw = 14, r = ringD / 2 - lw / 2 - 1, a0 = Math.PI * .75, sweep = Math.PI * 1.5;
   const lvl = isNaN(s.soc) ? 0 : Math.max(0, Math.min(100, s.soc)) / 100;
@@ -257,67 +303,65 @@ function drawFlow(s) {
   if (lvl > 0) g += `<path d="${arc(a0, a0 + sweep * Math.max(lvl, .001))}" fill="none" stroke="${col}" stroke-width="${lw}" stroke-linecap="round"/>`;
   for (const p of [.6, .7]) { const a = a0 + sweep * p;
     g += `<line x1="${cx + Math.cos(a) * (r - lw / 2 - 3)}" y1="${cy + Math.sin(a) * (r - lw / 2 - 3)}" x2="${cx + Math.cos(a) * (r + lw / 2 + 1)}" y2="${cy + Math.sin(a) * (r + lw / 2 + 1)}" stroke="${C("text")}" stroke-width="3"/>`; }
-  g += `<text x="${cx}" y="${cy + 14}" text-anchor="middle" fill="${C("text")}" font-size="42" font-weight="700">${isNaN(s.soc) ? "–" : Math.round(s.soc) + "%"}</text>`;
-  g += `<text x="${cx}" y="${cy + 36}" text-anchor="middle" fill="${C("dim")}" font-size="14">${isNaN(s.v) ? "" : s.v.toFixed(2) + " V"}</text>`;
+  const pf = Math.min(42, ringD * .27);
+  g += `<text x="${cx}" y="${cy + pf * .33}" text-anchor="middle" fill="${C("text")}" font-size="${pf}" font-weight="700">${isNaN(s.soc) ? "–" : Math.round(s.soc) + "%"}</text>`;
+  g += `<text x="${cx}" y="${cy + pf * .33 + 20}" text-anchor="middle" fill="${C("dim")}" font-size="14">${isNaN(s.v) ? "" : s.v.toFixed(2) + " V"}</text>`;
   const netCol = isNaN(s.bat) || Math.abs(s.bat) < 5 ? C("dim") : s.bat > 0 ? C("gain") : C("loss");
   const net = isNaN(s.bat) ? "" : Math.abs(s.bat) < 5 ? "0 W" : (s.bat > 0 ? "+" : "−") + watts(Math.abs(s.bat));
   g += `<text x="${cx}" y="${cy + ringD / 2 + 18}" text-anchor="middle" fill="${netCol}" font-size="28" font-weight="700">${net}</text>`;
   g += `<text x="${cx}" y="${cy + ringD / 2 + 38}" text-anchor="middle" fill="${C("dim")}" font-size="14">${isNaN(s.bat) ? "" : Math.abs(s.bat) < 15 ? "idle" : s.runway}</text>`;
-  $("fsvg").innerHTML = g + "</g>";
+  g += "</g>";
+  if (g === flowKey) return;   // unchanged: don't restart the running dots
+  flowKey = g;
+  $("fsvg").innerHTML = g;
+  const wh = $("fsvg").querySelector(".wh");
+  if (wh) { wh.style.cursor = CTRL() ? "pointer" : "default"; wh.onclick = () => pop(true); }
 }
 
+// ---- tanks and the two spirit levels (LevelMate, read every 15 minutes) ----
+// Emile sleeps feet to the passenger side, so driver side higher = green, passenger side higher = red.
 function drawTanks() {
   const tanks = live && live.tanks && live.tanks.length ? live.tanks.slice(0, 2) : [{type: 1, level: NaN}, {type: 2, level: NaN}];
-  const water = live && live.water || {};
-  $("tanks").innerHTML = '<div class="tankrow">' + tanks.map(t => {
-    const fresh = t.type === 1, lvl = num(t.level), ws = fresh ? water.fresh : water.grey;
+  let h = tanks.map(t => {
+    const fresh = t.type === 1, lvl = num(t.level);
     const warn = isNaN(lvl) ? 0 : fresh ? (lvl <= 10 ? 2 : lvl <= 25 ? 1 : 0) : (lvl >= 90 ? 2 : lvl >= 75 ? 1 : 0);
     const fill = warn === 2 ? C("bad") : warn === 1 ? C("warn") : fresh ? C("fresh") : C("use");
-    const days = !ws ? "" : ws.days_left !== null && ws.days_left !== undefined
-      ? "≈ " + (ws.days_left < 10 ? ws.days_left.toFixed(1).replace(".0", "") : Math.round(ws.days_left)) + (fresh ? " days left" : " days to full") : "learning use";
-    const word = warn ? (fresh ? (warn === 2 ? "Very low" : "Low") : (warn === 2 ? "Full" : "Nearly full")) : days;
-    return `<div class="tank"><div class="dim">${fresh ? "Fresh" : "Grey"}</div><div class="big">${isNaN(lvl) ? "–" : Math.round(lvl) + "%"}</div>
-      <div class="shell"><div class="fill" style="height:calc((100% - 10px) * ${isNaN(lvl) ? 0 : Math.max(0, Math.min(100, lvl)) / 100});background:${fill}"></div>
-      <i style="top:25%"></i><i style="top:50%"></i><i style="top:75%"></i></div>
-      <div class="dim small">${t.gal !== undefined ? t.gal.toFixed(0) + " / " + t.cap.toFixed(0) + " gal" : ""}</div>
-      <div class="small b" style="color:${warn ? fill : C("text")}">${esc(word)}</div></div>`;
-  }).join("") + "</div>" + levelHtml();
+    const pct = isNaN(lvl) ? 0 : Math.max(0, Math.min(100, lvl));
+    return `<div class="trow"><span class="nm">${fresh ? "Fresh" : "Grey"}</span>
+      <div class="track"><div style="width:${pct > 0 ? `max(12px,${pct}%)` : 0};background:${fill}"></div></div>
+      <span class="pc" style="color:${warn ? fill : C("text")}">${isNaN(lvl) ? "–" : Math.round(lvl) + "%"}</span></div>`;
+  }).join("");
+  const l = live && live.level, ins = v => Math.abs(v).toFixed(1).replace(".0", "") + " in";
+  const bar = (lo, hi, label, val, dot) => `<div class="lvl"><div class="lab">${esc(label)}</div><div class="bar"><span>${lo}</span>
+    <div class="tr"><i></i><b style="left:${(100 * Math.max(.04, Math.min(.96, .5 - val / 12))).toFixed(1)}%;background:${dot}"></b></div><span>${hi}</span></div></div>`;
+  if (l && l.ss_in !== undefined)
+    h += bar("driver", "passenger", Math.abs(l.ss_in) < .5 ? "Level side to side" : (l.ss_in > 0 ? "Driver higher " : "Passenger higher ") + ins(l.ss_in), l.ss_in,
+             Math.abs(l.ss_in) < .5 ? C("level") : l.ss_in > 0 ? C("gain") : C("bad"));
+  if (l && l.fb_in !== undefined)
+    h += bar("front", "back", Math.abs(l.fb_in) < .5 ? "Level front to back" : (l.fb_in > 0 ? "Front higher " : "Back higher ") + ins(l.fb_in), l.fb_in, "#dddddd");
+  $("tanks").innerHTML = h;
 }
 
-// The van's levelness from the LevelMate (read once per stop): an overall word on the risk scale,
-// then front-back and side-to-side degrees.
-// Level from the LevelMate (read every 15 minutes): side to side in inches of lift across the wheels.
-// Emile sleeps feet to the passenger side, so driver side higher = green, passenger side higher = red.
-function levelHtml() {
-  const l = live && live.level;
-  if (!l || l.ss_in === undefined) return "";
-  const si = l.ss_in, fi = l.fb_in, ins = v => Math.abs(v).toFixed(1).replace(".0", "") + " in";
-  const chip = Math.abs(si) < 0.5 ? ["Level side to side", "#2fb594", "#151515"]
-             : si > 0 ? ["Driver side higher " + ins(si), C("gain"), "#fff"] : ["Passenger side higher " + ins(si), "#de3a2c", "#fff"];
-  const fb = Math.abs(fi) < 1 ? "front–back level" : (fi > 0 ? "front higher " : "back higher ") + ins(fi);
-  return `<div class="level"><span class="chip" style="background:${chip[1]};color:${chip[2]}">${chip[0]}</span>
-    <span class="dim">${fb}${l.t ? " · read " + esc(l.t.slice(11)) : ""}${l.checked ? "" : " · side not confirmed yet"}</span></div>`;
-}
-
+// ---- today ----
 function dayKey(shore) {
-  return [["Alt", "alt"], ["Solar", "sol"]].concat(shore ? [["Shore", "shore"]] : []).concat([["Water heating", "heat"], ["Starlink", "sl"], ["Passive", "use"]])
+  return [["Alt", "alt"], ["Solar", "sol"]].concat(shore ? [["Shore", "shore"]] : []).concat([["Other 12 V", "use"], ["Starlink", "sl"], ["Water heating", "heat"]])
     .map(k => `<span style="--c:var(--${k[1]})">${k[0]}</span>`).join("");
 }
 function drawToday() {
   const t = screen && screen.today;
   const charged = t ? (t.alt || 0) + (t.sol || 0) + (t.shore || 0) : NaN;
-  $("tHead").textContent = "Today" + (screen ? "  ·  " + screen.updated.slice(11) : "") + "  ·  tap for past days";
-  $("tChg").textContent = kwh(charged);
-  $("tUsed").textContent = t ? kwh(t.used) : "–";
+  $("tHead").textContent = "Today" + (screen ? " · " + screen.updated.slice(11) : "") + " · tap for past days";
   const n = t ? t.net : null;
-  $("tNet").textContent = n === null || n === undefined ? "" : "Net " + (n >= 0 ? "+" : "−") + kwh(Math.abs(n));
+  $("tNet").textContent = n === null || n === undefined ? "–" : (n >= 0 ? "+" : "−") + kwh1(Math.abs(n));
   $("tNet").style.color = n >= 0 ? C("gain") : C("loss");
+  $("tCU").innerHTML = `charged <b>${kwh1(charged)}</b> · used <b>${t ? kwh1(t.used) : "–"}</b>`;
   $("tKey").innerHTML = dayKey(t && t.shore);
   drawDay($("chart"), screen ? screen.slots : null);
   if ($("dayPop").style.display === "flex") drawPopDay();
 }
-// One day's 15-minute chart: charging above the line (alternator, solar, shore), use below it (water
-// heating, Starlink, passive), battery % as the white line.
+// One day's 15-minute chart as stacked areas: charging up from the middle line (solar nearest it, then
+// alternator, then shore), use down from it (other 12 V and Starlink nearest, water heating outside),
+// battery % as the white line. A gap of more than 15 minutes breaks the areas and the line.
 function drawDay(cv, slots) {
   const dpr = devicePixelRatio || 1, w0 = cv.clientWidth, h0 = cv.clientHeight;
   cv.width = w0 * dpr; cv.height = h0 * dpr;
@@ -326,38 +370,51 @@ function drawDay(cv, slots) {
   const left = 4, right = 46, top = 4, bottom = 18, w = w0 - left - right, h = h0 - top - bottom;
   let maxW = 300;
   for (const s of slots) maxW = Math.max(maxW, s[1] + s[2] + s[3], s[4]);
-  const y0 = top + h / 2, sc = (h / 2) / maxW, bw = Math.max(1, w / 96 - 1);
-  for (const s of slots) {
-    const x = left + w * s[0] / 1440; let y = y0;
-    for (const p of [[s[1], "alt"], [s[2], "sol"], [s[3], "shore"]]) {
-      if (p[0] <= 0) continue;
-      ctx.fillStyle = C(p[1]); ctx.fillRect(x, y - p[0] * sc, bw, p[0] * sc); y -= p[0] * sc;
-    }
-    if (s[4] > 0) {
-      const sl = Math.min(s[4], s[6] || 0), ht = Math.min(s[4] - sl, (s[7] || 0) * 1.1);   // AC out + ~10% inverter loss = water heating
-      let yy = y0;
-      for (const p of [[ht, "heat"], [sl, "sl"], [s[4] - sl - ht, "use"]]) {
-        if (p[0] <= 0) continue;
-        ctx.fillStyle = C(p[1]); ctx.fillRect(x, yy, bw, p[0] * sc); yy += p[0] * sc;
+  const y0 = top + h / 2, sc = (h / 2) / maxW;
+  const pts = slots.map(s => {
+    const used = Math.max(0, s[4] || 0), sl = Math.min(used, s[6] || 0);
+    const ht = Math.max(0, Math.min(used - sl, (s[7] || 0) * 1.1));   // AC out + ~10% inverter loss = water heating
+    return {x: left + w * (s[0] + 7.5) / 1440, m: s[0], up: [s[2] || 0, s[1] || 0, s[3] || 0], dn: [Math.max(0, used - sl - ht), sl, ht]};
+  });
+  const runs = [];
+  pts.forEach((p, i) => { if (i === 0 || p.m - pts[i - 1].m > 15) runs.push([]); runs[runs.length - 1].push(p); });
+  const band = (side, k, col) => {
+    ctx.fillStyle = C(col);
+    for (const r of runs) {
+      const outer = [], inner = [], sg = side === "up" ? -1 : 1;
+      for (const p of r) {
+        let a = 0; for (let j = 0; j < k; j++) a += p[side][j];
+        const b = a + p[side][k];
+        outer.push([p.x, y0 + sg * b * sc]); inner.push([p.x, y0 + sg * a * sc]);
       }
+      if (r.length === 1) { outer.push([r[0].x + w / 96, outer[0][1]]); inner.push([r[0].x + w / 96, inner[0][1]]); }
+      ctx.beginPath(); ctx.moveTo(outer[0][0], outer[0][1]);
+      for (let j = 1; j < outer.length; j++) ctx.lineTo(outer[j][0], outer[j][1]);
+      for (let j = inner.length - 1; j >= 0; j--) ctx.lineTo(inner[j][0], inner[j][1]);
+      ctx.closePath(); ctx.fill();
     }
-  }
+  };
+  band("up", 0, "sol"); band("up", 1, "alt"); band("up", 2, "shore");
+  band("dn", 0, "use"); band("dn", 1, "sl"); band("dn", 2, "heat");
   ctx.strokeStyle = C("line"); ctx.lineWidth = 1;
   ctx.beginPath(); ctx.moveTo(left, y0); ctx.lineTo(left + w, y0); ctx.stroke();
   ctx.strokeStyle = C("text"); ctx.lineWidth = 2; ctx.beginPath();
-  let started = false;
+  let started = false, prev = -99;
   for (const s of slots) {
-    if (s[5] === null || s[5] === undefined) { started = false; continue; }   // a gap (reboot) breaks the line
+    if (s[5] === null || s[5] === undefined || s[0] - prev > 15) started = false;   // a gap breaks the line
+    prev = s[0];
+    if (s[5] === null || s[5] === undefined) continue;
     const lx = left + w * (s[0] + 7.5) / 1440, ly = top + h * (1 - s[5] / 100);
     if (started) ctx.lineTo(lx, ly); else { ctx.moveTo(lx, ly); started = true; }
   }
   ctx.stroke();
-  ctx.font = "13px sans-serif"; ctx.fillStyle = C("dim"); ctx.textAlign = "center";
-  const step = w < 240 ? 12 : 6;
-  for (let hr = 0; hr <= 24; hr += step) ctx.fillText((hr < 10 ? "0" : "") + hr + ":00",Math.min(left + w - 14, Math.max(left + 18, left + w * hr / 24)), h0 - 2);
+  ctx.font = "12px sans-serif"; ctx.fillStyle = C("dim"); ctx.textAlign = "center";
+  const step = w < 330 ? 12 : 6;
+  for (let hr = 0; hr <= 24; hr += step) ctx.fillText(hhmm(hr * 60), Math.min(left + w - 14, Math.max(left + 18, left + w * hr / 24)), h0 - 2);
   ctx.textAlign = "left";
   ctx.fillText("100%", left + w + 4, top + 10); ctx.fillText("0%", left + w + 4, top + h);
-  ctx.fillText(Math.round(maxW) + " W", left + w + 4, top + h / 4 + 4);
+  const wy = top + Math.max(h / 4 + 4, 26);
+  if (wy < top + h - 14) ctx.fillText(Math.round(maxW) + " W", left + w + 4, wy);
 }
 
 // Pop-up: the same chart for today and up to 7 days back (screen.past), with ← / →.
@@ -372,13 +429,12 @@ function drawPopDay() {
   const days = popDays(), d = days[Math.min(popDay, days.length - 1)];
   const charged = (d.alt || 0) + (d.sol || 0) + (d.shore || 0);
   $("dpTitle").textContent = d.label;
-  const facts = ["Charged " + kwh(charged), "Used " + kwh(d.used)];
+  const facts = ["Charged " + kwh1(charged), "Used " + kwh1(d.used)];
   if (d.smin !== null && d.smin !== undefined) facts.push("Battery " + d.smin + "–" + d.smax + "%");
   $("dpFacts").innerHTML = facts.map(esc).join(" · ") + (d.net === null || d.net === undefined ? "" :
-    ` · <b style="color:${d.net >= 0 ? C("gain") : C("loss")}">Net ${d.net >= 0 ? "+" : "−"}${kwh(Math.abs(d.net))}</b>`);
+    ` · <b style="color:${d.net >= 0 ? C("gain") : C("loss")}">Net ${d.net >= 0 ? "+" : "−"}${kwh1(Math.abs(d.net))}</b>`);
   $("dpKey").innerHTML = dayKey(d.shore);
   $("dpPrev").disabled = popDay >= days.length - 1; $("dpNext").disabled = popDay === 0;
-  for (const b of [$("dpPrev"), $("dpNext")]) b.style.opacity = b.disabled ? .35 : 1;
   drawDay($("dpChart"), d.slots);
 }
 function dayPop(open) {
@@ -389,17 +445,19 @@ function dayStep(k) { popDay = Math.max(0, Math.min(popDays().length - 1, popDay
 $("today").onclick = () => dayPop(true);
 $("dayPop").onclick = e => { if (e.target.id === "dayPop") dayPop(false); };
 
+// ---- water heater switch ----
 function drawInverter(s) {
   const pillOn = tapped ? tapped === "On" || (tapped === "Auto" && s.invOn) : s.invOn;
   $("pill").classList.toggle("on", pillOn);
-  $("pill").classList.toggle("tap", CTRL());
+  $("sw").classList.toggle("tap", CTRL());
   $("pillText").textContent = s.sw ? (pillOn ? "ON" : "OFF") : "–";
-  $("pillText").style.transform = `translateX(${pillOn ? -22 : 22}px)`;
+  $("pillText").style.transform = `translateX(${pillOn ? -17 : 17}px)`;
   $("autoTag").hidden = s.sw !== "Auto";
-  $("invStatus").textContent = s.status + (CTRL() ? "" : " · view only");
+  $("swStatus").textContent = s.status + (isNaN(s.soc) ? "" : "\nnow " + Math.round(s.soc) + "%") + (CTRL() ? "" : " · view only");
   $("popStatus").textContent = s.status;
 }
 
+// ---- below the fold ----
 function drawMore() {
   const days = screen && screen.days || [];   // up to 14, from the first day with data
   $("strip").style.gridTemplateColumns = `repeat(${Math.max(days.length, 1)},1fr)`;
@@ -409,7 +467,7 @@ function drawMore() {
     const bg = none ? "transparent" : d.net >= 0 ? C("gain") : C("loss"), fg = none ? C("dim") : d.net >= 0 ? "#fff" : "#151515";
     const wd = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"][new Date(d.d + "T12:00:00").getDay()];
     return `<div><div class="cell${d.today ? " today" : ""}" style="background:${bg};color:${fg}">${none ? "–" : (d.net >= 0 ? "+" : "−") + (Math.abs(d.net) / 1000).toFixed(1)}</div>
-      <div class="lab">${d.today ? "today" : wd + " " + Number(d.d.slice(8))}</div></div>`;
+      <div class="dl">${d.today ? "today" : wd + " " + Number(d.d.slice(8))}</div></div>`;
   }).join("");
   let used = 0, sl = 0, ac = 0;
   for (const s of (screen ? screen.slots : [])) { used += (s[4] || 0) * .25; sl += (s[6] || 0) * .25; ac += (s[7] || 0) * .25; }
@@ -433,57 +491,146 @@ function draw() {
     a.onclick = e => { e.preventDefault(); if (token) { signOut(); } else login(true); }; $("note").append(a); }
 }
 
-// Velit gas heater (velit.py). On the Cerbo the page reads gas-heater.json every 10 s and can send
-// on / off / set; elsewhere it shows live.json's copy, view only.
-let gasLive = null, gSet = 64, gasTap = "", gasTimer = 0, gasTapCode;
-function drawGas() {
-  const h = (LOCAL && gasLive) || (live && live.gas_heater);
-  if (!h) { $("gSt").textContent = "No link to the heater"; return; }
-  const s = h.status || {}, x = h.sensors || {}, code = s.state_code;
-  const words = {0: "Off", 1: "On · burning", 2: "On · warm enough, fan cooling the burner", 3: "On · warm enough, waiting to reheat", 4: "Cleaning", 5: "Clean done"};
-  let st = !h.connected ? "Not connected" : s.fault ? "Fault: " + s.fault : (words[code] || "–");
-  // after Turn off the heater runs its fan for about 4 minutes before standby: say so, so it doesn't look still on
-  if (code === 2 && h.last_cmd && /^off/.test(h.last_cmd.cmd)) st = "Turning off · fan blowing out leftover heat (about 4 min)";
-  // keep "Starting…" / "Stopping…" until the heater's state actually changes (or 60 s)
-  if (gasTap && gasTapCode !== undefined && code !== gasTapCode) { gasTap = ""; clearTimeout(gasTimer); }
-  if (gasTap) st = gasTap;
-  $("gSt").textContent = st;
-  $("gSt").style.color = code === 1 ? C("heat") : s.fault ? C("bad") : "";
-  if (s.set && !gasTap) gSet = s.set;
-  $("gSet").textContent = gSet + "°" + (s.unit || "F");
-  $("gCtl").hidden = !CTRL();
-  $("gOn").disabled = code !== 0 && code !== 5 && code !== undefined;
-  $("gOn").style.opacity = $("gOn").disabled ? .4 : 1;
-  const td = h.today || {}, cyc = h.cycle, lc = h.last_cmd;
-  const f = [];
-  if (x.inlet !== undefined && x.inlet !== null) f.push("Van " + x.inlet + "°");
-  if (cyc) f.push("Burning since " + cyc.since + " (" + cyc.min + " min)");
-  const l24 = h.last24 || td;
-  f.push((h.last24 ? "Last 24 h " : "Today ") + (l24.cycles || 0) + " cycles · " + mins(Math.round(l24.min || 0)) + " · ≈ " + (l24.gal || 0).toFixed(2) + " gal");
-  if (code === 2 && h.last_cmd && /^off/.test(h.last_cmd.cmd)) f.push("Can turn on again once the fan stops");
-  if (LOCAL && lc && lc.result !== "sent") f.push("Last command " + lc.cmd + ": " + lc.result);
-  $("gFacts").innerHTML = f.map(t => `<span>${esc(t)}</span>`).join("");
+// ---- Velit gas heater (velit.py; only on, off and set 50-80 °F). On the Cerbo the page reads
+// gas-heater.json every 10 s; elsewhere it shows live.json's copy and sends through the relay. ----
+let gasLive = null, gSet = 64, gSetLocal = 0, gasTap = "", gasTimer = 0, gasTapCode, gSetTimer = 0;
+const gasH = () => (LOCAL && gasLive) || (live && live.gas_heater) || null;
+function gasInfo() {
+  const h = gasH(), s = h && h.status || {}, code = s.state_code === undefined || s.state_code === null ? -1 : s.state_code;
+  const turningOff = code === 2 && !!h && !!h.last_cmd && /^off/.test(h.last_cmd.cmd);
+  const isOn = (code === 1 || code === 2 || code === 3) && !turningOff;
+  const canStart = !!h && !!h.connected && !s.fault && (code === 0 || code === 5);
+  const van = h && h.sensors && h.sensors.inlet !== undefined && h.sensors.inlet !== null ? h.sensors.inlet : null;
+  const word = gasTap ? (gasTap === "Starting…" ? "STARTING" : "STOPPING")
+    : !h || !h.connected ? "NO LINK" : s.fault ? "FAULT" : turningOff ? "TURNING OFF"
+    : ({0: "OFF", 1: "HEATING", 2: "FAN COOLING", 3: "WAITING", 4: "CLEANING", 5: "CLEAN DONE"})[code] || "–";
+  const words = gasTap ? gasTap : !h ? "No link to the heater" : !h.connected ? "Not connected (reconnecting)" : s.fault ? "Fault: " + s.fault
+    : turningOff ? "Turning off · fan blowing out leftover heat (about 4 min)"
+    : ({0: "Off", 1: "On · burning", 2: "On · warm enough, fan cooling", 3: "On · warm enough, waiting", 4: "Cleaning", 5: "Clean done"})[code] || "–";
+  return {h, s, code, turningOff, isOn, canStart, van, word, words, heating: code === 1 && !turningOff, td: h ? (h.last24 || h.today || {}) : {}};
 }
+// Nest-style dial: ticks from 50 to 80 °F (long white tick = set, short white = van temperature);
+// the whole dial glows orange while burning. Word on top, set temperature big, van temperature under it.
+function drawDial(cv, size, g) {
+  const dpr = devicePixelRatio || 1;
+  cv.style.width = cv.style.height = size + "px"; cv.width = cv.height = size * dpr;
+  const c = cv.getContext("2d"); c.scale(dpr, dpr);
+  const m = size / 2;
+  if (g.heating) { const gr = c.createRadialGradient(m, m * .8, 0, m, m, m); gr.addColorStop(0, "#ff9a3c"); gr.addColorStop(1, "#c2410c"); c.fillStyle = gr; }
+  else c.fillStyle = "#0d0d0d";
+  c.beginPath(); c.arc(m, m, m - 2, 0, Math.PI * 2); c.fill();
+  c.lineWidth = 2; c.strokeStyle = "#444"; c.stroke();
+  const lo = 50, hi = 80, A = v => (135 + 270 * (Math.max(lo, Math.min(hi, v)) - lo) / (hi - lo)) * Math.PI / 180;
+  c.lineCap = "round";
+  for (let i = 0; i < 61; i++) {
+    const v = lo + i * (hi - lo) / 60, a = A(v);
+    const isSet = g.isOn && Math.abs(v - gSet) < .26, isVan = g.van !== null && Math.abs(v - g.van) < .26;
+    const between = g.heating && g.van !== null && v >= Math.min(g.van, gSet) && v <= Math.max(g.van, gSet);
+    c.strokeStyle = isSet || isVan || between ? "#fff" : g.heating ? "rgba(255,255,255,.35)" : "#4a4a4a";
+    c.lineWidth = isSet ? 3 : isVan ? 2.5 : 1.6;
+    const r1 = m * .93, r2 = isSet ? m * .70 : m * .80;
+    c.beginPath(); c.moveTo(m + r1 * Math.cos(a), m + r1 * Math.sin(a)); c.lineTo(m + r2 * Math.cos(a), m + r2 * Math.sin(a)); c.stroke();
+  }
+  c.textAlign = "center"; c.textBaseline = "middle"; c.fillStyle = "#ddd";
+  c.font = `700 ${Math.max(10, size * .07)}px "Segoe UI",system-ui,sans-serif`;
+  if ("letterSpacing" in c) c.letterSpacing = "1.5px";
+  c.fillText(g.word, m, size * .30);
+  if ("letterSpacing" in c) c.letterSpacing = "0px";
+  c.fillStyle = "#fff";
+  c.font = `300 ${g.isOn ? size * .28 : size * .19}px "Segoe UI",system-ui,sans-serif`;
+  c.fillText(g.isOn ? gSet : "OFF", m, size * .52);
+  if (g.van !== null) { c.font = `700 ${Math.max(13, size * .12)}px "Segoe UI",system-ui,sans-serif`; c.fillText("van " + Math.round(g.van) + "°", m, size * .76); }
+}
+function drawGas() {
+  const g = gasInfo();
+  if (gasTap && gasTapCode !== undefined && g.code !== gasTapCode) { gasTap = ""; clearTimeout(gasTimer); return drawGas(); }
+  gSet = gSetLocal || (g.s.set ? g.s.set : gSet);
+  $("gGal").textContent = g.h ? (g.td.gal || 0).toFixed(2) + " gal / 24 h" : "";
+  for (const b of document.querySelectorAll(".gctl")) b.hidden = !CTRL();
+  const card = $("gas"), size = Math.max(110, Math.min(170, card.clientWidth - (CTRL() ? 120 : 30), card.clientHeight ? card.clientHeight - 44 : 170));
+  drawDial($("gasDial"), size, g);
+  if ($("night").style.display === "flex") drawNight(g);
+}
+function drawNight(g) {
+  g = g || gasInfo();
+  $("nWords").textContent = g.words;
+  $("nWords").style.color = g.code === 1 ? C("heat") : g.s.fault ? C("bad") : C("dim");
+  drawDial($("nDial"), innerWidth < 760 ? 170 : 200, g);
+  $("nOnOff").textContent = g.isOn ? "Turn off" : "Turn on";
+  $("nOnOff").classList.toggle("go", !g.isOn && g.canStart);
+  $("nOnOff").disabled = !g.isOn && !g.canStart;
+  $("nFoot").textContent = "Last 24 h: " + (g.td.cycles || 0) + " burns · " + mins(Math.round(g.td.min || 0)) + " burning · ≈ " + (g.td.gal || 0).toFixed(2) + " gal of fuel"
+    + (g.h && g.h.cycle ? " · burning since " + g.h.cycle.since : "") + (CTRL() ? "" : " · view only");
+  drawGasChart();
+}
+// night view chart: each 10-minute bin shaded by how much of it the burner ran, the van temperature
+// as a white line, the set temperature dashed
+function drawGasChart() {
+  const cv = $("gasChart"), dpr = devicePixelRatio || 1, w0 = cv.clientWidth, h0 = cv.clientHeight;
+  cv.width = w0 * dpr; cv.height = h0 * dpr;
+  const ctx = cv.getContext("2d"); ctx.scale(dpr, dpr);
+  const g = screen && screen.gas24;
+  ctx.font = "12px sans-serif"; ctx.fillStyle = C("dim");
+  if (!g || !g.bins || !g.bins.length) { ctx.fillText("No gas heater history yet", 30, h0 / 2); return; }
+  const b = g.bins, n = b.length, left = 34, right = 8, top = 6, bottom = 20, w = w0 - left - right, h = h0 - top - bottom;
+  let lo = gSet, hi = gSet;
+  for (const x of b) if (x[1] !== null) { lo = Math.min(lo, x[1]); hi = Math.max(hi, x[1]); }
+  lo = Math.floor((lo - 2) / 5) * 5; hi = Math.ceil((hi + 2) / 5) * 5;
+  if (hi - lo < 10) hi = lo + 10;
+  const X = i => left + w * i / n, Y = v => top + h * (1 - (v - lo) / (hi - lo));
+  ctx.strokeStyle = C("line"); ctx.lineWidth = 1; ctx.textAlign = "right";
+  for (let v = lo; v <= hi; v += 5) { ctx.beginPath(); ctx.moveTo(left, Y(v)); ctx.lineTo(left + w, Y(v)); ctx.stroke(); ctx.fillText(v + "°", left - 4, Y(v) + 4); }
+  ctx.fillStyle = C("heat");
+  for (let i = 0; i < n; i++) { if (b[i][0] < .02) continue; ctx.globalAlpha = .25 + .55 * b[i][0]; ctx.fillRect(X(i), top, Math.max(1, w / n - .5), h); }
+  ctx.globalAlpha = 1;
+  ctx.strokeStyle = C("heat"); ctx.lineWidth = 1.5; ctx.setLineDash([5, 4]);
+  ctx.beginPath(); ctx.moveTo(left, Y(gSet)); ctx.lineTo(left + w, Y(gSet)); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = C("heat"); ctx.fillText("set " + gSet + "°", left + w - 2, Y(gSet) - 4);
+  ctx.strokeStyle = C("text"); ctx.lineWidth = 2; ctx.beginPath();
+  let started = false;
+  for (let i = 0; i < n; i++) {
+    if (b[i][1] === null) { started = false; continue; }
+    if (started) ctx.lineTo(X(i + .5), Y(b[i][1])); else { ctx.moveTo(X(i + .5), Y(b[i][1])); started = true; }
+  }
+  ctx.stroke();
+  ctx.fillStyle = C("dim"); ctx.textAlign = "center";
+  const endMin = Number(g.end.slice(0, 2)) * 60 + Number(g.end.slice(3, 5)), step = g.step_min || 10;
+  for (let k = 0; k <= n; k += 36) {
+    const m = ((endMin - (n - k) * step) % 1440 + 1440) % 1440;
+    const lbl = k === n ? "now" : (m < 600 ? "0" : "") + Math.floor(m / 60) + ":" + (m % 60 < 10 ? "0" : "") + (m % 60);
+    ctx.fillText(lbl, Math.min(left + w - 12, Math.max(left + 14, X(k))), h0 - 4);
+  }
+}
+function night(open) {
+  $("night").style.display = open ? "flex" : "none";
+  if (open) { drawNight(); if (LOCAL) get("gas24.json").then(d => { if (screen) { screen.gas24 = d; drawGasChart(); } }).catch(() => {}); }
+}
+$("gasDial").onclick = () => night(true);
+$("night").onclick = e => { if (e.target.id === "night") night(false); };
 async function refreshGas() {
   if (!LOCAL) return;
   try { gasLive = await get("gas-heater.json"); } catch (e) {}
   drawGas();
 }
+function gasOnOff() { const g = gasInfo(); if (g.isOn) gas("off"); else if (g.canStart) gas("on"); }
 async function gas(c, t) {
-  if (c === "set") { gSet = Math.max(50, Math.min(80, t)); }
-  gasTap = c === "on" ? "Starting…" : c === "off" ? "Stopping…" : "";
-  const h = (LOCAL && gasLive) || (live && live.gas_heater);
-  gasTapCode = h && h.status ? h.status.state_code : undefined;
-  clearTimeout(gasTimer); gasTimer = setTimeout(() => { gasTap = ""; drawGas(); }, 60000);
+  if (c === "set") {
+    gSetLocal = Math.max(50, Math.min(80, t));
+    clearTimeout(gSetTimer); gSetTimer = setTimeout(() => { gSetLocal = 0; drawGas(); }, LOCAL ? 12000 : 45000);
+  } else {
+    gasTap = c === "on" ? "Starting…" : "Stopping…";
+    gasTapCode = gasInfo().code;
+    clearTimeout(gasTimer); gasTimer = setTimeout(() => { gasTap = ""; drawGas(); }, 60000);
+  }
   drawGas();
-  await send(`/gas?c=${c}` + (c === "set" ? `&t=${gSet}` : ""));
+  await send(`/gas?c=${c}` + (c === "set" ? `&t=${gSetLocal}` : ""));
   if (LOCAL) for (const ms of [2500, 6000, 11000]) setTimeout(refreshGas, ms);
   else for (const ms of [5000, 10000, 15000, 20000, 30000, 45000]) setTimeout(() => refresh(false), ms);
 }
 
-
+// ---- water heater pop-up and commands ----
 function pop(open) { if (CTRL()) $("pop").style.display = open ? "flex" : "none"; }
-$("pill").onclick = () => pop(true);
+$("sw").onclick = () => pop(true);
 $("pop").onclick = e => { if (e.target.id === "pop") pop(false); };
 async function choose(m, min) {
   pop(false);
@@ -515,11 +662,11 @@ async function signIn(e) {
   try {
     const r = await fetch(SRC + "/login", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({pw: $("pw").value})});
     const j = await r.json();
-    if (j.token) { token = j.token; localStorage.setItem("vanAdmin", token); login(false); draw(); }
+    if (j.token) { token = j.token; localStorage.setItem("vanAdmin", token); login(false); flowKey = ""; draw(); }
     else $("loginMsg").textContent = j.error || "Couldn't sign in.";
   } catch (e) { $("loginMsg").textContent = "Couldn't reach the relay."; }
 }
-function signOut() { token = ""; localStorage.removeItem("vanAdmin"); pop(false); draw(); }
+function signOut() { token = ""; localStorage.removeItem("vanAdmin"); pop(false); flowKey = ""; draw(); }
 $("login").onclick = e => { if (e.target.id === "login") login(false); };
 if (token) fetch(SRC + "/me", {headers: {"Authorization": "Bearer " + token}}).then(r => { if (r.status === 401) signOut(); }).catch(() => {});
 
@@ -527,7 +674,7 @@ let ticks = 0;
 refresh(true);
 setInterval(() => refresh(++ticks % 6 === 0), 10000);
 refreshGas(); setInterval(refreshGas, 10000);
-addEventListener("resize", () => { if (live) draw(); });
+addEventListener("resize", () => { if (live) { flowKey = ""; draw(); } });
 </script>
 </body>
 </html>
