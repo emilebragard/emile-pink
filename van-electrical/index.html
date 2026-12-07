@@ -11,7 +11,7 @@
    and at emile.pink/van-electrical (reads the van-relay Worker; view only until Emile signs in as admin,
    then the water heater and gas heater controls send through the relay). Made by Emile. */
 :root{--bg:#000;--panel:#1e1e1e;--line:#3c3c3c;--text:#fff;--dim:#969591;
---alt:#2ea043;--sol:#f2a600;--shore:#00b894;--use:#8f8f8f;--sl:#a371f7;--gain:#338ced;--loss:#eb6263;--heat:#e8743b;--ac:#d4a5a5;--warn:#fb9100;--bad:#de3a2c}
+--alt:#338ced;--sol:#f2a600;--shore:#00b894;--use:#8f8f8f;--sl:#a371f7;--gain:#2ea043;--fresh:#338ced;--loss:#eb6263;--heat:#e8743b;--ac:#d4a5a5;--warn:#fb9100;--bad:#de3a2c}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--text);font:16px/1.25 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
@@ -65,9 +65,12 @@ body{margin:0;background:var(--bg);color:var(--text);font:16px/1.25 "Segoe UI",s
 .legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;background:var(--c)}
 #water canvas{width:100%;height:110px;display:block;margin-top:8px}
 .note{grid-column:1/-1;text-align:center;font-size:12px;color:var(--dim);padding-bottom:8px}
-#pop,#login{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;padding:20px}
-#pop .box,#login .box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;width:min(600px,100%)}
+#pop,#login,#dayPop{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;padding:20px}
+#pop .box,#login .box,#dayPop .box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;width:min(600px,100%)}
 #login input{width:100%;height:48px;margin:10px 0;padding:0 12px;border-radius:8px;border:2px solid var(--line);background:#000;color:var(--text);font:inherit;font-size:17px}
+#dayPop .box{width:min(900px,100%)}
+#dpChart{width:100%;height:260px;display:block;margin-top:10px}
+#today{cursor:pointer}
 .btns{display:grid;gap:6px;margin:6px 0 10px}
 .btn{height:52px;border-radius:8px;border:2px solid var(--line);background:none;color:var(--text);font:inherit;font-size:17px;cursor:pointer}
 .btn.auto{background:var(--gain);border-color:var(--gain);color:#151515;font-weight:700;width:100%}
@@ -120,7 +123,7 @@ body{margin:0;background:var(--bg);color:var(--text);font:16px/1.25 "Segoe UI",s
   <div id="fSetup" hidden></div>
  </div>
  <div class="panel full">
-  <div class="dim" id="stripHead">Last 14 days · net kWh (blue ahead, red behind)</div>
+  <div class="dim" id="stripHead">Last 14 days · net kWh (green ahead, red behind)</div>
   <div class="strip" id="strip"></div>
  </div>
  <div class="panel full">
@@ -128,12 +131,18 @@ body{margin:0;background:var(--bg);color:var(--text);font:16px/1.25 "Segoe UI",s
   <div class="bar" id="uBar"></div>
   <div class="legend" id="uLeg"></div>
  </div>
- <div class="panel full" id="water">
-  <div class="dim" id="wHead">Fresh water use</div>
-  <canvas id="wChart"></canvas>
- </div>
  <div class="note" id="note"></div>
 </div>
+<div id="dayPop"><div class="box">
+ <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+  <button class="btn" id="dpPrev" style="width:52px" onclick="dayStep(1)">←</button>
+  <div style="flex:1;text-align:center"><div class="b" style="font-size:20px" id="dpTitle">Today</div><div class="dim small" id="dpFacts"></div></div>
+  <button class="btn" id="dpNext" style="width:52px" onclick="dayStep(-1)">→</button>
+  <button class="btn" style="width:52px" onclick="dayPop(false)">✕</button>
+ </div>
+ <canvas id="dpChart"></canvas>
+ <div class="key" id="dpKey" style="margin-top:6px"></div>
+</div></div>
 <div id="login"><div class="box">
  <div style="display:flex;justify-content:space-between;align-items:start">
   <div class="b" style="font-size:22px">Admin sign-in</div>
@@ -273,7 +282,7 @@ function drawTanks() {
   $("tanks").innerHTML = '<div class="tankrow">' + tanks.map(t => {
     const fresh = t.type === 1, lvl = num(t.level), ws = fresh ? water.fresh : water.grey;
     const warn = isNaN(lvl) ? 0 : fresh ? (lvl <= 10 ? 2 : lvl <= 25 ? 1 : 0) : (lvl >= 90 ? 2 : lvl >= 75 ? 1 : 0);
-    const fill = warn === 2 ? C("bad") : warn === 1 ? C("warn") : fresh ? C("gain") : C("use");
+    const fill = warn === 2 ? C("bad") : warn === 1 ? C("warn") : fresh ? C("fresh") : C("use");
     const days = !ws ? "" : ws.days_left !== null && ws.days_left !== undefined
       ? "≈ " + (ws.days_left < 10 ? ws.days_left.toFixed(1).replace(".0", "") : Math.round(ws.days_left)) + (fresh ? " days left" : " days to full") : "learning use";
     const word = warn ? (fresh ? (warn === 2 ? "Very low" : "Low") : (warn === 2 ? "Full" : "Nearly full")) : days;
@@ -287,35 +296,48 @@ function drawTanks() {
 
 // The van's levelness from the LevelMate (read once per stop): an overall word on the risk scale,
 // then front-back and side-to-side degrees.
+// Level from the LevelMate (read every 15 minutes): side to side in inches of lift across the wheels.
+// Emile sleeps feet to the passenger side, so driver side higher = green, passenger side higher = red.
 function levelHtml() {
   const l = live && live.level;
-  if (!l) return "";
-  const step = l.off < 1 ? ["Level", "#2fb594", "#151515"] : l.off < 3 ? ["Slightly off", "#ffdb14", "#151515"]
-             : l.off < 6 ? ["Off level", "#fb9100", "#151515"] : ["Very off level", "#de3a2c", "#fff"];
-  return `<div class="level"><span class="chip" style="background:${step[1]};color:${step[2]}">${step[0]} · ${l.off.toFixed(1)}°</span>
-    <span class="dim">front–back ${Math.abs(l.fb).toFixed(1)}° · side ${Math.abs(l.ss).toFixed(1)}°${l.t ? " · read " + esc(l.t.slice(11)) : ""}</span></div>`;
+  if (!l || l.ss_in === undefined) return "";
+  const si = l.ss_in, fi = l.fb_in, ins = v => Math.abs(v).toFixed(1).replace(".0", "") + " in";
+  const chip = Math.abs(si) < 0.5 ? ["Level side to side", "#2fb594", "#151515"]
+             : si > 0 ? ["Driver side higher " + ins(si), C("gain"), "#fff"] : ["Passenger side higher " + ins(si), "#de3a2c", "#fff"];
+  const fb = Math.abs(fi) < 1 ? "front–back level" : (fi > 0 ? "front higher " : "back higher ") + ins(fi);
+  return `<div class="level"><span class="chip" style="background:${chip[1]};color:${chip[2]}">${chip[0]}</span>
+    <span class="dim">${fb}${l.t ? " · read " + esc(l.t.slice(11)) : ""}${l.checked ? "" : " · side not confirmed yet"}</span></div>`;
 }
 
+function dayKey(shore) {
+  return [["Alt", "alt"], ["Solar", "sol"]].concat(shore ? [["Shore", "shore"]] : []).concat([["Water heating", "heat"], ["Starlink", "sl"], ["Passive", "use"]])
+    .map(k => `<span style="--c:var(--${k[1]})">${k[0]}</span>`).join("");
+}
 function drawToday() {
   const t = screen && screen.today;
   const charged = t ? (t.alt || 0) + (t.sol || 0) + (t.shore || 0) : NaN;
-  $("tHead").textContent = "Today" + (screen ? "  ·  " + screen.updated.slice(11) : "");
+  $("tHead").textContent = "Today" + (screen ? "  ·  " + screen.updated.slice(11) : "") + "  ·  tap for past days";
   $("tChg").textContent = kwh(charged);
   $("tUsed").textContent = t ? kwh(t.used) : "–";
   const n = t ? t.net : null;
   $("tNet").textContent = n === null || n === undefined ? "" : "Net " + (n >= 0 ? "+" : "−") + kwh(Math.abs(n));
   $("tNet").style.color = n >= 0 ? C("gain") : C("loss");
-  $("tKey").innerHTML = [["Alt", "alt"], ["Solar", "sol"]].concat(t && t.shore ? [["Shore", "shore"]] : []).concat([["Water heating", "heat"], ["Starlink", "sl"], ["Passive", "use"]])
-    .map(k => `<span style="--c:var(--${k[1]})">${k[0]}</span>`).join("");
-  const cv = $("chart"), dpr = devicePixelRatio || 1, w0 = cv.clientWidth, h0 = cv.clientHeight;
+  $("tKey").innerHTML = dayKey(t && t.shore);
+  drawDay($("chart"), screen ? screen.slots : null);
+  if ($("dayPop").style.display === "flex") drawPopDay();
+}
+// One day's 15-minute chart: charging above the line (alternator, solar, shore), use below it (water
+// heating, Starlink, passive), battery % as the white line.
+function drawDay(cv, slots) {
+  const dpr = devicePixelRatio || 1, w0 = cv.clientWidth, h0 = cv.clientHeight;
   cv.width = w0 * dpr; cv.height = h0 * dpr;
   const ctx = cv.getContext("2d"); ctx.scale(dpr, dpr);
-  if (!screen) return;
+  if (!slots) return;
   const left = 4, right = 46, top = 4, bottom = 18, w = w0 - left - right, h = h0 - top - bottom;
   let maxW = 300;
-  for (const s of screen.slots) maxW = Math.max(maxW, s[1] + s[2] + s[3], s[4]);
+  for (const s of slots) maxW = Math.max(maxW, s[1] + s[2] + s[3], s[4]);
   const y0 = top + h / 2, sc = (h / 2) / maxW, bw = Math.max(1, w / 96 - 1);
-  for (const s of screen.slots) {
+  for (const s of slots) {
     const x = left + w * s[0] / 1440; let y = y0;
     for (const p of [[s[1], "alt"], [s[2], "sol"], [s[3], "shore"]]) {
       if (p[0] <= 0) continue;
@@ -334,8 +356,8 @@ function drawToday() {
   ctx.beginPath(); ctx.moveTo(left, y0); ctx.lineTo(left + w, y0); ctx.stroke();
   ctx.strokeStyle = C("text"); ctx.lineWidth = 2; ctx.beginPath();
   let started = false;
-  for (const s of screen.slots) {
-    if (s[5] === null || s[5] === undefined) continue;
+  for (const s of slots) {
+    if (s[5] === null || s[5] === undefined) { started = false; continue; }   // a gap (reboot) breaks the line
     const lx = left + w * (s[0] + 7.5) / 1440, ly = top + h * (1 - s[5] / 100);
     if (started) ctx.lineTo(lx, ly); else { ctx.moveTo(lx, ly); started = true; }
   }
@@ -347,6 +369,35 @@ function drawToday() {
   ctx.fillText("100%", left + w + 4, top + 10); ctx.fillText("0%", left + w + 4, top + h);
   ctx.fillText(Math.round(maxW) + " W", left + w + 4, top + h / 4 + 4);
 }
+
+// Pop-up: the same chart for today and up to 7 days back (screen.past), with ← / →.
+let popDay = 0;   // 0 = today, 1 = yesterday, ...
+function popDays() {
+  const past = (screen && screen.past) || [];
+  const t = screen && screen.today;
+  return [{d: "today", label: "Today", slots: screen ? screen.slots : [], ...(t || {})}]
+    .concat(past.slice().reverse().map(p => ({...p, label: new Date(p.d + "T12:00:00").toLocaleDateString([], {weekday: "long", month: "short", day: "numeric"})})));
+}
+function drawPopDay() {
+  const days = popDays(), d = days[Math.min(popDay, days.length - 1)];
+  const charged = (d.alt || 0) + (d.sol || 0) + (d.shore || 0);
+  $("dpTitle").textContent = d.label;
+  const facts = ["Charged " + kwh(charged), "Used " + kwh(d.used)];
+  if (d.smin !== null && d.smin !== undefined) facts.push("Battery " + d.smin + "–" + d.smax + "%");
+  $("dpFacts").innerHTML = facts.map(esc).join(" · ") + (d.net === null || d.net === undefined ? "" :
+    ` · <b style="color:${d.net >= 0 ? C("gain") : C("loss")}">Net ${d.net >= 0 ? "+" : "−"}${kwh(Math.abs(d.net))}</b>`);
+  $("dpKey").innerHTML = dayKey(d.shore);
+  $("dpPrev").disabled = popDay >= days.length - 1; $("dpNext").disabled = popDay === 0;
+  for (const b of [$("dpPrev"), $("dpNext")]) b.style.opacity = b.disabled ? .35 : 1;
+  drawDay($("dpChart"), d.slots);
+}
+function dayPop(open) {
+  $("dayPop").style.display = open ? "flex" : "none";
+  if (open) { popDay = 0; drawPopDay(); }
+}
+function dayStep(k) { popDay = Math.max(0, Math.min(popDays().length - 1, popDay + k)); drawPopDay(); }
+$("today").onclick = () => dayPop(true);
+$("dayPop").onclick = e => { if (e.target.id === "dayPop") dayPop(false); };
 
 function drawInverter(s) {
   const pillOn = tapped ? tapped === "On" || (tapped === "Auto" && s.invOn) : s.invOn;
@@ -362,7 +413,7 @@ function drawInverter(s) {
 function drawMore() {
   const days = screen && screen.days || [];   // up to 14, from the first day with data
   $("strip").style.gridTemplateColumns = `repeat(${Math.max(days.length, 1)},1fr)`;
-  $("stripHead").textContent = (days.length === 1 ? "Today" : "Last " + days.length + " days") + " · net kWh (blue ahead, red behind)";
+  $("stripHead").textContent = (days.length === 1 ? "Today" : "Last " + days.length + " days") + " · net kWh (green ahead, red behind)";
   $("strip").innerHTML = days.map(d => {
     const none = d.net === null || d.net === undefined;
     const bg = none ? "transparent" : d.net >= 0 ? C("gain") : C("loss"), fg = none ? C("dim") : d.net >= 0 ? "#fff" : "#151515";
@@ -378,26 +429,6 @@ function drawMore() {
   $("uHead").innerHTML = "Used today · " + kwh(used) + (acDc > 0 ? ` · <b style="color:var(--text)">${heatPct}% went to heating water</b> (${kwh(acDc)})` : " · no water heating yet today");
   $("uBar").innerHTML = parts.filter(p => p[1] > 0).map(p => `<div style="flex:${p[1]};background:var(--${p[2]})"></div>`).join("");
   $("uLeg").innerHTML = parts.map(p => `<span style="--c:var(--${p[2]})">${p[0]}  ${kwh(p[1])}${used > 0 ? "  (" + Math.round(100 * p[1] / used) + "%)" : ""}</span>`).join("");
-  const water = live && live.water || {}, f = water.fresh, g = water.grey;
-  $("wHead").textContent = !f ? "Fresh water use · starts tracking now (15-minute readings)"
-    : f.per_day === null ? `Fresh water use · learning: ${f.days_tracked} of 7 days tracked`
-    : `Fresh water ≈ ${f.per_day} gal/day` + (f.days_left !== null ? ` · ≈ ${Math.round(f.days_left)} days left` : "") + (f.last_event ? " · last fill " + f.last_event.slice(5, 10).replace("-", "/") : "");
-  const cv = $("wChart"), dpr = devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
-  cv.width = W * dpr; cv.height = H * dpr;
-  const c = cv.getContext("2d"); c.scale(dpr, dpr);
-  if (!f || !f.history || f.per_day === null) return;   // no daily bars until a week is tracked
-  const n = f.history.length, bw = W / n, h = H - 18;
-  let mx = 2;
-  for (const d of f.history) mx = Math.max(mx, d.gal);
-  if (g && g.history) for (const d of g.history) mx = Math.max(mx, d.gal);
-  c.font = "12px sans-serif"; c.textAlign = "center";
-  for (let i = 0; i < n; i++) {
-    const fv = f.history[i].gal, gv = g && g.history ? g.history[i].gal : 0, x = i * bw;
-    c.fillStyle = C("gain"); c.fillRect(x + 4, h - fv / mx * h, bw / 2 - 5, fv / mx * h);
-    c.fillStyle = C("use"); c.fillRect(x + bw / 2 + 1, h - gv / mx * h, bw / 2 - 5, gv / mx * h);
-    c.fillStyle = C("dim"); c.fillText(f.history[i].d.slice(8), x + bw / 2, H - 2);
-    if (fv > 0) { c.fillStyle = C("text"); c.fillText(fv.toFixed(1), x + bw / 4 + 2, h - fv / mx * h - 3); }
-  }
 }
 
 function draw() {
@@ -419,10 +450,10 @@ function drawGas() {
   const h = (LOCAL && gasLive) || (live && live.gas_heater);
   if (!h) { $("gSt").textContent = "No link to the heater"; return; }
   const s = h.status || {}, x = h.sensors || {}, code = s.state_code;
-  const words = {0: "Off", 1: "Burning", 2: "Cooling down (fan)", 3: "On · warm enough, waiting", 4: "Cleaning", 5: "Clean done"};
+  const words = {0: "Off", 1: "On · burning", 2: "On · warm enough, fan cooling the burner", 3: "On · warm enough, waiting to reheat", 4: "Cleaning", 5: "Clean done"};
   let st = !h.connected ? "Not connected" : s.fault ? "Fault: " + s.fault : (words[code] || "–");
   // after Turn off the heater runs its fan for about 4 minutes before standby: say so, so it doesn't look still on
-  if (code === 2 && h.last_cmd && /^off/.test(h.last_cmd.cmd)) st = "Turning off · fan cooling down";
+  if (code === 2 && h.last_cmd && /^off/.test(h.last_cmd.cmd)) st = "Turning off · fan blowing out leftover heat (about 4 min)";
   // keep "Starting…" / "Stopping…" until the heater's state actually changes (or 60 s)
   if (gasTap && gasTapCode !== undefined && code !== gasTapCode) { gasTap = ""; clearTimeout(gasTimer); }
   if (gasTap) st = gasTap;
@@ -435,10 +466,11 @@ function drawGas() {
   $("gOn").style.opacity = $("gOn").disabled ? .4 : 1;
   const td = h.today || {}, cyc = h.cycle, lc = h.last_cmd;
   const f = [];
-  if (x.inlet !== undefined && x.inlet !== null) f.push("Air in " + x.inlet + "°");
+  if (x.inlet !== undefined && x.inlet !== null) f.push("Van " + x.inlet + "°");
   if (cyc) f.push("Burning since " + cyc.since + " (" + cyc.min + " min)");
-  f.push("Today " + (td.cycles || 0) + " cycles · " + mins(Math.round(td.min || 0)) + " · ≈ " + (td.gal || 0).toFixed(2) + " gal");
-  if (code === 2) f.push("Can turn on again once the fan stops");
+  const l24 = h.last24 || td;
+  f.push((h.last24 ? "Last 24 h " : "Today ") + (l24.cycles || 0) + " cycles · " + mins(Math.round(l24.min || 0)) + " · ≈ " + (l24.gal || 0).toFixed(2) + " gal");
+  if (code === 2 && h.last_cmd && /^off/.test(h.last_cmd.cmd)) f.push("Can turn on again once the fan stops");
   if (LOCAL && lc && lc.result !== "sent") f.push("Last command " + lc.cmd + ": " + lc.result);
   $("gFacts").innerHTML = f.map(t => `<span>${esc(t)}</span>`).join("");
 }
