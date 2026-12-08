@@ -102,6 +102,8 @@ body{margin:0;background:var(--bg);color:var(--text);font:16px/1.25 "Segoe UI",s
  #night .left{width:auto}
  #gasChart{min-height:200px}
 }
+.slt{margin-top:12px}.slbar{display:flex;gap:2px;height:14px;margin-top:6px}.slbar i{background:var(--sl);border-radius:4px}
+.slbar b{flex:1;border-radius:4px;background:repeating-linear-gradient(135deg,rgba(163,113,247,.55) 0 2px,#2a2a2a 2px 6px)}
 </style>
 </head>
 <body>
@@ -139,6 +141,7 @@ body{margin:0;background:var(--bg);color:var(--text);font:16px/1.25 "Segoe UI",s
   <div class="dim" id="uHead">Used today</div>
   <div class="ubar" id="uBar"></div>
   <div class="legend" id="uLeg"></div>
+  <div class="slt" id="slTime" hidden><div class="dim" id="slTxt"></div><div class="slbar"><i id="slBusy"></i><b></b></div></div>
  </div>
  <div class="note span" id="note"></div>
 </div>
@@ -267,7 +270,9 @@ function node(x, y, w, h, label, value, note, accent, on, sub) {
   if (!compact && note && (!sub || h >= 92)) lines.push([note, C("dim"), 14, 400]);
   const total = lines.reduce((a, l) => a + l[2] * 1.15, 0);
   let y1 = y + h / 2 - total / 2, t = "";
-  for (const l of lines) { y1 += l[2] * 1.15; t += `<text x="${x+20}" y="${(y1 - l[2] * .22).toFixed(1)}" fill="${l[1]}" font-size="${l[2]}" font-weight="${l[3]}">${esc(l[0])}</text>`; }
+  // a note may carry a second part after , drawn in Starlink's colour (its time on today)
+  const txt = v => { const [a, b] = String(v).split(""); return esc(a) + (b ? `<tspan fill="${C("sl")}">${esc(b)}</tspan>` : ""); };
+  for (const l of lines) { y1 += l[2] * 1.15; t += `<text class="nt" data-max="${w - 26}" x="${x+20}" y="${(y1 - l[2] * .22).toFixed(1)}" fill="${l[1]}" font-size="${l[2]}" font-weight="${l[3]}">${txt(l[0])}</text>`; }
   return `<rect x="${x+1}" y="${y+1}" width="${w-2}" height="${h-2}" rx="8" fill="${C("panel")}" stroke="${col}" stroke-width="2"/>
   <rect x="${x+7}" y="${y+7}" width="6" height="${h-14}" rx="3" fill="${col}"/>${t}`;
 }
@@ -281,11 +286,12 @@ function line(x1, y1, x2, y2, w, accent, id) {
 }
 let flowKey = "";
 function drawFlow(s) {
-  const W = 540, H = 220, colW = 150, rightX = W - colW, ringD = Math.min(rightX - colW - 80, H - 56), cx = W / 2, cy = 4 + ringD / 2;
+  // loads column wider so "Starlink 124 W · 10h 05m" fits (2026-12-08); the ring sits between the columns
+  const W = 540, H = 220, colW = 150, loadW = 190, rightX = W - loadW, ringD = Math.min(rightX - colW - 50, H - 56), cx = (colW + rightX) / 2, cy = 4 + ringD / 2;
   const ringL = cx - ringD / 2, ringR = cx + ringD / 2;
   const sources = [["Alternator", s.alt, C("alt"), ""], ["Solar", s.pv, C("sol"), ""]]
     .concat(s.shoreIn || s.shore > 5 ? [["Shore", s.shore, C("shore"), "plugged in"]] : []);
-  const loads = [["DC loads", s.dc, C("use"), watts(s.dc), isNaN(s.sl) ? "Starlink off" : "Starlink " + watts(s.sl), ""],
+  const loads = [["DC loads", s.dc, C("use"), watts(s.dc), (isNaN(s.sl) ? "Starlink off" : "Starlink " + watts(s.sl)) + (slTime() ? " · " + hm(slTime().on) : ""), ""],
     ["Water heater", s.heater, C("heat"), s.invOn ? watts(s.heater) : "Off", !s.invOn ? (s.auto ? "on at 70%" : "switched off") : s.heater > 0 ? "heating" : "ready", "(inverter)"]]
     .concat(s.appl ? [[s.appl.name, s.appl.w, C(s.appl.k), watts(s.appl.w), "AC", ""]]
       : s.invOn || s.otherAc > 5 ? [["Other AC", s.otherAc, C("ac"), watts(s.otherAc), "small things", ""]] : []);
@@ -296,7 +302,7 @@ function drawFlow(s) {
   loads.forEach((p, i) => { const n = loads.length, ny = slotY(i, n) + slotH(n) / 2;
     g += line(ringR - 6, cy + (i - (n - 1) / 2) * ringD * .22, rightX, ny, isNaN(p[1]) ? 0 : p[1], p[2], "l" + i); });
   sources.forEach((p, i) => g += node(0, slotY(i, sources.length), colW, slotH(sources.length), p[0], watts(p[1]), p[3], p[2], p[1] >= 5, ""));
-  loads.forEach((p, i) => g += `<g class="ld${p[0] === "Water heater" ? " wh" : ""}">` + node(rightX, slotY(i, loads.length), colW, slotH(loads.length), p[0], p[3], p[4], p[2], p[1] >= 5, p[5]) + "</g>");
+  loads.forEach((p, i) => g += `<g class="ld${p[0] === "Water heater" ? " wh" : ""}">` + node(rightX, slotY(i, loads.length), loadW, slotH(loads.length), p[0], p[3], p[4], p[2], p[1] >= 5, p[5]) + "</g>");
   // battery ring: 270° arc, the heater's 60% and 70% marks
   const lw = 14, r = ringD / 2 - lw / 2 - 1, a0 = Math.PI * .75, sweep = Math.PI * 1.5;
   const lvl = isNaN(s.soc) ? 0 : Math.max(0, Math.min(100, s.soc)) / 100;
@@ -318,6 +324,8 @@ function drawFlow(s) {
   if (g === flowKey) return;   // unchanged: don't restart the running dots
   flowKey = g;
   $("fsvg").innerHTML = g;
+  // never cut text off (Emile, 2026-12-08): squeeze any box text that is wider than its box
+  for (const e of $("fsvg").querySelectorAll("text.nt")) { const m = +e.dataset.max; if (e.getComputedTextLength() > m) { e.setAttribute("textLength", m); e.setAttribute("lengthAdjust", "spacingAndGlyphs"); } }
   const wh = $("fsvg").querySelector(".wh");
   if (wh) { wh.style.cursor = CTRL() ? "pointer" : "default"; wh.onclick = () => pop(true); }
 }
@@ -361,6 +369,9 @@ function slotUse(s) {
   u.use = Math.max(0, room - u.heat - u.kettle - u.vacuum - u.ac);
   return u;
 }
+// Starlink time today (collector's live.json "sltime", seconds; Emile, 2026-12-08)
+function hm(sec) { const m = Math.round((sec || 0) / 60); return Math.floor(m / 60) + "h " + String(m % 60).padStart(2, "0") + "m"; }
+function slTime() { const t = live && live.sltime; return t && t.on >= 60 ? t : null; }
 const USE_PARTS = [["use", "Other 12 V"], ["sl", "Starlink"], ["ac", "Other AC"], ["vacuum", "Vacuum"], ["kettle", "Kettle"], ["heat", "Water heating"]];
 function dayKey(shore, slots) {
   const has = {};
@@ -498,7 +509,14 @@ function drawMore() {
   const heatPct = used > 0 ? Math.round(100 * acDc / used) : 0;
   $("uHead").innerHTML = "Used today · " + kwh(used) + (acDc > 0 ? ` · <b style="color:var(--text)">${heatPct}% went to heating water</b> (${kwh(acDc)})` : " · no water heating yet today");
   $("uBar").innerHTML = parts.filter(p => p[1] > 0).map(p => `<div style="flex:${p[1]};background:var(--${p[2]})"></div>`).join("");
-  $("uLeg").innerHTML = parts.map(p => `<span style="--c:var(--${p[2]})">${p[0]}  ${kwh(p[1])}${used > 0 ? "  (" + Math.round(100 * p[1] / used) + "%)" : ""}</span>`).join("");
+  $("uLeg").innerHTML = parts.map(p => `<span style="--c:var(--${p[2]})">${p[0]}  ${kwh(p[1])}${used > 0 ? "  (" + Math.round(100 * p[1] / used) + "%)" : ""}${p[2] === "sl" && slTime() ? "  · " + hm(slTime().on) : ""}</span>`).join("");
+  const t = slTime();
+  $("slTime").hidden = !t;
+  if (t) {
+    const busy = Math.min(t.busy, t.on);
+    $("slTxt").innerHTML = `Starlink today · on <b style="color:var(--text)">${hm(t.on)}</b> · busy <b style="color:var(--sl)">${hm(busy)}</b> · idle <b>${hm(t.on - busy)}</b>`;
+    $("slBusy").style.width = (100 * busy / t.on) + "%";
+  }
 }
 
 function draw() {
