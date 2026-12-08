@@ -13,7 +13,7 @@
    and at emile.pink/van-electrical (reads the van-relay Worker; view only until Emile signs in as admin,
    then the water heater and gas heater controls send through the relay). Made by Emile. */
 :root{--bg:#000;--panel:#1e1e1e;--line:#3c3c3c;--text:#fff;--dim:#969591;
---alt:#338ced;--sol:#f2a600;--shore:#00b894;--use:#8f8f8f;--sl:#a371f7;--gain:#2ea043;--fresh:#338ced;--loss:#eb6263;--heat:#e8743b;--ac:#d4a5a5;--warn:#fb9100;--bad:#de3a2c;--level:#2fb594}
+--alt:#338ced;--sol:#f2a600;--shore:#00b894;--use:#8f8f8f;--sl:#a371f7;--gain:#2ea043;--fresh:#338ced;--loss:#eb6263;--heat:#e8743b;--ac:#d4a5a5;--kettle:#d65db1;--vacuum:#c9a66b;--warn:#fb9100;--bad:#de3a2c;--level:#2fb594}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--text);font:16px/1.25 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
@@ -239,8 +239,11 @@ function state() {
     shoreIn: !!n.shore_in, soc: num(n.soc), bat: num(n.w), v: num(n.v), dc: Math.max(0, num(n.dc) || 0),
     ac: Math.max(0, num(n.ac) || 0), sl: num(n.sl), mode: n.mode, auto: !!n.auto};
   s.invOn = s.mode === "Inverter only" || s.mode === "On";
-  s.heater = s.ac >= 650 ? Math.min(s.ac, HEATER_AC_W) : 0;
-  s.otherAc = Math.max(0, s.ac - s.heater);
+  // what the AC is used for, by the collector's watt bands (water heater ~775 W, kettle ~1,135 W, vacuum)
+  const band = acBand(s.ac);
+  s.heater = band && band[0] === "heat" ? s.ac : 0;
+  s.appl = band && band[0] !== "heat" ? {k: band[0], name: band[1], w: s.ac} : null;
+  s.otherAc = band ? 0 : s.ac;
   s.hold = live && live.hold;
   s.sw = tapped || (s.hold ? (s.hold.mode === "on" ? "On" : "Off") : s.auto ? "Auto" : s.invOn ? "On" : s.mode === "Off" ? "Off" : "");
   const h = live && live.heater;
@@ -284,7 +287,8 @@ function drawFlow(s) {
     .concat(s.shoreIn || s.shore > 5 ? [["Shore", s.shore, C("shore"), "plugged in"]] : []);
   const loads = [["DC loads", s.dc, C("use"), watts(s.dc), isNaN(s.sl) ? "Starlink off" : "Starlink " + watts(s.sl), ""],
     ["Water heater", s.heater, C("heat"), s.invOn ? watts(s.heater) : "Off", !s.invOn ? (s.auto ? "on at 70%" : "switched off") : s.heater > 0 ? "heating" : "ready", "(inverter)"]]
-    .concat(s.invOn || s.otherAc > 5 ? [["Other AC", s.otherAc, C("ac"), watts(s.otherAc), "≈ estimate", ""]] : []);
+    .concat(s.appl ? [[s.appl.name, s.appl.w, C(s.appl.k), watts(s.appl.w), "AC", ""]]
+      : s.invOn || s.otherAc > 5 ? [["Other AC", s.otherAc, C("ac"), watts(s.otherAc), "small things", ""]] : []);
   const slotY = (i, n) => i * (H + 8) / n, slotH = n => (H + 8) / n - 8;
   let g = `<g transform="translate(10,10)">`;
   sources.forEach((p, i) => { const n = sources.length, ny = slotY(i, n) + slotH(n) / 2;
@@ -343,8 +347,26 @@ function drawTanks() {
 }
 
 // ---- today ----
-function dayKey(shore) {
-  return [["Alt", "alt"], ["Solar", "sol"]].concat(shore ? [["Shore", "shore"]] : []).concat([["Other 12 V", "use"], ["Starlink", "sl"], ["Water heating", "heat"]])
+const AC_BANDS = [["heat", "Water heater", 650, 950], ["kettle", "Kettle", 950, 1350], ["vacuum", "Vacuum", 1350, 2500]];
+function acBand(w) { for (const b of (live && live.ac_bands) || AC_BANDS) if (w >= b[2] && w < b[3]) return b; return null; }
+// one slot's use split, battery side (W): AC out + ~10% inverter loss, by what the AC ran. Slots from before
+// 2026-12-07 have no split (s[8] null): all their AC was the water heater.
+function slotUse(s) {
+  const used = Math.max(0, s[4] || 0), sl = Math.min(used, s[6] || 0), split = s[8] !== null && s[8] !== undefined;
+  const kettle = s[9] || 0, vacuum = s[10] || 0;
+  // the split is per second, AC out a once-a-minute average: a short load can make the split the bigger one
+  const ac = Math.max(s[7] || 0, split ? s[8] + kettle + vacuum : 0), heat = split ? s[8] : ac;
+  const room = Math.max(0, used - sl), k = Math.min(1, ac * 1.1 > 0 ? room / (ac * 1.1) : 1) * 1.1;
+  const u = {sl, heat: heat * k, kettle: kettle * k, vacuum: vacuum * k, ac: Math.max(0, ac - heat - kettle - vacuum) * k};
+  u.use = Math.max(0, room - u.heat - u.kettle - u.vacuum - u.ac);
+  return u;
+}
+const USE_PARTS = [["use", "Other 12 V"], ["sl", "Starlink"], ["ac", "Other AC"], ["vacuum", "Vacuum"], ["kettle", "Kettle"], ["heat", "Water heating"]];
+function dayKey(shore, slots) {
+  const has = {};
+  for (const s of slots || []) { const u = slotUse(s); for (const p of ["ac", "vacuum", "kettle"]) if (u[p] > 5) has[p] = 1; }
+  return [["Alt", "alt"], ["Solar", "sol"]].concat(shore ? [["Shore", "shore"]] : [])
+    .concat(USE_PARTS.filter(p => !["ac", "vacuum", "kettle"].includes(p[0]) || has[p[0]]).map(p => [p[1], p[0]]))
     .map(k => `<span style="--c:var(--${k[1]})">${k[0]}</span>`).join("");
 }
 function drawToday() {
@@ -355,7 +377,7 @@ function drawToday() {
   $("tNet").textContent = n === null || n === undefined ? "–" : (n >= 0 ? "+" : "−") + kwh1(Math.abs(n));
   $("tNet").style.color = n >= 0 ? C("gain") : C("loss");
   $("tCU").innerHTML = `charged <b>${kwh1(charged)}</b> · used <b>${t ? kwh1(t.used) : "–"}</b>`;
-  $("tKey").innerHTML = dayKey(t && t.shore);
+  $("tKey").innerHTML = dayKey(t && t.shore, screen && screen.slots);
   drawDay($("chart"), screen ? screen.slots : null);
   if ($("dayPop").style.display === "flex") drawPopDay();
 }
@@ -372,9 +394,8 @@ function drawDay(cv, slots) {
   for (const s of slots) maxW = Math.max(maxW, s[1] + s[2] + s[3], s[4]);
   const y0 = top + h / 2, sc = (h / 2) / maxW;
   const pts = slots.map(s => {
-    const used = Math.max(0, s[4] || 0), sl = Math.min(used, s[6] || 0);
-    const ht = Math.max(0, Math.min(used - sl, (s[7] || 0) * 1.1));   // AC out + ~10% inverter loss = water heating
-    return {x: left + w * (s[0] + 7.5) / 1440, m: s[0], up: [s[2] || 0, s[1] || 0, s[3] || 0], dn: [Math.max(0, used - sl - ht), sl, ht]};
+    const u = slotUse(s);
+    return {x: left + w * (s[0] + 7.5) / 1440, m: s[0], up: [s[2] || 0, s[1] || 0, s[3] || 0], dn: USE_PARTS.map(p => u[p[0]])};
   });
   const runs = [];
   pts.forEach((p, i) => { if (i === 0 || p.m - pts[i - 1].m > 15) runs.push([]); runs[runs.length - 1].push(p); });
@@ -395,7 +416,7 @@ function drawDay(cv, slots) {
     }
   };
   band("up", 0, "sol"); band("up", 1, "alt"); band("up", 2, "shore");
-  band("dn", 0, "use"); band("dn", 1, "sl"); band("dn", 2, "heat");
+  USE_PARTS.forEach((p, i) => band("dn", i, p[0]));   // other 12 V nearest the line, water heating outside
   ctx.strokeStyle = C("line"); ctx.lineWidth = 1;
   ctx.beginPath(); ctx.moveTo(left, y0); ctx.lineTo(left + w, y0); ctx.stroke();
   ctx.strokeStyle = C("text"); ctx.lineWidth = 2; ctx.beginPath();
@@ -433,7 +454,7 @@ function drawPopDay() {
   if (d.smin !== null && d.smin !== undefined) facts.push("Battery " + d.smin + "–" + d.smax + "%");
   $("dpFacts").innerHTML = facts.map(esc).join(" · ") + (d.net === null || d.net === undefined ? "" :
     ` · <b style="color:${d.net >= 0 ? C("gain") : C("loss")}">Net ${d.net >= 0 ? "+" : "−"}${kwh1(Math.abs(d.net))}</b>`);
-  $("dpKey").innerHTML = dayKey(d.shore);
+  $("dpKey").innerHTML = dayKey(d.shore, d.slots);
   $("dpPrev").disabled = popDay >= days.length - 1; $("dpNext").disabled = popDay === 0;
   drawDay($("dpChart"), d.slots);
 }
@@ -469,10 +490,11 @@ function drawMore() {
     return `<div><div class="cell${d.today ? " today" : ""}" style="background:${bg};color:${fg}">${none ? "–" : (d.net >= 0 ? "+" : "−") + (Math.abs(d.net) / 1000).toFixed(1)}</div>
       <div class="dl">${d.today ? "today" : wd + " " + Number(d.d.slice(8))}</div></div>`;
   }).join("");
-  let used = 0, sl = 0, ac = 0;
-  for (const s of (screen ? screen.slots : [])) { used += (s[4] || 0) * .25; sl += (s[6] || 0) * .25; ac += (s[7] || 0) * .25; }
-  const acDc = Math.min(used - sl, ac * 1.1);
-  const parts = [["Water heating", acDc, "heat"], ["Starlink", sl, "sl"], ["Passive (always on)", Math.max(0, used - sl - acDc), "use"]];
+  const sum = {use: 0, sl: 0, ac: 0, vacuum: 0, kettle: 0, heat: 0};
+  for (const s of (screen ? screen.slots : [])) { const u = slotUse(s); for (const k in sum) sum[k] += u[k] * .25; }
+  const used = Object.values(sum).reduce((a, b) => a + b, 0), acDc = sum.heat;
+  const parts = [["Water heating", sum.heat, "heat"], ["Kettle", sum.kettle, "kettle"], ["Vacuum", sum.vacuum, "vacuum"], ["Other AC", sum.ac, "ac"],
+    ["Starlink", sum.sl, "sl"], ["Passive (always on)", sum.use, "use"]].filter(p => p[1] >= 1 || ["heat", "sl", "use"].includes(p[2]));
   const heatPct = used > 0 ? Math.round(100 * acDc / used) : 0;
   $("uHead").innerHTML = "Used today · " + kwh(used) + (acDc > 0 ? ` · <b style="color:var(--text)">${heatPct}% went to heating water</b> (${kwh(acDc)})` : " · no water heating yet today");
   $("uBar").innerHTML = parts.filter(p => p[1] > 0).map(p => `<div style="flex:${p[1]};background:var(--${p[2]})"></div>`).join("");
