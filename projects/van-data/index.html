@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>All my van's data on one screen · emile.pink</title>
+<link rel="icon" href="/favicon.png">
+<meta name="claude:search" content="A presentation-style story page for a personal website about bringing a camper van's scattered data into one dashboard. Hot pink wall with taped paper flyers: the problem (six apps, missing numbers), the fix (one computer in the van), and screenshots. Like a zine or a show-and-tell poster.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Permanent+Marker&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: show-and-tell on a personal site that is allowed to be strange
+   IDEA the emile.pink wall: each slide is a flyer taped to it, the van's apps pinned up like a ransom note
+   PICTURE a messy pile of six phone screenshots, then the one dashboard taped up big
+   COLOUR hot pink wall, deep purple ink, orange and violet working colours, paper flyers (fixed: the site is one look)
+   TYPE Bagel Fat One display + Atkinson Hyperlegible text, Permanent Marker for scrawl
+   LAYOUT one column of big flyers, each a slide; screenshots fan out inside; phone stacks everything */
+:root{color-scheme:light;--wall:#ff3fa4;--wall2:#ff6bbd;--ink:#2a0838;--purple:#5a17b8;--violet:#9b4dff;--orange:#ff7a1a;--paper:#fff3e8;--paper2:#ffe0f0;--tape:rgba(255,232,150,.8);
+--d-box:#fff3e8;--d-line:#2a0838;--d-ink:#2a0838;--d-sub:#5a17b8;--d-hub:#ff7a1a;--d-hub-ink:#2a0838;--d-dot:#9b4dff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);font:17px/1.6 "Atkinson Hyperlegible",Verdana,sans-serif;overflow-x:clip;background-color:var(--wall);background-image:radial-gradient(circle at 20% 30%,var(--wall2) 0 2px,transparent 3px),radial-gradient(circle at 70% 80%,rgba(90,23,184,.18) 0 1.5px,transparent 2.5px);background-size:37px 41px,53px 29px}
+img{max-width:100%;height:auto;display:block}
+a{color:var(--purple);text-decoration-thickness:3px}
+header{padding:clamp(28px,5vw,64px) max(16px,5vw) 10px;max-width:1240px;margin:0 auto}
+h1{font:400 clamp(44px,8vw,104px)/.92 "Bagel Fat One",Impact,sans-serif;margin:0;color:var(--paper);-webkit-text-stroke:3px var(--ink);text-shadow:6px 6px 0 var(--ink);text-wrap:balance;letter-spacing:-.02em}
+.lede{font:400 clamp(20px,2.6vw,28px)/1.25 "Permanent Marker",cursive;color:var(--paper);text-shadow:3px 3px 0 var(--ink);margin:18px 0 0;transform:rotate(-1deg);max-width:30ch}
+main{max-width:1240px;margin:0 auto;padding:28px max(16px,5vw) 80px;display:flex;flex-direction:column;gap:64px}
+.flyer{background:var(--paper);border:3px solid var(--ink);padding:clamp(22px,4vw,44px);position:relative;box-shadow:10px 12px 0 var(--purple)}
+.flyer:nth-child(odd){transform:rotate(-.8deg)}.flyer:nth-child(even){transform:rotate(.6deg);background:var(--paper2)}
+.flyer::before,.flyer::after{content:"";position:absolute;width:110px;height:30px;background:var(--tape);top:-15px}
+.flyer::before{left:18px;transform:rotate(-8deg)}.flyer::after{right:22px;transform:rotate(6deg)}
+.tag{font:20px/1 "Permanent Marker",cursive;color:var(--orange);-webkit-text-stroke:.4px var(--ink);margin:0 0 8px}
+h2{font:400 clamp(32px,5vw,52px)/1.02 "Bagel Fat One",Impact,sans-serif;margin:0 0 14px;color:var(--purple);text-wrap:balance}
+p{max-width:64ch;margin:0 0 12px}
+.pile{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:22px 16px;margin-top:22px}
+.pile figure{margin:0;background:#fff;border:6px solid #fff;outline:2px solid var(--ink);box-shadow:4px 6px 0 rgba(42,8,56,.35)}
+.pile figure:nth-child(3n+1){transform:rotate(-3deg)}.pile figure:nth-child(3n+2){transform:rotate(2deg) translateY(8px)}.pile figure:nth-child(3n){transform:rotate(-1deg)}
+.pile img{aspect-ratio:9/16;object-fit:cover;object-position:top;width:100%}
+figcaption{font:15px/1.3 "Atkinson Hyperlegible",sans-serif;padding:8px 4px 4px}
+figcaption b{display:block;font-size:16px}
+.ph{aspect-ratio:9/16;display:grid;place-items:center;text-align:center;padding:14px;background:repeating-linear-gradient(45deg,var(--paper2) 0 10px,#fff 10px 20px);font:17px/1.25 "Permanent Marker",cursive;color:var(--purple)}
+.need{display:inline-block;background:var(--ink);color:var(--paper);font-size:12px;padding:1px 6px;margin-top:4px}
+.missing{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:18px 0 0;padding:0;list-style:none}
+.missing li{border:3px dashed var(--ink);padding:14px 16px;font-weight:700;background:#fff}
+.missing li span{display:block;font:15px/1.2 "Permanent Marker",cursive;color:var(--orange);margin-bottom:4px}
+.flow{margin-top:22px}
+.big{margin-top:22px;border:8px solid #fff;outline:3px solid var(--ink);box-shadow:8px 10px 0 var(--orange);transform:rotate(-.6deg)}
+.where{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:20px}
+.where div{background:var(--ink);color:var(--paper);padding:16px 18px;box-shadow:5px 5px 0 var(--orange)}
+.where b{display:block;font:400 22px/1.1 "Bagel Fat One",Impact,sans-serif;color:var(--wall2);margin-bottom:4px}
+.pieces{counter-reset:p;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;margin-top:18px;padding:0;list-style:none}
+.pieces li{background:#fff;border:3px solid var(--ink);padding:14px 18px 14px 62px;min-height:62px;position:relative;box-shadow:4px 4px 0 var(--violet)}
+.pieces li::before{counter-increment:p;content:counter(p);position:absolute;left:14px;top:12px;width:36px;height:36px;border-radius:50%;background:var(--orange);border:3px solid var(--ink);font:400 18px/30px "Bagel Fat One",sans-serif;text-align:center}
+.pieces b{display:block;font-size:18px;line-height:1.25;margin-bottom:4px}
+.end{font:400 clamp(24px,3.4vw,34px)/1.2 "Permanent Marker",cursive;color:var(--paper);text-shadow:3px 3px 0 var(--ink);text-align:center;transform:rotate(-2deg);margin:0}
+.gx{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:22px;margin-top:22px}
+.gx figure{margin:0;background:#111;border:8px solid #fff;outline:3px solid var(--ink);box-shadow:8px 10px 0 var(--orange)}
+.gx figure:nth-child(odd){transform:rotate(-1deg)}.gx figure:nth-child(even){transform:rotate(1deg)}
+.gx img{width:100%}
+.gx figcaption{background:#fff}
+.gaps{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 0;padding:0;list-style:none}
+.gaps li{background:#fff;border:3px dashed var(--ink);padding:6px 12px;font-weight:700}
+.minor{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-top:26px;padding-top:18px;border-top:3px dotted var(--ink)}
+.minor figure{margin:0;width:92px;background:#fff;border:4px solid #fff;outline:2px solid var(--ink);transform:rotate(-2deg)}
+.minor figure+figure{transform:rotate(2deg)}
+.minor img{aspect-ratio:9/16;object-fit:cover;object-position:top;width:100%}
+.minor p{flex:1 1 240px;margin:0;font-size:15px}
+.ba{display:grid;grid-template-columns:1fr auto 1.25fr;gap:22px;align-items:center;margin-top:20px}
+.ba h3{font:400 30px/1 "Bagel Fat One",Impact,sans-serif;margin:0 0 10px;color:var(--purple)}
+.ba .col p{font-size:16px;margin:12px 0 0}
+.two{display:grid;gap:12px}
+.two figure,.one{margin:0;background:#111;border:6px solid #fff;outline:3px solid var(--ink)}
+.two figure:first-child{transform:rotate(-1.5deg)}.two figure:last-child{transform:rotate(1deg)}
+.two figcaption,.one figcaption{background:#fff;font-size:14px;padding:6px 6px 2px}
+.one{box-shadow:8px 10px 0 var(--orange);transform:rotate(.5deg)}
+.arrow{font:400 64px/1 "Bagel Fat One",Impact,sans-serif;color:var(--orange);-webkit-text-stroke:2px var(--ink)}
+.live{display:inline-flex;align-items:center;gap:12px;margin-top:28px;background:var(--orange);color:var(--ink);border:3px solid var(--ink);box-shadow:6px 6px 0 var(--ink);padding:14px 24px;font:400 clamp(22px,3vw,30px)/1 "Bagel Fat One",Impact,sans-serif;text-decoration:none}
+.live:hover{transform:translate(-2px,-2px);box-shadow:8px 8px 0 var(--ink)}
+.live i{width:14px;height:14px;border-radius:50%;background:#2fb594;border:2px solid var(--ink);animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.35}}
+@media(prefers-reduced-motion:reduce){.live i{animation:none}}
+.more{font:20px/1.2 "Permanent Marker",cursive;color:var(--ink);margin:18px 0 0}
+.draft{background:var(--ink);color:var(--paper2);font-size:14px;padding:12px max(16px,5vw);text-align:center}
+@media(max-width:600px){.flyer{box-shadow:6px 8px 0 var(--purple)}.flyer::before,.flyer::after{width:80px}h1{-webkit-text-stroke:2px var(--ink);text-shadow:4px 4px 0 var(--ink)}.pile{grid-template-columns:repeat(2,minmax(0,1fr))}.gx{grid-template-columns:1fr}}
+@media(max-width:820px){.ba{grid-template-columns:1fr}.arrow{transform:rotate(90deg);justify-self:center}}
+</style>
+</head>
+<body>
+<div class="draft"><a href="/" style="color:inherit">back to emile.pink</a></div>
+<header>
+  <h1>All my van's data on one screen</h1>
+  <p class="lede">(from 2 screens + 5 apps)</p>
+</header>
+<main>
+  <section class="flyer" id="glance">
+    <p class="tag">the short version</p>
+    <h2>Before and after</h2>
+    <div class="ba">
+      <div class="col">
+        <h3>Before</h3>
+        <div class="two">
+          <figure><img src="images/gx-overview.webp" width="1096" height="650" alt="The Cerbo GX's stock overview screen: solar 372 watts, inverter off, alternator 0 watts, battery 57 percent and charging, DC loads 106 watts."><figcaption>Cerbo GX overview</figcaption></figure>
+          <figure><img src="images/gx-tanks.webp" width="1096" height="650" alt="The Cerbo GX's stock tank screen: fresh water 99 percent, waste water 0 percent."><figcaption>Cerbo GX tanks, on a separate page</figcaption></figure>
+        </div>
+        <p>The Cerbo GX showed power on one screen and tanks on another. The heater, level, Starlink and the Transit each had their own app.</p>
+      </div>
+      <div class="arrow" aria-hidden="true">&rarr;</div>
+      <div class="col">
+        <h3>After</h3>
+        <figure class="one"><img src="images/dashboard.webp" width="1104" height="900" alt="The van dashboard at the end of December 7: battery 59 percent, a day chart with solar, Starlink, the kettle and other AC, the last 6 days, and what the 2,125 Wh used went to: Starlink 43 percent, kettle 6 percent, other AC 3 percent, always on loads 49 percent."><figcaption>My dashboard at the end of December 7</figcaption></figure>
+        <p>Now it's all on one page on the same Cerbo screen, along with history for the last week.</p>
+      </div>
+    </div>
+    <a class="live" href="/van-electrical/"><i></i>See the live readings</a>
+    <p class="more">live only while Starlink is on. otherwise it shows the last reading.</p>
+    <p class="more">details below</p>
+  </section>
+
+  <section class="flyer" id="start">
+    <p class="tag">where I started</p>
+    <h2>The Cerbo GX</h2>
+    <p>The Cerbo GX is the Victron screen on my wall. Under the Victron software it's a small Linux computer, basically a Raspberry Pi in a box. Victron even lets you run the same software on a Pi. Most owners never look past the screen, and I didn't either at first.</p>
+    <p>On its own it only showed Victron gear, and only what was happening right now. It didn't track where my charge came from or what I used it for. It couldn't see the heater, Starlink or the Transit at all. Since it's a computer, I could write my own code for it.</p>
+  </section>
+
+  <section class="flyer" id="after">
+    <p class="tag">what I built</p>
+    <h2>My code on the Cerbo</h2>
+    <p>I wrote code that runs on the Cerbo itself. It reads everything below, logs it every second and keeps running without my laptop or internet.</p>
+    <div class="flow" data-flow></div>
+    <ul class="pieces">
+      <li>A watchdog keeps the solar and alternator chargers running. Sometimes the battery's BMS drops off the CAN bus and both chargers stop (error 67). The watchdog catches it and resets them.</li>
+      <li>The LevelMate's tilt readings show how much tilt throws off the tank readings, so I know when they're right.</li>
+      <li>The water heater turns on by itself when the battery reaches 70% and off at 60%, so whenever I have enough power, I have hot water on demand.</li>
+    </ul>
+  </section>
+
+  <section class="flyer" id="now">
+    <p class="tag">what I can see now</p>
+    <h2>Numbers I can see now</h2>
+    <ul class="missing">
+      <li>How much battery Starlink really uses</li>
+      <li>How many hours Starlink is on each day</li>
+      <li>How much charge came from solar, the alternator and shore power each day</li>
+      <li>What the power went to each day, like water heating and Starlink</li>
+      <li>How much water I use</li>
+      <li>How much fuel the gas heater burns</li>
+      <li>Tank levels I can trust, corrected for tilt</li>
+    </ul>
+  </section>
+
+  <section class="flyer" id="dashboard">
+    <p class="tag">where to see it</p>
+    <h2>Three places to see it</h2>
+    <div class="where">
+      <div><b>GX Touch screen</b>a new Van power page on the wall screen</div>
+      <div><b>Cerbo web page</b>any phone or laptop on the van Wi-Fi</div>
+      <div><b><a href="/van-electrical/" style="color:inherit">emile.pink</a></b>from anywhere, through a Cloudflare relay, but only while Starlink is on. When it's off, the page shows the last reading.</div>
+    </div>
+  </section>
+
+  <p class="end">the live readings are at <a href="/van-electrical/" style="color:inherit">emile.pink/van-electrical</a></p>
+</main>
+<script src="diagram.js"></script>
+</body>
+</html>
