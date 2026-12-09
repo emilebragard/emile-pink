@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Emile Bragard: I can be your tech department</title>
+<meta name="description" content="Emile Bragard: AI lead, systems engineer, software engineer and web developer for small companies. Hourly and remote.">
+<link rel="icon" href="/favicon.png">
+<style>
+  :root {
+    --ink: #17212b;
+    --soft: #4a5663;
+    --accent: #0f766e;
+    --accent-2: #e8f3f1;
+    --line: #dde3e8;
+    --side: #f5f7f8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif; color: var(--ink); font-size: 16px; line-height: 1.55; background: #fff; }
+  a { color: var(--accent); text-underline-offset: 3px; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 28px; }
+
+  header { background: var(--ink); color: #fff; position: relative; padding: 48px 0 40px; }
+  header::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 6px;
+    background: linear-gradient(90deg, var(--accent) 0 25%, #14b8a6 25% 50%, #5eead4 50% 75%, #ccfbf1 75% 100%); }
+  .name { font-family: "Bahnschrift", "Segoe UI", sans-serif; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; font-size: 15px; color: #5eead4; }
+  h1 { font-family: "Bahnschrift", "Segoe UI", sans-serif; font-weight: 600; font-size: clamp(34px, 6vw, 56px); line-height: 1.05; margin-top: 6px; letter-spacing: -.01em; }
+  .lede { margin-top: 14px; font-size: 19px; color: #cfd8df; max-width: 640px; }
+  .links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+  .links a { color: #fff; text-decoration: none; border: 1px solid #3b4a58; border-radius: 999px; padding: 8px 16px; font-size: 15px; }
+  .links a:hover { border-color: #5eead4; color: #5eead4; }
+  .links a.main { background: #5eead4; border-color: #5eead4; color: var(--ink); font-weight: 600; }
+  .contact { margin-top: 18px; color: #cfd8df; font-size: 15px; }
+  .contact a { color: #fff; }
+
+  .body { display: grid; grid-template-columns: 1fr 300px; gap: 48px; padding-top: 40px; padding-bottom: 56px; }
+  .role { display: grid; grid-template-columns: 56px 1fr; padding: 22px 0; border-bottom: 1px solid var(--line); }
+  .role:first-child { padding-top: 0; }
+  .role:last-child { border-bottom: none; }
+  .num { font-family: "Bahnschrift", "Segoe UI", sans-serif; font-weight: 600; font-size: 30px; color: var(--accent); line-height: 1; }
+  h2 { font-family: "Bahnschrift", "Segoe UI", sans-serif; font-weight: 600; font-size: 26px; line-height: 1.1; }
+  .promise { color: var(--soft); margin: 6px 0 10px; font-size: 17px; }
+  h4 { font-family: "Bahnschrift", "Segoe UI", sans-serif; font-weight: 600; font-size: 14px; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); margin: 16px 0 6px; }
+  ul { list-style: none; }
+  li { position: relative; padding-left: 18px; margin-top: 6px; }
+  li::before { content: ""; position: absolute; left: 0; top: .62em; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+  .agents { margin-left: 18px; }
+  .agents li::before { background: transparent; border: 2px solid var(--accent); width: 6px; height: 6px; }
+  .ba { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 6px 0 8px; }
+  .ba div { border-radius: 8px; padding: 12px 14px; font-size: 15.5px; }
+  .ba .before { background: #f3f4f6; color: var(--soft); }
+  .ba .after { background: var(--accent-2); color: #0b4f49; }
+  .ba span { display: block; font-family: "Bahnschrift", "Segoe UI", sans-serif; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; font-size: 12px; margin-bottom: 2px; }
+
+  aside { background: var(--side); border: 1px solid var(--line); border-radius: 10px; padding: 24px; align-self: start; }
+  h3 { font-family: "Bahnschrift", "Segoe UI", sans-serif; font-weight: 600; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; }
+  .block { margin-bottom: 24px; }
+  .stat { padding: 7px 0; border-bottom: 1px dashed var(--line); }
+  .stat:last-child { border-bottom: none; }
+  .stat .v { font-family: "Bahnschrift", "Segoe UI", sans-serif; font-weight: 600; font-size: 22px; line-height: 1.1; }
+  .stat .l { font-size: 14px; color: var(--soft); }
+  .rules li { font-size: 15px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chips span { background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; font-size: 13.5px; color: var(--soft); }
+  .terms { background: var(--ink); color: #fff; border-radius: 8px; padding: 14px 16px; font-size: 15px; }
+  .terms b { color: #5eead4; display: block; font-family: "Bahnschrift", "Segoe UI", sans-serif; letter-spacing: .08em; text-transform: uppercase; font-size: 12.5px; margin-bottom: 2px; }
+
+  footer { border-top: 1px solid var(--line); padding: 22px 0 30px; font-size: 14px; color: var(--soft); }
+
+  @media (max-width: 820px) {
+    .body { grid-template-columns: 1fr; gap: 32px; }
+    .ba { grid-template-columns: 1fr; }
+    .role { grid-template-columns: 44px 1fr; }
+    .num { font-size: 24px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="name">Emile Bragard</div>
+    <h1>I can be your tech department.</h1>
+    <p class="lede">I take care of a small company's whole tech side: the AI your team uses, your accounts and systems, your software and your website. Hourly and remote.</p>
+    <nav class="links">
+      <a class="main" href="emile-bragard-resume.pdf">Resume (PDF)</a>
+      <a href="emile-bragard-one-pager.pdf">One-page summary (PDF)</a>
+      <a href="https://github.com/emilebragard">GitHub</a>
+      <a href="https://www.linkedin.com/in/emile-bragard/">LinkedIn</a>
+    </nav>
+    <p class="contact"><a href="mailto:emile.bragard@gmail.com">emile.bragard@gmail.com</a> &nbsp;·&nbsp; <a href="tel:+14246530667">(424) 653-0667</a></p>
+  </div>
+</header>
+
+<div class="wrap body">
+  <main>
+
+    <section class="role">
+      <div class="num">01</div>
+      <div>
+        <h2>AI lead</h2>
+        <p class="promise">I set up the AI your team works in, then automate the work that repeats. The automation drafts and suggests but never acts on its own.</p>
+        <h4>Company AI setup</h4>
+        <div class="ba">
+          <div class="before"><span>Before</span>Each person uses their own ChatGPT tab and pastes in context by hand.</div>
+          <div class="after"><span>After</span>Everyone uses one Claude setup that knows your products, prices, policies and tone, and is connected to your email, files and store.</div>
+        </div>
+        <ul>
+          <li>Company facts live in shared docs that every chat reads first. A change reaches the whole team within 15 minutes. I train your staff to use it.</li>
+        </ul>
+        <h4>Agents and automation</h4>
+        <ul>
+          <li>I build an agent for any task your team repeats, and it runs automatically whenever that work comes in. Ones I've built:</li>
+        </ul>
+        <ul class="agents">
+          <li>A reply drafted for every new support email and social DM within seconds, with the customer's order already looked up.</li>
+          <li>New press mentions found each week and saved as draft news posts.</li>
+          <li>A weekly report comparing the agent's drafts with what staff actually sent, with suggested fixes to its instructions.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="role">
+      <div class="num">02</div>
+      <div>
+        <h2>Systems engineer</h2>
+        <p class="promise">I keep your accounts, servers, backups, passwords and logins in order, and write down how everything is set up.</p>
+        <ul>
+          <li>I connect the apps you already pay for (email, Drive, Slack, your store, helpdesk, CRM, accounting), so information sits in one place and your AI can look things up across all of them.</li>
+          <li>Accounts, API keys and code stay in your company's name, so nothing breaks when someone leaves.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="role">
+      <div class="num">03</div>
+      <div>
+        <h2>Software engineer</h2>
+        <p class="promise">I build and maintain apps, integrations and AI agents, and take over code from previous developers.</p>
+        <ul>
+          <li>I built the pricing model for a bundle builder where customers mix devices, straps and cases. A script checks all 139 carts up to six devices: none drops below the wholesale floor, and adding an item never lowers what the customer saves.</li>
+          <li>I built an outreach database of about 27,000 coaches and staff across US college sports and four European hockey leagues.</li>
+          <li>A shipping analysis I ran across two warehouses found 98.2% of orders arrive within 5 business days, split by state and adjusted for a carrier's rule change.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="role">
+      <div class="num">04</div>
+      <div>
+        <h2>Web developer</h2>
+        <p class="promise">I keep your website fast, working on phones, secure, and visible in Google and in AI answers.</p>
+        <ul>
+          <li>AEO and SEO: when customers ask ChatGPT or Google's AI about your kind of product, it should name you and quote the right prices. For one brand, 11 fixes from my audit went live in a day, and after I corrected the product data Google reads, the price its AI quoted went from wrong to right.</li>
+          <li>On my first day with one client, I found most of their pages were sending visitors to a gambling site. I had it shut down within hours.</li>
+        </ul>
+      </div>
+    </section>
+
+  </main>
+
+  <aside>
+    <div class="block">
+      <h3>Numbers</h3>
+      <div class="stat"><div class="v">Seconds</div><div class="l">from a customer email arriving to a draft reply</div></div>
+      <div class="stat"><div class="v">15 min</div><div class="l">for a change to company facts to reach everyone's AI</div></div>
+      <div class="stat"><div class="v">27,000</div><div class="l">contacts in an outreach database</div></div>
+      <div class="stat"><div class="v">Day 1</div><div class="l">a hacked client site found and shut down</div></div>
+    </div>
+    <div class="block">
+      <h3>Safety rules</h3>
+      <ul class="rules">
+        <li>The AI drafts and a person decides. Nothing is sent, published, paid or deleted without someone saying yes.</li>
+        <li>I look at your systems before I change anything.</li>
+        <li>Agents answer from your own documents and say when they don't know.</li>
+        <li>What's live, what was decided and what's still open is written down.</li>
+      </ul>
+    </div>
+    <div class="block">
+      <h3>Tools I connect</h3>
+      <div class="chips">
+        <span>Claude</span><span>Shopify</span><span>Google Workspace</span><span>Microsoft 365</span><span>Slack</span><span>Airtable</span><span>Zapier</span><span>Cloudflare</span><span>QuickBooks</span><span>DocuSign</span><span>Helpdesks</span><span>Next.js</span><span>WordPress</span>
+      </div>
+    </div>
+    <div class="terms"><b>Terms</b>Hourly and fully remote. Retainers and longer contracts priced to fit your company.</div>
+  </aside>
+</div>
+
+<footer>
+  <div class="wrap"><a href="/">emile.pink</a></div>
+</footer>
+
+</body>
+</html>
