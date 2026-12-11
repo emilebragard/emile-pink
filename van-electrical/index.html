@@ -13,7 +13,7 @@
    and at emile.pink/van-electrical (reads the van-relay Worker; view only until Emile signs in as admin,
    then the water heater and gas heater controls send through the relay). Made by Emile. */
 :root{--bg:#000;--panel:#1e1e1e;--line:#3c3c3c;--text:#fff;--dim:#969591;
---alt:#338ced;--sol:#f2a600;--shore:#00b894;--use:#8f8f8f;--sl:#a371f7;--gain:#2ea043;--fresh:#338ced;--loss:#eb6263;--heat:#e8743b;--ac:#d4a5a5;--kettle:#d65db1;--vacuum:#c9a66b;--warn:#fb9100;--bad:#de3a2c;--level:#2fb594}
+--alt:#338ced;--sol:#f2a600;--shore:#00b894;--use:#8f8f8f;--sl:#a371f7;--lap:#9ccc65;--gain:#2ea043;--fresh:#338ced;--loss:#eb6263;--heat:#e8743b;--ac:#d4a5a5;--kettle:#d65db1;--vacuum:#c9a66b;--warn:#fb9100;--bad:#de3a2c;--level:#2fb594}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--text);font:16px/1.25 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
@@ -104,6 +104,7 @@ body{margin:0;background:var(--bg);color:var(--text);font:16px/1.25 "Segoe UI",s
 }
 .slt{margin-top:12px}.slbar{display:flex;gap:2px;height:14px;margin-top:6px}.slbar i{background:var(--sl);border-radius:4px}
 .slbar b{flex:1;border-radius:4px;background:repeating-linear-gradient(135deg,rgba(163,113,247,.55) 0 2px,#2a2a2a 2px 6px)}
+.lapbar i{background:var(--lap)}.lapbar u{background:#6a6a6a;border-radius:4px;text-decoration:none}.lapbar b{background:repeating-linear-gradient(135deg,#3c3c3c 0 2px,#242424 2px 6px)}
 </style>
 </head>
 <body>
@@ -142,6 +143,7 @@ body{margin:0;background:var(--bg);color:var(--text);font:16px/1.25 "Segoe UI",s
   <div class="ubar" id="uBar"></div>
   <div class="legend" id="uLeg"></div>
   <div class="slt" id="slTime" hidden><div class="dim" id="slTxt"></div><div class="slbar"><i id="slBusy"></i><b></b></div></div>
+  <div class="slt" id="lapTime" hidden><div class="dim" id="lapTxt"></div><div class="slbar lapbar"><i id="lapVan"></i><u id="lapBatt"></u><b></b></div></div>
  </div>
  <div class="note span" id="note"></div>
 </div>
@@ -240,7 +242,8 @@ function state() {
   const n = live && live.now || {};
   const s = {alt: Math.max(0, num(n.alt) || 0), pv: Math.max(0, num(n.pv) || 0), shore: Math.max(0, num(n.shore) || 0),
     shoreIn: !!n.shore_in, soc: num(n.soc), bat: num(n.w), v: num(n.v), dc: Math.max(0, num(n.dc) || 0),
-    ac: Math.max(0, num(n.ac) || 0), sl: num(n.sl), mode: n.mode, auto: !!n.auto};
+    ac: Math.max(0, num(n.ac) || 0), sl: num(n.sl), mode: n.mode, auto: !!n.auto,
+    lap: live && live.lap ? live.lap : null};   // laptop's latest reading (van-logger.py), null = none for 20 min
   s.invOn = s.mode === "Inverter only" || s.mode === "On";
   // what the AC is used for, by the collector's watt bands (water heater ~775 W, kettle ~1,135 W, vacuum)
   const band = acBand(s.ac);
@@ -284,6 +287,8 @@ function line(x1, y1, x2, y2, w, accent, id) {
     s += `<circle r="5" fill="${accent}"><animateMotion dur="${dur}s" repeatCount="indefinite" begin="-${(dur * i / 3).toFixed(2)}s"><mpath href="#${id}"/></animateMotion></circle>`;
   return s;
 }
+// the laptop line in the DC loads box (it charges from the van's 12 V / USB-C; Emile, 2026-12-10)
+function lapNote(l) { return !l ? "laptop: no reading" : l.plugged ? "laptop " + watts(l.w) : "laptop on its battery"; }
 let flowKey = "";
 function drawFlow(s) {
   // loads column wider so "Starlink 124 W · 10h 05m" fits (2026-12-08); the ring sits between the columns
@@ -291,7 +296,7 @@ function drawFlow(s) {
   const ringL = cx - ringD / 2, ringR = cx + ringD / 2;
   const sources = [["Alternator", s.alt, C("alt"), ""], ["Solar", s.pv, C("sol"), ""]]
     .concat(s.shoreIn || s.shore > 5 ? [["Shore", s.shore, C("shore"), "plugged in"]] : []);
-  const loads = [["DC loads", s.dc, C("use"), watts(s.dc), (isNaN(s.sl) ? "Starlink off" : "Starlink " + watts(s.sl)) + (slTime() ? " · " + hm(slTime().on) : ""), ""],
+  const loads = [["DC loads", s.dc, C("use"), watts(s.dc), (isNaN(s.sl) ? "Starlink off" : "Starlink " + watts(s.sl)) + (slTime() ? " · " + hm(slTime().on) : ""), lapNote(s.lap)],
     ["Water heater", s.heater, C("heat"), s.invOn ? watts(s.heater) : "Off", !s.invOn ? (s.auto ? "on at 70%" : "switched off") : s.heater > 0 ? "heating" : "ready", "(inverter)"]]
     .concat(s.appl ? [[s.appl.name, s.appl.w, C(s.appl.k), watts(s.appl.w), "AC", ""]]
       : s.invOn || s.otherAc > 5 ? [["Other AC", s.otherAc, C("ac"), watts(s.otherAc), "small things", ""]] : []);
@@ -367,17 +372,19 @@ function slotUse(s) {
   const room = Math.max(0, used - sl), k = Math.min(1, ac * 1.1 > 0 ? room / (ac * 1.1) : 1) * 1.1;
   const u = {sl, heat: heat * k, kettle: kettle * k, vacuum: vacuum * k, ac: Math.max(0, ac - heat - kettle - vacuum) * k};
   u.use = Math.max(0, room - u.heat - u.kettle - u.vacuum - u.ac);
+  u.lap = Math.min(u.use, s[11] || 0);   // laptop: a DC load, so it comes out of "other 12 V"
+  u.use -= u.lap;
   return u;
 }
 // Starlink time today (collector's live.json "sltime", seconds; Emile, 2026-12-08)
 function hm(sec) { const m = Math.round((sec || 0) / 60); return Math.floor(m / 60) + "h " + String(m % 60).padStart(2, "0") + "m"; }
 function slTime() { const t = live && live.sltime; return t && t.on >= 60 ? t : null; }
-const USE_PARTS = [["use", "Other 12 V"], ["sl", "Starlink"], ["ac", "Other AC"], ["vacuum", "Vacuum"], ["kettle", "Kettle"], ["heat", "Water heating"]];
+const USE_PARTS = [["use", "Other 12 V"], ["lap", "Laptop"], ["sl", "Starlink"], ["ac", "Other AC"], ["vacuum", "Vacuum"], ["kettle", "Kettle"], ["heat", "Water heating"]];
 function dayKey(shore, slots) {
   const has = {};
-  for (const s of slots || []) { const u = slotUse(s); for (const p of ["ac", "vacuum", "kettle"]) if (u[p] > 5) has[p] = 1; }
+  for (const s of slots || []) { const u = slotUse(s); for (const p of ["ac", "vacuum", "kettle"]) if (u[p] > 5) has[p] = 1; if (u.lap > 1) has.lap = 1; }
   return [["Alt", "alt"], ["Solar", "sol"]].concat(shore ? [["Shore", "shore"]] : [])
-    .concat(USE_PARTS.filter(p => !["ac", "vacuum", "kettle"].includes(p[0]) || has[p[0]]).map(p => [p[1], p[0]]))
+    .concat(USE_PARTS.filter(p => !["ac", "vacuum", "kettle", "lap"].includes(p[0]) || has[p[0]]).map(p => [p[1], p[0]]))
     .map(k => `<span style="--c:var(--${k[1]})">${k[0]}</span>`).join("");
 }
 function drawToday() {
@@ -454,7 +461,7 @@ let popDay = 0;   // 0 = today, 1 = yesterday, ...
 function popDays() {
   const past = (screen && screen.past) || [];
   const t = screen && screen.today;
-  return [{d: "today", label: "Today", slots: screen ? screen.slots : [], ...(t || {})}]
+  return [{d: "today", label: "Today", slots: screen ? screen.slots : [], lap: screen && screen.lap, ...(t || {})}]
     .concat(past.slice().reverse().map(p => ({...p, label: new Date(p.d + "T12:00:00").toLocaleDateString([], {weekday: "long", month: "short", day: "numeric"})})));
 }
 function drawPopDay() {
@@ -463,6 +470,7 @@ function drawPopDay() {
   $("dpTitle").textContent = d.label;
   const facts = ["Charged " + kwh1(charged), "Used " + kwh1(d.used)];
   if (d.smin !== null && d.smin !== undefined) facts.push("Battery " + d.smin + "–" + d.smax + "%");
+  if (d.lap && d.lap.van_min + d.lap.batt_min > 0) facts.push("Laptop " + kwh(d.lap.wh));
   $("dpFacts").innerHTML = facts.map(esc).join(" · ") + (d.net === null || d.net === undefined ? "" :
     ` · <b style="color:${d.net >= 0 ? C("gain") : C("loss")}">Net ${d.net >= 0 ? "+" : "−"}${kwh1(Math.abs(d.net))}</b>`);
   $("dpKey").innerHTML = dayKey(d.shore, d.slots);
@@ -501,11 +509,11 @@ function drawMore() {
     return `<div><div class="cell${d.today ? " today" : ""}" style="background:${bg};color:${fg}">${none ? "–" : (d.net >= 0 ? "+" : "−") + (Math.abs(d.net) / 1000).toFixed(1)}</div>
       <div class="dl">${d.today ? "today" : wd + " " + Number(d.d.slice(8))}</div></div>`;
   }).join("");
-  const sum = {use: 0, sl: 0, ac: 0, vacuum: 0, kettle: 0, heat: 0};
+  const sum = {use: 0, lap: 0, sl: 0, ac: 0, vacuum: 0, kettle: 0, heat: 0};
   for (const s of (screen ? screen.slots : [])) { const u = slotUse(s); for (const k in sum) sum[k] += u[k] * .25; }
   const used = Object.values(sum).reduce((a, b) => a + b, 0), acDc = sum.heat;
   const parts = [["Water heating", sum.heat, "heat"], ["Kettle", sum.kettle, "kettle"], ["Vacuum", sum.vacuum, "vacuum"], ["Other AC", sum.ac, "ac"],
-    ["Starlink", sum.sl, "sl"], ["Passive (always on)", sum.use, "use"]].filter(p => p[1] >= 1 || ["heat", "sl", "use"].includes(p[2]));
+    ["Starlink", sum.sl, "sl"], ["Laptop", sum.lap, "lap"], ["Passive (always on)", sum.use, "use"]].filter(p => p[1] >= 1 || ["heat", "sl", "lap", "use"].includes(p[2]));
   const heatPct = used > 0 ? Math.round(100 * acDc / used) : 0;
   $("uHead").innerHTML = "Used today · " + kwh(used) + (acDc > 0 ? ` · <b style="color:var(--text)">${heatPct}% went to heating water</b> (${kwh(acDc)})` : " · no water heating yet today");
   $("uBar").innerHTML = parts.filter(p => p[1] > 0).map(p => `<div style="flex:${p[1]};background:var(--${p[2]})"></div>`).join("");
@@ -517,6 +525,19 @@ function drawMore() {
     $("slTxt").innerHTML = `Starlink today · on <b style="color:var(--text)">${hm(t.on)}</b> · busy <b style="color:var(--sl)">${hm(busy)}</b> · idle <b>${hm(t.on - busy)}</b>`;
     $("slBusy").style.width = (100 * busy / t.on) + "%";
   }
+  drawLapDay();
+}
+// Laptop today: time it charged from the van, on its own battery, and with no reading (laptop off,
+// asleep or away), from the collector's screen.json "lap" (Emile, 2026-12-10)
+function drawLapDay() {
+  const l = screen && screen.lap;
+  $("lapTime").hidden = !l;
+  if (!l) return;
+  $("lapTxt").innerHTML = `Laptop today · from the van <b style="color:var(--text)">${hm(l.van_min * 60)}</b>`
+    + ` · on its battery <b style="color:var(--text)">${hm(l.batt_min * 60)}</b> · no reading <b>${hm(l.none_min * 60)}</b>`;
+  const all = Math.max(1, l.van_min + l.batt_min + l.none_min);
+  $("lapVan").style.width = (100 * l.van_min / all) + "%";
+  $("lapBatt").style.width = (100 * l.batt_min / all) + "%";
 }
 
 function draw() {
@@ -543,8 +564,10 @@ function gasInfo() {
   const van = h && h.sensors && h.sensors.inlet !== undefined && h.sensors.inlet !== null ? h.sensors.inlet : null;
   const word = gasTap ? (gasTap === "Starting…" ? "STARTING" : "STOPPING")
     : !h || !h.connected ? "NO LINK" : s.fault ? "FAULT" : turningOff ? "TURNING OFF"
+    : h.auto_fix && h.auto_fix.stage === "power_cycle" ? "UNPLUG IT" : h.auto_fix && code !== 1 ? "RETRYING"
     : ({0: "OFF", 1: "HEATING", 2: "FAN COOLING", 3: "WAITING", 4: "CLEANING", 5: "CLEAN DONE"})[code] || "–";
   const words = gasTap ? gasTap : !h ? "No link to the heater" : !h.connected ? "Not connected (reconnecting)" : s.fault ? "Fault: " + s.fault
+    : h.auto_fix ? h.auto_fix.msg
     : turningOff ? "Turning off · fan blowing out leftover heat (about 4 min)"
     : ({0: "Off", 1: "On · burning", 2: "On · warm enough, fan cooling", 3: "On · warm enough, waiting", 4: "Cleaning", 5: "Clean done"})[code] || "–";
   return {h, s, code, turningOff, isOn, canStart, van, word, words, heating: code === 1 && !turningOff, td: h ? (h.last24 || h.today || {}) : {}};
@@ -594,7 +617,7 @@ function drawGas() {
 function drawNight(g) {
   g = g || gasInfo();
   $("nWords").textContent = g.words;
-  $("nWords").style.color = g.code === 1 ? C("heat") : g.s.fault ? C("bad") : C("dim");
+  $("nWords").style.color = g.code === 1 ? C("heat") : g.s.fault || (g.h && g.h.auto_fix && g.h.auto_fix.stage === "power_cycle") ? C("bad") : C("dim");
   drawDial($("nDial"), innerWidth < 760 ? 170 : 200, g);
   $("nOnOff").textContent = g.isOn ? "Turn off" : "Turn on";
   $("nOnOff").classList.toggle("go", !g.isOn && g.canStart);
