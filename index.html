@@ -67,7 +67,15 @@ button.dont:hover{background:var(--paper)}button.dont:active{transform:rotate(-9
 .photos img,.sotm .sticker{cursor:zoom-in}
 .full{border:0;padding:0;background:transparent;max-width:none;max-height:none;width:100vw;height:100vh;margin:0;cursor:zoom-out}
 .full::backdrop{background:rgba(42,8,56,.88)}
-.full img{display:block;max-width:calc(100vw - 32px);max-height:calc(100vh - 32px);width:auto;height:auto;margin:auto;position:absolute;inset:0;border:8px solid #fff;outline:3px solid var(--ink);box-shadow:8px 10px 0 var(--orange)}
+.full [hidden]{display:none!important}
+.full video{width:min(100vw - 32px,(100vh - 32px) * var(--ar,1));height:auto;background:var(--ink);cursor:default}
+.full button{position:fixed;z-index:2;width:56px;height:56px;padding:0;font:400 34px/1 "Bagel Fat One",Impact,sans-serif;background:var(--orange);border:3px solid var(--ink);color:var(--ink);box-shadow:4px 5px 0 var(--purple);cursor:pointer}
+.full button:focus-visible{outline:3px solid #fff;outline-offset:3px}.full .shut{top:16px;right:16px}.full .prev,.full .next{top:calc(50% - 28px)}.full .prev{left:16px}.full .next{right:16px}
+@media(max-width:700px){.full button{width:46px;height:46px;font-size:28px}.full .shut{top:8px;right:8px}.full .prev{left:4px}.full .next{right:4px}}
+/* a post video: click it for full view; its own buttons are pause and sound */
+.vid{position:relative}.vid video{display:block;width:100%;height:auto;cursor:zoom-in}.vid .bits{position:absolute;right:6px;bottom:6px;display:flex;gap:6px}
+.vid button{width:38px;height:38px;padding:7px;background:var(--paper);border:2px solid var(--ink);color:var(--ink);cursor:pointer}.vid button:hover,.vid button:focus-visible{background:var(--orange)}.vid svg{display:block;width:100%;height:100%;fill:currentColor}
+.full :is(img,video){display:block;max-width:calc(100vw - 32px);max-height:calc(100vh - 32px);width:auto;height:auto;margin:auto;position:absolute;inset:0;border:8px solid #fff;outline:3px solid var(--ink);box-shadow:8px 10px 0 var(--orange)}
 button.dont:focus-visible{outline:4px dashed var(--purple);outline-offset:6px}
 .drag{position:absolute;touch-action:none;cursor:grab;z-index:5;transform:rotate(var(--rot,0deg));filter:drop-shadow(3px 4px 0 rgba(42,8,56,.5))}
 .drag:active{cursor:grabbing}
@@ -75,10 +83,37 @@ button.dont:focus-visible{outline:4px dashed var(--purple);outline-offset:6px}
 footer{background:var(--ink);color:var(--paper2);padding:28px max(16px,4vw);font-size:15px;display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between;align-items:center;border-top:4px solid var(--orange)}
 footer a{color:var(--orange)}
 .upside{display:inline-block;transform:rotate(180deg)}
-/* the adventures box is up to 1260px wide, enough for Day 1's photos and video in one row; below 1790px the margins are too narrow, so the margin bits move under the posts */
+/* the adventures box is up to 1260px wide, enough for Leg 1's photos and video in one row; below 1790px the margins are too narrow, so the margin bits move under the posts */
 @media(max-width:1790px){.wall{grid-template-columns:minmax(0,1fr);padding-top:12px}.feed,.left,.right{grid-column:1;grid-row:auto}.margin{flex-direction:row;flex-wrap:wrap;justify-content:center;padding-top:0;gap:28px}.right{padding-top:0}}
 @media(max-width:600px){.post{box-shadow:6px 8px 0 var(--purple)}.post::before,.post::after{width:80px}.marquee{font-size:17px}h1{flex-wrap:wrap;font-size:calc((100vw - 32px - clamp(12px,3vw,48px) - clamp(124px,24vw,320px)) / 3.4)}h1 .br{display:block;flex-basis:100%;height:0}h1 span{-webkit-text-stroke:2px var(--ink);text-shadow:4px 4px 0 var(--ink)}.junk{max-width:46%}}
 @media(prefers-reduced-motion:reduce){#says{animation:none;padding-left:16px;white-space:normal}body,h1 span,.sotm{transition:none}}
+/* a captioned photo, or two that belong together in one frame */
+.shot{margin:0}.photos>.shot{--h:270px;border-bottom-width:0}.shot img,.shot video{display:block;width:100%;height:auto;background:var(--ink)}
+.two{display:flex;gap:8px}.two>div{flex:calc(var(--r) * 100) 1 0;min-width:0}
+.two.three{flex-wrap:wrap}.two.three>div{flex-basis:calc(var(--r) * 110px)}
+.shot figcaption{font:19px/1.1 "Permanent Marker",cursive;color:var(--ink);text-align:center;padding:9px 4px 3px;text-wrap:balance}
+/* list or map */
+.streamrow{display:flex;flex-wrap:wrap;align-items:center;gap:14px 28px;margin-bottom:-24px}.streamrow .stream{margin:0}
+.toggle{display:flex;border:3px solid var(--ink);border-radius:14px;overflow:hidden;box-shadow:5px 6px 0 var(--purple);transform:rotate(1.5deg)}
+.toggle button{font:400 24px/1 "Bagel Fat One",Impact,sans-serif;min-height:48px;padding:8px 22px 10px;border:0;background:var(--paper);color:var(--ink);cursor:pointer}
+.toggle button+button{border-left:3px solid var(--ink)}.toggle button[aria-pressed=true]{background:var(--orange)}
+.toggle button:focus-visible{outline:3px solid var(--purple);outline-offset:-7px}
+/* the map fills the window; the page stays where it was underneath */
+html.mapview{overflow:hidden}.mapview body{visibility:hidden;transform:none}.mapview :is(.mapbox,.toggle,dialog){visibility:visible}
+.mapbox{position:fixed;inset:0;z-index:50;background:#8f6bf0}
+.mapview:has(.leg) .toggle{visibility:hidden}
+.mapview .toggle{position:fixed;z-index:51;top:14px;right:18px}
+#map{height:100%;font:16px/1.3 "Atkinson Hyperlegible",sans-serif}
+.pin{border:0;background:none;padding:0;cursor:pointer;display:flex;align-items:center;gap:8px}.pin.left{flex-direction:row-reverse}.pin i{flex:none;width:14px;height:14px;border-radius:50%;background:var(--orange);border:2px solid var(--ink)}
+.pin img{width:66px;height:66px;object-fit:cover;border:4px solid #fff;outline:2px solid var(--ink);box-shadow:3px 4px 0 rgba(42,8,56,.45);transform:rotate(-4deg);display:block}.pin.left img{transform:rotate(4deg)}
+.pin span{font:17px/1.05 "Permanent Marker",cursive;color:var(--ink);background:var(--paper);border:2px solid var(--ink);padding:6px 8px;max-width:190px;text-align:left;text-wrap:balance}
+.pin:hover,.pin:focus-visible{z-index:5}.pin:hover span,.pin:focus-visible span{background:var(--orange)}.pin:focus-visible{outline:3px solid var(--purple);outline-offset:4px}
+/* a leg opened from the map covers the whole window, with bigger photos than the list */
+.leg{position:absolute;inset:0;z-index:52;overflow:hidden auto;overscroll-behavior:contain;background:var(--paper);padding:22px clamp(14px,2.5vw,40px) 50px}
+.leg h2{margin:0 70px 0 0;color:var(--purple);font:400 clamp(30px,4vw,54px)/1.05 "Bagel Fat One",Impact,sans-serif}
+.leg .photos{margin-top:22px;gap:34px 26px}.leg .photos>*{--h:60vh!important;--hmax:80vh!important}
+.leg .shut{position:fixed;z-index:2;top:14px;right:24px;width:54px;height:54px;font:400 32px/1 "Bagel Fat One",Impact,sans-serif;background:var(--orange);border:3px solid var(--ink);color:var(--ink);box-shadow:4px 5px 0 var(--purple);cursor:pointer}.leg .shut:focus-visible{outline:3px solid var(--purple);outline-offset:3px}
+@media(max-width:700px){.pin img{display:none}.pin.below{flex-direction:column;gap:4px}.pin span{font-size:15px;max-width:124px;padding:5px 7px}}
 </style>
 </head>
 <body>
@@ -99,19 +134,103 @@ footer a{color:var(--orange)}
   </aside>
 
   <section class="feed" aria-label="Recent adventures">
-    <h2 class="stream">recent adventures</h2>
+    <div class="streamrow">
+      <h2 class="stream">recent adventures</h2>
+      <div class="toggle" role="group" aria-label="View"><button type="button" data-view="list" aria-pressed="true">list</button><button type="button" data-view="map" aria-pressed="false">map</button></div>
+    </div>
+    <div class="mapbox" id="mapbox" hidden><div id="map"></div></div>
 
-    <article class="post" id="day-1-pch">
-      <h2>Day 1 - PCH Exploration</h2>
+    <article class="post" id="leg-4-arcata" data-at="-124.08,40.87">
+      <h2>Leg 4 - Arcata</h2>
       <div class="photos">
-        <img style="--r:0.750" src="adventures/day-1-pch-waterfall.webp" width="786" height="1048" loading="lazy" alt="Twin waterfalls pouring down a mossy rock face into a clear green pool, with a big grey boulder in the foreground.">
-        <img style="--r:1.332" src="adventures/day-1-pch-cove.webp" width="1200" height="901" loading="lazy" alt="Looking down from a cliff at a turquoise cove: a waterfall spills onto a sandy beach, kelp in the water, cypress trees on the rocks and grey ocean to the horizon.">
-        <img style="--r:1.332" src="adventures/day-1-pch-van-window.webp" width="1200" height="901" loading="lazy" alt="A foggy ocean shoreline seen through the van's side window, past a strip of green scrub, a boardwalk and a bench, with the van's counter at the edge of the frame.">
-        <video style="--r:0.876" src="adventures/day-1-pch-juggling.mp4" poster="adventures/day-1-pch-juggling.webp" width="720" height="822" muted loop playsinline autoplay controls preload="metadata" aria-label="Juggling three pink and orange clubs on a grey beach, with kelp on the sand and waves behind."></video>
+        <figure class="shot" style="--r:1.125">
+          <div class="two">
+            <div style="--r:0.5625"><video src="adventures/coast-highline-1.mp4" poster="adventures/coast-highline-1.webp" width="720" height="1280" muted loop playsinline autoplay controls preload="metadata" aria-label="A highline rigged between tall redwoods, sun coming through the trees."></video></div>
+            <div style="--r:0.5625"><video src="adventures/coast-highline-2.mp4" poster="adventures/coast-highline-2.webp" width="720" height="1280" muted loop playsinline autoplay controls preload="metadata" aria-label="People hanging from lines in the redwoods above a slope covered in ferns."></video></div>
+          </div>
+          <figcaption>highlining in arcata</figcaption>
+        </figure>
+        <figure class="shot" style="--r:1.328">
+          <img src="adventures/coast-arcata.webp" width="1600" height="1205" loading="lazy" alt="A wide sandy beach with big rocky islands in the surf under a blue sky.">
+          <figcaption>arcata</figcaption>
+        </figure>
+        <figure class="shot" style="--r:0.75">
+          <img src="adventures/coast-fern-valley.webp" width="1200" height="1600" loading="lazy" alt="A gravel creek bed running between tall green walls of ferns and trees, with a fallen log leaning across.">
+          <figcaption>fern valley (redwoods)</figcaption>
+        </figure>
+        <figure class="shot" style="--r:1.3333">
+          <img src="adventures/coast-end-of-california.webp" width="1600" height="1200" loading="lazy" alt="Purple seaside daisies growing from a dark rock face above flat blue green water.">
+          <figcaption>end of california</figcaption>
+        </figure>
       </div>
     </article>
 
-    <article class="post" id="2026-06-13-van">
+    <article class="post" id="leg-3-highway-1" data-at="-123.78,39.6">
+      <h2>Leg 3 - Highway 1</h2>
+      <div class="photos">
+        <figure class="shot" style="--r:1.3125">
+          <div class="two">
+            <div style="--r:0.75"><img src="adventures/coast-cool-rock.webp" width="1200" height="1600" loading="lazy" alt="Sandstone by the sea, its dark crust worn into deep honeycomb holes over smooth tan rock."></div>
+            <div style="--r:0.5625"><video src="adventures/coast-climbing.mp4" poster="adventures/coast-climbing.webp" width="720" height="1280" muted loop playsinline autoplay controls preload="metadata" aria-label="Climbing an overhanging sandstone boulder above the ocean in a pink hat, orange jacket and purple pants."></video></div>
+          </div>
+          <figcaption>cool rocks</figcaption>
+        </figure>
+        <figure class="shot" style="--r:1.503">
+          <div class="two">
+            <div style="--r:0.753"><img src="adventures/coast-redwoods.webp" width="1205" height="1600" loading="lazy" alt="A person dwarfed by the trunk of a huge redwood, beside a stone sign reading Grandfather Tree."></div>
+            <div style="--r:0.75"><img src="adventures/coast-alley-dinner.webp" width="1200" height="1600" loading="lazy" alt="A white van parked between the trunks of very tall redwoods at dusk, with a picnic table beside it."></div>
+          </div>
+          <figcaption>alley of the giants</figcaption>
+        </figure>
+        <figure class="shot" style="--r:3.409">
+          <div class="two three">
+            <div style="--r:1.328"><img src="adventures/coast-ferndale-1.webp" width="1600" height="1205" loading="lazy" alt="A blue and cream Victorian inn with bay windows on a foggy street corner."></div>
+            <div style="--r:0.753"><img src="adventures/coast-ferndale-2.webp" width="1205" height="1600" loading="lazy" alt="A many trunked tree spreading over a front yard, someone in a pink hat leaning into the edge of the photo."></div>
+            <div style="--r:1.328"><img src="adventures/coast-ferndale-3.webp" width="1600" height="1205" loading="lazy" alt="A mantelpiece with a wooden model ship, a tusked skull, glass floats and old books about boats."></div>
+          </div>
+          <figcaption>ferndale</figcaption>
+        </figure>
+      </div>
+    </article>
+
+    <article class="post" id="leg-2-bay-area" data-at="-122.42,37.86">
+      <h2>Leg 2 - Bay Area</h2>
+      <div class="photos">
+        <figure class="shot" style="--r:2.086">
+          <div class="two">
+            <div style="--r:1.3333"><img src="adventures/coast-berkeley.webp" width="1600" height="1200" loading="lazy" alt="A black and white printed page: a typewritten poem over drawn clouds, a bell tower, and a sign reading where is everyone?"></div>
+            <div style="--r:0.753"><img src="adventures/coast-albany-beach.webp" width="1205" height="1600" loading="lazy" alt="A rough wall built from broken concrete, brick and upright boards, with a person in a pink hat and hot pink pants on the path beside it."></div>
+          </div>
+          <figcaption>berkeley</figcaption>
+        </figure>
+        <figure class="shot" style="--r:1.5">
+          <div class="two">
+            <div style="--r:0.75"><img src="adventures/coast-san-francisco-1.webp" width="1200" height="1600" loading="lazy" alt="Two people in sun hats leaning their heads together, one peeking over purple sunglasses, the other sticking out a tongue."></div>
+            <div style="--r:0.75"><img src="adventures/coast-san-francisco-2.webp" width="1200" height="1600" loading="lazy" alt="Two people with their arms around each other at a street fair, one in a pink hat, pink top and purple pants."></div>
+          </div>
+          <figcaption>san francisco</figcaption>
+        </figure>
+        <figure class="shot" style="--r:1.506">
+          <div class="two">
+            <div style="--r:0.753"><img src="adventures/coast-north-bay-1.webp" width="1205" height="1600" loading="lazy" alt="Hanging upside down from a line strung between trees in a yard, above wood chips and a blue tarp."></div>
+            <div style="--r:0.753"><img src="adventures/coast-north-bay-2.webp" width="1205" height="1600" loading="lazy" alt="Sitting on a line between tall redwoods in a pink hat, pink shirt and purple pants."></div>
+          </div>
+          <figcaption>north bay</figcaption>
+        </figure>
+      </div>
+    </article>
+
+    <article class="post" id="leg-1-pch" data-at="-121.35,35.83">
+      <h2>Leg 1 - PCH Exploration</h2>
+      <div class="photos">
+        <img style="--r:1.332" src="adventures/day-1-pch-van-window.webp" width="1200" height="901" loading="lazy" alt="A foggy ocean shoreline seen through the van's side window, past a strip of green scrub, a boardwalk and a bench, with the van's counter at the edge of the frame.">
+        <img style="--r:0.750" src="adventures/day-1-pch-waterfall.webp" width="786" height="1048" loading="lazy" alt="Twin waterfalls pouring down a mossy rock face into a clear green pool, with a big grey boulder in the foreground.">
+        <video style="--r:0.876" src="adventures/day-1-pch-juggling.mp4" poster="adventures/day-1-pch-juggling.webp" width="720" height="822" muted loop playsinline autoplay controls preload="metadata" aria-label="Juggling three pink and orange clubs on a grey beach, with kelp on the sand and waves behind."></video>
+        <img style="--r:1.332" src="adventures/day-1-pch-cove.webp" width="1200" height="901" loading="lazy" alt="Looking down from a cliff at a turquoise cove: a waterfall spills onto a sandy beach, kelp in the water, cypress trees on the rocks and grey ocean to the horizon.">
+      </div>
+    </article>
+
+    <article class="post" id="2026-06-13-van" data-at="-120.84,35.31" data-side="right">
       <h2>Van Build Complete, the Journey Begins!</h2>
       <p class="when">June 13</p>
       <div class="photos">
@@ -134,7 +253,7 @@ footer a{color:var(--orange)}
   <span>stickers are drag-able. nobody will tell you where they go.</span>
 </footer>
 
-<dialog class="full" id="full" aria-label="Full view"><img id="full-img" alt=""></dialog>
+<dialog class="full" id="full" aria-label="Full view"><button class="shut" type="button" aria-label="Close">×</button><button class="prev" type="button" aria-label="Previous">←</button><button class="next" type="button" aria-label="Next">→</button><img id="full-img" alt=""><video id="full-vid" loop playsinline controls hidden></video></dialog>
 <script>
 {
   // Marquee: Emile's own lines from marquee.txt, looping. Each line is followed by a gap of half the window width,
@@ -251,15 +370,132 @@ footer a{color:var(--orange)}
   let lastW = innerWidth;
   addEventListener('resize', () => { if (innerWidth !== lastW) { lastW = innerWidth; place(); } });
 
-  // Clicking a post photo or the sticker of the month opens it full view; a click anywhere or Esc closes it.
-  const full = document.getElementById('full'), fullImg = document.getElementById('full-img');
-  document.addEventListener('click', e => {
-    const img = e.target.closest('.photos img, .sotm .sticker');
-    if (!img) return;
-    fullImg.src = img.currentSrc || img.src; fullImg.alt = img.alt;
-    full.showModal();
+  // Post videos lose the browser's controls for two buttons of our own, so a click anywhere else on them means full view.
+  const ICON = { pause: 'M5 3h5v18H5zM14 3h5v18h-5z', play: 'M6 3l15 9-15 9z', on: 'M3 9v6h4l6 5V4L7 9zM16 7q5 5 0 10l1.6 1.6q6.6-6.6 0-13.2z', off: 'M3 9v6h4l6 5V4L7 9zM15 9.400l1.400-1.400 2.600 2.600L21.600 8 23 9.400 20.400 12l2.600 2.600-1.400 1.400-2.600-2.600-2.600 2.600-1.400-1.400 2.600-2.600z' };
+  const label = v => { // show what each button will do, or the sound as it is now
+    const [p, m] = v.parentNode.querySelectorAll('button'), set = (b, icon, text) => { b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[icon]}"/></svg>`; b.setAttribute('aria-label', text); };
+    set(p, v.paused ? 'play' : 'pause', v.paused ? 'Play' : 'Pause'); set(m, v.muted ? 'off' : 'on', v.muted ? 'Sound on' : 'Sound off');
+  };
+  document.querySelectorAll('.photos video').forEach(v => {
+    const w = document.createElement('div'), bits = document.createElement('div');
+    w.className = 'vid'; if (v.style.cssText) w.style.cssText = v.style.cssText; v.style.cssText = '';
+    v.controls = false; bits.className = 'bits'; bits.innerHTML = '<button type="button" data-vid="play"></button><button type="button" data-vid="sound"></button>';
+    v.replaceWith(w); w.append(v, bits); label(v); v.play().catch(() => {});
   });
-  full.addEventListener('click', () => full.close());
+  for (const ev of ['play', 'pause', 'volumechange']) document.addEventListener(ev, e => { if (e.target.closest('.vid')) label(e.target); }, true);
+
+  // Clicking a post photo or video, or the sticker of the month, opens it full view. Arrows, arrow keys and swiping go
+  // through the same post's photos and videos; a click beside a video, anywhere on a photo, or Esc closes it.
+  const full = document.getElementById('full'), fullImg = document.getElementById('full-img'), fullVid = document.getElementById('full-vid');
+  let set = [], at = 0;
+  const view = n => {
+    at = (n + set.length) % set.length;
+    const m = set[at], film = m.tagName === 'VIDEO';
+    fullVid.pause(); fullImg.hidden = film; fullVid.hidden = !film;
+    if (film) {
+      fullVid.style.setProperty('--ar', m.getAttribute('width') / m.getAttribute('height'));
+      fullVid.poster = m.poster; fullVid.src = m.currentSrc || m.src; fullVid.muted = m.muted; fullVid.setAttribute('aria-label', m.getAttribute('aria-label') || '');
+      fullVid.currentTime = m.currentTime; fullVid.play().catch(() => {});
+    } else { fullVid.removeAttribute('src'); fullImg.src = m.currentSrc || m.src; fullImg.alt = m.alt; }
+    full.querySelectorAll('.prev,.next').forEach(b => b.hidden = set.length < 2);
+    const after = set[(at + 1) % set.length]; if (after.tagName === 'IMG') new Image().src = after.currentSrc || after.src;
+  };
+  const turn = d => { if (set.length > 1) view(at + d); };
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-vid]');
+    if (b) { const v = b.closest('.vid').querySelector('video'); if (b.dataset.vid === 'sound') v.muted = !v.muted; else if (v.paused) v.play(); else v.pause(); return; }
+    const m = e.target.closest('.photos img, .photos video, .sotm .sticker');
+    if (!m) return;
+    const post = m.closest('.photos'); set = post ? [...post.querySelectorAll('img, video')] : [m];
+    set.forEach(x => { if (x.tagName === 'VIDEO' && !x.muted && x !== m) x.muted = true; });
+    view(set.indexOf(m)); full.showModal();
+    if (m.tagName === 'VIDEO') m.muted = true; // the full view carries the sound now
+  });
+  full.addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (b && !b.matches('.shut')) turn(b.matches('.prev') ? -1 : 1);
+    else if (e.target !== fullVid) full.close();
+  });
+  full.addEventListener('close', () => { fullVid.pause(); fullVid.removeAttribute('src'); });
+  addEventListener('keydown', e => {
+    const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+    if (d && full.open) { e.preventDefault(); e.stopPropagation(); turn(d); }
+  }, true);
+  let from = null;
+  full.addEventListener('touchstart', e => {
+    const t = e.touches[0], r = fullVid.getBoundingClientRect();
+    from = e.touches.length > 1 || (e.target === fullVid && t.clientY > r.bottom - 80) ? null : [t.clientX, t.clientY]; // not the video's own slider
+  }, { passive: true });
+  full.addEventListener('touchend', e => {
+    if (!from) return;
+    const t = e.changedTouches[0], dx = t.clientX - from[0], dy = t.clientY - from[1]; from = null;
+    if (Math.abs(dx) > 45 && Math.abs(dx) > 1.5 * Math.abs(dy)) { e.preventDefault(); turn(dx < 0 ? 1 : -1); }
+  });
+
+  // List or map. The map is real: OpenFreeMap, drawn from OpenStreetMap. It has one pin per post, from its data-at="lon,lat".
+  // data-at is the middle of the whole area, never where a photo was taken. Single photo locations don't go in this page.
+  const feed = document.querySelector('.feed'), mapbox = document.getElementById('mapbox'), mapEl = document.getElementById('map');
+  let opened = false, whole = () => {};
+  const show = v => {
+    const on = v === 'map';
+    document.documentElement.classList.toggle('mapview', on); mapbox.hidden = !on;
+    document.querySelectorAll('.toggle button').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === v));
+    if (on && !opened) { opened = true; openMap().catch(() => { opened = false; mapEl.textContent = ''; show('list'); }); }
+    else if (on) whole(); // pressing map again shows the whole trip
+  };
+  document.querySelector('.toggle').addEventListener('click', e => { const b = e.target.closest('button'); if (b) show(b.dataset.view); });
+  addEventListener('keydown', e => { // Esc closes the open photos, then the map
+    if (e.key !== 'Escape' || mapbox.hidden || document.querySelector('dialog[open]')) return;
+    const x = mapbox.querySelector('.shut');
+    if (x) x.click(); else { show('list'); document.querySelector('[data-view=list]').focus({ preventScroll: true }); }
+  });
+  const load = (tag, set) => new Promise((ok, no) => { const el = Object.assign(document.createElement(tag), set, { crossOrigin: 'anonymous', onload: ok, onerror: no }); document.head.prepend(el); });
+  const openMap = async () => {
+    const LIB = 'https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl';
+    const [, , style] = await Promise.all([
+      load('link', { rel: 'stylesheet', href: LIB + '.css', integrity: 'sha384-MinO0mNliZ3vwppuPOUnGa+iq619pfMhLVUXfC4LHwSCvF9H+6P/KO4Q7qBOYV5V' }),
+      load('script', { src: LIB + '.js', integrity: 'sha384-SYKAG6cglRMN0RVvhNeBY0r3FYKNOJtznwA0v7B5Vp9tr31xAHsZC0DqkQ/pZDmj' }),
+      fetch('https://tiles.openfreemap.org/styles/positron').then(a => a.json())]);
+    // the site's colours
+    style.layers = style.layers.filter(l => l.id !== 'building');
+    for (const l of style.layers) {
+      const paint = (k, c) => { (l.paint = l.paint || {})[k] = c; }, line = l.type === 'line';
+      if (l.type === 'background') paint('background-color', '#ffe0f0');
+      else if (l.id === 'water') paint('fill-color', '#8f6bf0');
+      else if (l.id === 'waterway') paint('line-color', '#8f6bf0');
+      else if (l.id === 'park' || l.id === 'landcover_wood') { paint('fill-color', '#ffb3da'); paint('fill-opacity', .6); }
+      else if (l.id === 'landuse_residential') paint('fill-color', '#ffd0e6');
+      else if (line && /motorway|major/.test(l.id)) paint('line-color', /casing/.test(l.id) ? '#fff3e8' : '#ff7a1a');
+      else if (line && /^boundary/.test(l.id)) paint('line-color', '#5a17b8');
+      else if (l.type === 'symbol') { const w = /^water/.test(l.id); paint('text-color', w ? '#ffffff' : '#2a0838'); paint('text-halo-color', w ? '#8f6bf0' : '#ffe0f0'); }
+    }
+    const slim = innerWidth < 700, calm = matchMedia('(prefers-reduced-motion:reduce)').matches, ms = calm ? 0 : 900;
+    const spots = [...feed.querySelectorAll('.post[data-at]')].map(el => ({ el, at: el.dataset.at.split(',').map(Number) }));
+    const around = list => list.reduce((b, s) => b.extend(s.at), new maplibregl.LngLatBounds());
+    const map = new maplibregl.Map({ container: mapEl, style, bounds: around(spots), fitBoundsOptions: { padding: { top: 110, bottom: 60, left: 80, right: 80 } }, maxZoom: 9, attributionControl: { compact: false } });
+    map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-left');
+    const pin = s => {
+      const b = document.createElement('button'), i = document.createElement('img'), t = document.createElement('span'), d = document.createElement('i');
+      const land = s.el.dataset.side === 'right', side = !slim ? (land ? 'right' : 'left') : land ? 'below' : map.project(s.at).x < mapEl.offsetWidth * .6 ? 'right' : 'left', media = s.el.querySelector('.photos img, .photos video');
+      b.type = 'button'; b.className = 'pin ' + side;
+      i.src = media.poster || media.getAttribute('src'); i.alt = '';
+      t.textContent = s.el.querySelector('h2').textContent; b.append(d, i, t);
+      b.addEventListener('click', e => { e.stopPropagation(); card(s); });
+      new maplibregl.Marker({ element: b, ...{ left: { anchor: 'right', offset: [7, 0] }, right: { anchor: 'left', offset: [-7, 0] }, below: { anchor: 'top', offset: [0, -7] } }[side] }).setLngLat(s.at).addTo(map);
+      b.setAttribute('aria-label', t.textContent); // after the marker, which sets its own
+    };
+    whole = () => { map.resize(); map.fitBounds(around(spots), { padding: { top: 110, bottom: 60, left: 80, right: 80 }, duration: ms }); };
+    const card = s => {
+      const f = document.createElement('div'), x = document.createElement('button'), from = document.activeElement;
+      f.className = 'leg'; x.className = 'shut'; x.type = 'button'; x.textContent = '×'; x.setAttribute('aria-label', 'Back to the map');
+      f.append(x, s.el.querySelector('h2').cloneNode(true), s.el.querySelector('.photos').cloneNode(true));
+      f.querySelectorAll('video').forEach(v => { v.muted = true; label(v); v.play().catch(() => {}); });
+      x.addEventListener('click', () => { f.remove(); from.focus({ preventScroll: true }); });
+      mapbox.append(f); x.focus({ preventScroll: true });
+    };
+    spots.forEach(pin);
+  };
+  if (location.hash === '#map') show('map');
 
 }
 </script>
