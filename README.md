@@ -7,6 +7,7 @@ My personal site. Plain HTML with no build step. GitHub Pages serves the `main` 
 - `index.html`: the home page, with the recent adventures posts, the sticker of the month and the draggable stickers.
 - `marquee.txt`: the lines in the scrolling bar, one per line. If the file is empty or missing, the bar is hidden.
 - `adventures/`: photos and videos for the posts.
+- `map/`: forwards emile.pink/map to the map view.
 - `stickers/`: sticker of the month images, named `YYYY-MM.webp`.
 - `wall-stickers/`: the draggable stickers.
 - `projects/van-data/`: the page about my van data project.
