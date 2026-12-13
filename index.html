@@ -140,6 +140,26 @@ html.mapview{overflow:hidden}.mapview body{visibility:hidden;transform:none}.map
     </div>
     <div class="mapbox" id="mapbox" hidden><div id="map"></div></div>
 
+    <article class="post" id="mckenzie-river" data-at="-122.16,44.18" data-phone="left">
+      <h2>McKenzie River</h2>
+      <div class="photos">
+        <img style="--r:0.667" src="adventures/mckenzie-waterfall-photo.webp" width="1067" height="1600" loading="lazy" alt="Two people on separate lines above a wide waterfall, one standing high up between the trees, the other just over the lip.">
+        <video style="--r:0.5625" src="adventures/mckenzie-waterfall-line.mp4" poster="adventures/mckenzie-waterfall-line.webp" width="720" height="1280" muted loop playsinline autoplay controls preload="metadata" aria-label="Walking a line over the top of a roaring waterfall in a pink hat and purple pants, seen from just behind the spray."></video>
+        <img style="--r:0.750" src="adventures/mckenzie-crew.webp" width="1200" height="1600" loading="lazy" alt="Seven people arm in arm at a wooden fence, with a waterfall in the trees behind them.">
+        <video style="--r:0.5625" src="adventures/mckenzie-log.mp4" poster="adventures/mckenzie-log.webp" width="720" height="1280" muted loop playsinline autoplay controls preload="metadata" aria-label="Lying on a mossy log over a rushing river in pink clothes, with a waterfall upstream."></video>
+        <img style="--r:0.750" src="adventures/mckenzie-log-photo.webp" width="1200" height="1600" loading="lazy" alt="A person in pink standing on a mossy log across a rushing river, with a waterfall in the distance.">
+      </div>
+    </article>
+
+    <article class="post" id="blue-lake" data-at="-121.55,44.29" data-side="right" data-phone="right">
+      <h2>Blue Lake</h2>
+      <div class="photos">
+        <img style="--r:1.333" src="adventures/blue-lake-cove.webp" width="1600" height="1200" loading="lazy" alt="A clear turquoise lake ringed by trees: one person balancing on a line just above the water, others on a paddleboard, and the line tied to a tree in front.">
+        <video style="--r:0.5625" src="adventures/blue-lake-highline.mp4" poster="adventures/blue-lake-highline.webp" width="720" height="1280" muted loop playsinline autoplay controls preload="metadata" aria-label="Walking a highline over a deep blue lake in a long pink and orange outfit, one arm up, under streaky clouds."></video>
+        <img style="--r:0.750" src="adventures/blue-lake-camp.webp" width="1200" height="1600" loading="lazy" alt="A white van with its side door open at a forest camp, under a pink and orange sunset.">
+      </div>
+    </article>
+
     <article class="post" id="leg-4-arcata" data-at="-124.08,40.87">
       <h2>Leg 4 - Arcata</h2>
       <div class="photos">
@@ -472,11 +492,11 @@ html.mapview{overflow:hidden}.mapview body{visibility:hidden;transform:none}.map
     const slim = innerWidth < 700, calm = matchMedia('(prefers-reduced-motion:reduce)').matches, ms = calm ? 0 : 900;
     const spots = [...feed.querySelectorAll('.post[data-at]')].map(el => ({ el, at: el.dataset.at.split(',').map(Number) }));
     const around = list => list.reduce((b, s) => b.extend(s.at), new maplibregl.LngLatBounds());
-    const map = new maplibregl.Map({ container: mapEl, style, bounds: around(spots), fitBoundsOptions: { padding: { top: 110, bottom: 60, left: 80, right: 80 } }, maxZoom: 9, attributionControl: { compact: false } });
+    const map = new maplibregl.Map({ container: mapEl, style, bounds: around(spots), fitBoundsOptions: { padding: { top: 110, bottom: innerWidth < 700 ? 130 : 60, left: 80, right: 80 } }, maxZoom: 9, attributionControl: { compact: false } });
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-left');
     const pin = s => {
       const b = document.createElement('button'), i = document.createElement('img'), t = document.createElement('span'), d = document.createElement('i');
-      const land = s.el.dataset.side === 'right', side = !slim ? (land ? 'right' : 'left') : land ? 'below' : map.project(s.at).x < mapEl.offsetWidth * .6 ? 'right' : 'left', media = s.el.querySelector('.photos img, .photos video');
+      const land = s.el.dataset.side === 'right', side = slim && s.el.dataset.phone ? s.el.dataset.phone : !slim ? (land ? 'right' : 'left') : land ? 'below' : map.project(s.at).x < mapEl.offsetWidth * .6 ? 'right' : 'left', media = s.el.querySelector('.photos img, .photos video');
       b.type = 'button'; b.className = 'pin ' + side;
       i.src = media.poster || media.getAttribute('src'); i.alt = '';
       t.textContent = s.el.querySelector('h2').textContent; b.append(d, i, t);
@@ -484,7 +504,7 @@ html.mapview{overflow:hidden}.mapview body{visibility:hidden;transform:none}.map
       new maplibregl.Marker({ element: b, ...{ left: { anchor: 'right', offset: [7, 0] }, right: { anchor: 'left', offset: [-7, 0] }, below: { anchor: 'top', offset: [0, -7] } }[side] }).setLngLat(s.at).addTo(map);
       b.setAttribute('aria-label', t.textContent); // after the marker, which sets its own
     };
-    whole = () => { map.resize(); map.fitBounds(around(spots), { padding: { top: 110, bottom: 60, left: 80, right: 80 }, duration: ms }); };
+    whole = () => { map.resize(); map.fitBounds(around(spots), { padding: { top: 110, bottom: innerWidth < 700 ? 130 : 60, left: 80, right: 80 }, duration: ms }); };
     const card = s => {
       const f = document.createElement('div'), x = document.createElement('button'), from = document.activeElement;
       f.className = 'leg'; x.className = 'shut'; x.type = 'button'; x.textContent = '×'; x.setAttribute('aria-label', 'Back to the map');
@@ -494,6 +514,21 @@ html.mapview{overflow:hidden}.mapview body{visibility:hidden;transform:none}.map
       mapbox.append(f); x.focus({ preventScroll: true });
     };
     spots.forEach(pin);
+    // The trip by road, first stop to last, with arrows pointing the way it went. The line is in map/route.json and follows highways between areas and towns only.
+    const styled = new Promise(ok => map.once('style.load', ok)), road = async () => {
+      const data = await fetch('map/route.json').then(a => { if (!a.ok) throw a; return a.json(); });
+      await styled;
+      const c = Object.assign(document.createElement('canvas'), { width: 40, height: 40 }), g = c.getContext('2d');
+      g.lineWidth = 5; g.lineJoin = 'round'; g.strokeStyle = '#2a0838'; g.fillStyle = '#fff3e8';
+      g.beginPath(); g.moveTo(7, 6); g.lineTo(35, 20); g.lineTo(7, 34); g.lineTo(14, 20); g.closePath(); g.stroke(); g.fill();
+      map.addImage('trip-arrow', g.getImageData(0, 0, 40, 40), { pixelRatio: 2 });
+      map.addSource('road', { type: 'geojson', data });
+      const under = map.getStyle().layers.find(l => l.type === 'symbol'), round = { 'line-join': 'round', 'line-cap': 'round' };
+      map.addLayer({ id: 'road-edge', type: 'line', source: 'road', layout: round, paint: { 'line-color': '#fff3e8', 'line-width': 9 } }, under && under.id);
+      map.addLayer({ id: 'road', type: 'line', source: 'road', layout: round, paint: { 'line-color': '#2a0838', 'line-width': 4.5 } }, under && under.id);
+      map.addLayer({ id: 'road-arrows', type: 'symbol', source: 'road', layout: { 'symbol-placement': 'line', 'symbol-spacing': 55, 'icon-image': 'trip-arrow', 'icon-rotation-alignment': 'map', 'icon-allow-overlap': true, 'icon-ignore-placement': true } });
+    };
+    road().catch(() => {}); // the pins still work without the line
   };
   if (location.hash === '#map') show('map');
 
