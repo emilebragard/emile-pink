@@ -145,9 +145,9 @@ html.mapview{overflow:hidden}.mapview body{visibility:hidden;transform:none}.map
       <div class="photos">
         <img style="--r:0.667" src="adventures/mckenzie-waterfall-photo.webp" width="1067" height="1600" loading="lazy" alt="Two people on separate lines above a wide waterfall, one standing high up between the trees, the other just over the lip.">
         <video style="--r:0.5625" src="adventures/mckenzie-waterfall-line.mp4" poster="adventures/mckenzie-waterfall-line.webp" width="720" height="1280" muted loop playsinline autoplay controls preload="metadata" aria-label="Walking a line over the top of a roaring waterfall in a pink hat and purple pants, seen from just behind the spray."></video>
+        <img style="--r:0.750" src="adventures/mckenzie-log-photo.webp" width="1200" height="1600" loading="lazy" alt="A person in pink standing on a mossy log across a rushing river, with a waterfall in the distance.">
         <img style="--r:0.750" src="adventures/mckenzie-crew.webp" width="1200" height="1600" loading="lazy" alt="Seven people arm in arm at a wooden fence, with a waterfall in the trees behind them.">
         <video style="--r:0.5625" src="adventures/mckenzie-log.mp4" poster="adventures/mckenzie-log.webp" width="720" height="1280" muted loop playsinline autoplay controls preload="metadata" aria-label="Lying on a mossy log over a rushing river in pink clothes, with a waterfall upstream."></video>
-        <img style="--r:0.750" src="adventures/mckenzie-log-photo.webp" width="1200" height="1600" loading="lazy" alt="A person in pink standing on a mossy log across a rushing river, with a waterfall in the distance.">
       </div>
     </article>
 
@@ -276,6 +276,31 @@ html.mapview{overflow:hidden}.mapview body{visibility:hidden;transform:none}.map
 <dialog class="full" id="full" aria-label="Full view"><button class="shut" type="button" aria-label="Close">×</button><button class="prev" type="button" aria-label="Previous">←</button><button class="next" type="button" aria-label="Next">→</button><img id="full-img" alt=""><video id="full-vid" loop playsinline controls hidden></video></dialog>
 <script>
 {
+  // Photo rows: split each post's photos, in order, into full rows of even height, so one photo is never left alone underneath (only a wide one that fills the whole row may stand alone).
+  // Phones keep the single column. The widths set here replace the CSS ones; without this script the photos just wrap.
+  const rows = box => {
+    const items = [...box.children], n = items.length, W = box.clientWidth, GAP = parseFloat(getComputedStyle(box).columnGap) || 0, EDGE = 16;
+    items.forEach(el => { el.style.flex = el.style.maxWidth = el.style.marginLeft = el.style.marginRight = ''; });
+    if (n < 2 || W < 400) return;
+    const px = v => parseFloat(v) * (/vh/.test(v) ? innerHeight / 100 : 1), css = getComputedStyle(items[0]);
+    const aim = px(css.getPropertyValue('--h')) * 1.2, top = px(css.getPropertyValue('--hmax')), r = items.map(el => +el.style.getPropertyValue('--r') || 1);
+    const best = [{ cost: 0 }]; // best[b]: the best way to place the first b photos, and where its last row starts
+    for (let b = 1; b <= n; b++) for (let a = b - 1, sum = 0; a >= 0; a--) {
+      sum += r[a];
+      const h = (W - 1 - GAP * (b - a - 1) - EDGE * (b - a)) / sum;
+      if (h <= 0) break;
+      const cost = best[a].cost + (b - a) / n * Math.abs(Math.log(h / aim)) + (b - a > 1 ? 0 : h > top ? 2 : .6);
+      if (!best[b] || cost < best[b].cost) best[b] = { cost, a, h: Math.min(h, top), spare: Math.max(0, h - top) * sum };
+    }
+    for (let b = n; b > 0; b = best[b].a) {
+      const { a, h, spare } = best[b];
+      for (let k = a; k < b; k++) { items[k].style.flex = `0 0 ${h * r[k] + EDGE}px`; items[k].style.maxWidth = 'none'; }
+      items[a].style.marginLeft = items[b - 1].style.marginRight = spare / 2 + 'px'; // centres a row that reached full height and keeps the next one below it
+    }
+  };
+  const allRows = () => document.querySelectorAll('.photos').forEach(rows);
+  addEventListener('resize', allRows); // before the stickers' own resize, which needs the photos in place
+
   // Marquee: Emile's own lines from marquee.txt, looping. Each line is followed by a gap of half the window width,
   // so the next line comes in once the end of the last one is halfway across the screen.
   const bar = document.getElementById('marquee'), says = document.getElementById('says');
@@ -402,6 +427,7 @@ html.mapview{overflow:hidden}.mapview body{visibility:hidden;transform:none}.map
     v.controls = false; bits.className = 'bits'; bits.innerHTML = '<button type="button" data-vid="play"></button><button type="button" data-vid="sound"></button>';
     v.replaceWith(w); w.append(v, bits); label(v); v.play().catch(() => {});
   });
+  allRows();
   for (const ev of ['play', 'pause', 'volumechange']) document.addEventListener(ev, e => { if (e.target.closest('.vid')) label(e.target); }, true);
 
   // Clicking a post photo or video, or the sticker of the month, opens it full view. Arrows, arrow keys and swiping go
@@ -511,7 +537,7 @@ html.mapview{overflow:hidden}.mapview body{visibility:hidden;transform:none}.map
       f.append(x, s.el.querySelector('h2').cloneNode(true), s.el.querySelector('.photos').cloneNode(true));
       f.querySelectorAll('video').forEach(v => { v.muted = true; label(v); v.play().catch(() => {}); });
       x.addEventListener('click', () => { f.remove(); from.focus({ preventScroll: true }); });
-      mapbox.append(f); x.focus({ preventScroll: true });
+      mapbox.append(f); rows(f.querySelector('.photos')); x.focus({ preventScroll: true });
     };
     spots.forEach(pin);
     // The trip by road, first stop to last, with arrows pointing the way it went. The line is in map/route.json and follows highways between areas and towns only.
