@@ -87,6 +87,7 @@ footer a{color:var(--orange)}
 @media(max-width:1790px){.wall{grid-template-columns:minmax(0,1fr);padding-top:12px}.feed,.left,.right{grid-column:1;grid-row:auto}.margin{flex-direction:row;flex-wrap:wrap;justify-content:center;padding-top:0;gap:28px}.right{padding-top:0}}
 @media(max-width:600px){.post{box-shadow:6px 8px 0 var(--purple)}.post::before,.post::after{width:80px}.marquee{font-size:17px}h1{flex-wrap:wrap;font-size:calc((100vw - 32px - clamp(12px,3vw,48px) - clamp(124px,24vw,320px)) / 3.4)}h1 .br{display:block;flex-basis:100%;height:0}h1 span{-webkit-text-stroke:2px var(--ink);text-shadow:4px 4px 0 var(--ink)}.junk{max-width:46%}}
 @media(prefers-reduced-motion:reduce){#says{animation:none;padding-left:16px;white-space:normal}body,h1 span,.sotm{transition:none}}
+img{color:transparent} /* no description text while a photo loads */
 /* a captioned photo, or two that belong together in one frame */
 .shot{margin:0}.photos>.shot{--h:270px;border-bottom-width:0}.shot img,.shot video{display:block;width:100%;height:auto;background:var(--ink)}
 .two{display:flex;gap:8px}.two>div{flex:calc(var(--r) * 100) 1 0;min-width:0}
@@ -276,6 +277,11 @@ html.mapview{overflow:hidden}.mapview body{visibility:hidden;transform:none}.map
 <dialog class="full" id="full" aria-label="Full view"><button class="shut" type="button" aria-label="Close">×</button><button class="prev" type="button" aria-label="Previous">←</button><button class="next" type="button" aria-label="Next">→</button><img id="full-img" alt=""><video id="full-vid" loop playsinline controls hidden></video></dialog>
 <script>
 {
+  // A photo that doesn't load shows an empty frame, never its description (Emile, 2026-12-13). Screen readers still get the description when it loads.
+  const noText = i => { i.alt = ''; };
+  document.addEventListener('error', e => { if (e.target.tagName === 'IMG') noText(e.target); }, true);
+  document.querySelectorAll('img[src]').forEach(i => { if (i.complete && !i.naturalWidth && i.loading !== 'lazy') noText(i); });
+
   // Photo rows: split each post's photos, in order, into full rows of even height, so one photo is never left alone underneath (only a wide one that fills the whole row may stand alone).
   // Phones keep the single column. The widths set here replace the CSS ones; without this script the photos just wrap.
   const rows = box => {
