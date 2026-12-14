@@ -46,6 +46,11 @@ h1 .dot{color:var(--ink)!important;-webkit-text-stroke:0;text-shadow:none}
 .post::before{left:18px;transform:rotate(-8deg)}.post::after{right:22px;transform:rotate(6deg)}
 .post h2{font:400 clamp(34px,6vw,50px)/1.02 "Bagel Fat One",Impact,sans-serif;margin:0 0 6px;letter-spacing:-.01em;color:var(--purple)}
 .when{font:18px/1.2 "Permanent Marker",cursive;color:var(--orange);-webkit-text-stroke:.4px var(--ink);margin:0 0 18px}
+.head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 24px;margin-bottom:6px}.post .head h2{margin:0}
+.head .when{display:flex;align-items:center;gap:10px;margin:0;font-size:26px;color:var(--ink);-webkit-text-stroke:0;transform:rotate(-2deg);white-space:nowrap}.when svg{flex:none;width:44px;height:44px;transform:rotate(-14deg)}
+.leg .head{justify-content:flex-start;margin-right:200px}.leg .head h2{margin:0}
+.pin span:has(.when){padding:3px 8px}
+.pin span .when{display:flex;align-items:center;gap:5px;margin:0;font:15px/1 "Permanent Marker",cursive;color:var(--purple);-webkit-text-stroke:0}.pin .when svg{width:20px;height:20px}
 .stream{font:400 clamp(30px,5vw,44px)/1 "Permanent Marker",cursive;color:var(--paper);margin:0 0 -24px;transform:rotate(-2deg);text-shadow:4px 4px 0 var(--ink)}
 .photos{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:26px 22px;margin-top:10px} /* every photo and video is one fixed height; they wrap to fit: one row on wide cards, a single column on phones */
 .photos>*{display:block;flex:var(--r,1) 1 calc(var(--h) * var(--r,1) + 16px);max-width:min(100%,calc(var(--hmax) * var(--r,1) + 16px));height:auto;background:#fff;border:8px solid #fff;outline:2px solid var(--ink);box-shadow:4px 6px 0 rgba(42,8,56,.35);transition:transform .3s;--h:240px;--hmax:440px} /* at least 240px tall; a row with spare room (a post with only two photos) grows its items together, up to 440px tall, so they keep one height */
@@ -116,6 +121,8 @@ html.mapview{overflow:hidden}.mapview body{visibility:hidden;transform:none}.map
 .leg .photos{margin-top:22px;gap:34px 26px}.leg .photos>*{--h:60vh!important;--hmax:80vh!important}
 .leg>button{position:fixed;z-index:2;top:14px;right:24px;width:54px;height:54px;font:400 32px/1 "Bagel Fat One",Impact,sans-serif;background:var(--orange);border:3px solid var(--ink);color:var(--ink);box-shadow:4px 5px 0 var(--purple);cursor:pointer}.leg>button:focus-visible{outline:3px solid var(--purple);outline-offset:3px}
 @media(max-width:700px){.pin img{display:none}.pin.below{flex-direction:column;gap:4px}.pin span{font-size:15px;max-width:124px;padding:5px 7px}}
+@media(max-width:700px){.pin span .when{display:none}}
+@media(max-width:600px){.head .when{font-size:21px}.when svg{width:34px;height:34px}.leg .head{margin-right:0;padding-right:0}.leg .head h2{margin-right:180px}}
 </style>
 </head>
 <body>
@@ -143,7 +150,7 @@ html.mapview{overflow:hidden}.mapview body{visibility:hidden;transform:none}.map
     <div class="mapbox" id="mapbox" hidden><div id="map"></div></div>
 
     <article class="post" id="what-if-2026" data-at="-120.79,50.11" data-side="right" data-phone="left">
-      <h2>What If 2026 (Regional Burn)</h2>
+      <div class="head"><h2>What If 2026 (Regional Burn)</h2><p class="when"><svg viewBox="0 0 48 48" role="img" aria-label="half moon, growing"><circle cx="24" cy="24" r="20" fill="#5a17b8"/><path d="M24 4A20 20 0 0 1 24 44A0.0 20 0 0 1 24 4Z" fill="#fff3d6"/><g fill="#2a0838" opacity=".16"><circle cx="31" cy="17" r="4"/><circle cx="33" cy="30" r="2.6"/><circle cx="17" cy="28" r="4.6"/><circle cx="19" cy="14" r="2.4"/></g><circle cx="24" cy="24" r="20" fill="none" stroke="#2a0838" stroke-width="3"/></svg>late July</p></div>
       <div class="photos">
         <img style="--r:1.333" src="adventures/whatif-build.webp" width="1600" height="1200" loading="lazy" alt="People putting up a large wooden frame in a dry field under an orange, smoky sky.">
         <img style="--r:1.333" src="adventures/whatif-van.webp" width="1600" height="1200" loading="lazy" alt="A person in an orange sweater standing in the open side door of a white van in a dry field, with bare hills behind.">
@@ -156,7 +163,7 @@ html.mapview{overflow:hidden}.mapview body{visibility:hidden;transform:none}.map
       </div>
     </article>
     <article class="post" id="index-wa" data-at="-121.55,47.82" data-side="right" data-phone="left">
-      <h2>Index</h2>
+      <div class="head"><h2>Index</h2><p class="when"><svg viewBox="0 0 48 48" role="img" aria-label="growing crescent"><circle cx="24" cy="24" r="20" fill="#5a17b8"/><path d="M24 4A20 20 0 0 1 24 44A14.1 20 0 0 0 24 4Z" fill="#fff3d6"/><g fill="#2a0838" opacity=".16"><circle cx="31" cy="17" r="4"/><circle cx="33" cy="30" r="2.6"/><circle cx="17" cy="28" r="4.6"/><circle cx="19" cy="14" r="2.4"/></g><circle cx="24" cy="24" r="20" fill="none" stroke="#2a0838" stroke-width="3"/></svg>mid July</p></div>
       <div class="photos">
         <img style="--r:0.750" src="adventures/index-cliff.webp" width="1200" height="1600" loading="lazy" alt="A tall gray cliff above a green valley at sunset, with mountains under orange clouds.">
         <video style="--r:0.5625" src="adventures/index-summit.mp4" poster="adventures/index-summit.webp" width="720" height="1280" muted loop playsinline controls preload="metadata" aria-label="Emile in a pink hat on top of a cliff at sunset, then a slow turn over the valley, the mountains and a small town below."></video>
@@ -165,7 +172,7 @@ html.mapview{overflow:hidden}.mapview body{visibility:hidden;transform:none}.map
       </div>
     </article>
     <article class="post" id="mckenzie-river" data-at="-122.16,44.18" data-phone="left">
-      <h2>McKenzie River</h2>
+      <div class="head"><h2>McKenzie River</h2><p class="when"><svg viewBox="0 0 48 48" role="img" aria-label="half moon, shrinking"><circle cx="24" cy="24" r="20" fill="#5a17b8"/><path d="M24 4A20 20 0 0 0 24 44A0.0 20 0 0 0 24 4Z" fill="#fff3d6"/><g fill="#2a0838" opacity=".16"><circle cx="31" cy="17" r="4"/><circle cx="33" cy="30" r="2.6"/><circle cx="17" cy="28" r="4.6"/><circle cx="19" cy="14" r="2.4"/></g><circle cx="24" cy="24" r="20" fill="none" stroke="#2a0838" stroke-width="3"/></svg>early July</p></div>
       <div class="photos">
         <img style="--r:0.667" src="adventures/mckenzie-waterfall-photo.webp" width="1067" height="1600" loading="lazy" alt="Two people on separate lines above a wide waterfall, one standing high up between the trees, the other just over the lip.">
         <video style="--r:0.5625" src="adventures/mckenzie-waterfall-line.mp4" poster="adventures/mckenzie-waterfall-line.webp" width="720" height="1280" muted loop playsinline controls preload="metadata" aria-label="Walking a line over the top of a roaring waterfall in a pink hat and purple pants, seen from just behind the spray."></video>
@@ -176,7 +183,7 @@ html.mapview{overflow:hidden}.mapview body{visibility:hidden;transform:none}.map
     </article>
 
     <article class="post" id="blue-lake" data-at="-121.55,44.29" data-side="right" data-phone="right">
-      <h2>Blue Lake</h2>
+      <div class="head"><h2>Blue Lake</h2><p class="when"><svg viewBox="0 0 48 48" role="img" aria-label="just past full, shrinking"><circle cx="24" cy="24" r="20" fill="#5a17b8"/><path d="M24 4A20 20 0 0 0 24 44A14.1 20 0 0 0 24 4Z" fill="#fff3d6"/><g fill="#2a0838" opacity=".16"><circle cx="31" cy="17" r="4"/><circle cx="33" cy="30" r="2.6"/><circle cx="17" cy="28" r="4.6"/><circle cx="19" cy="14" r="2.4"/></g><circle cx="24" cy="24" r="20" fill="none" stroke="#2a0838" stroke-width="3"/></svg>early July</p></div>
       <div class="photos">
         <img style="--r:1.333" src="adventures/blue-lake-cove.webp" width="1600" height="1200" loading="lazy" alt="A clear turquoise lake ringed by trees: one person balancing on a line just above the water, others on a paddleboard, and the line tied to a tree in front.">
         <video style="--r:0.5625" src="adventures/blue-lake-highline.mp4" poster="adventures/blue-lake-highline.webp" width="720" height="1280" muted loop playsinline controls preload="metadata" aria-label="Walking a highline over a deep blue lake in a long pink and orange outfit, one arm up, under streaky clouds."></video>
@@ -185,14 +192,14 @@ html.mapview{overflow:hidden}.mapview body{visibility:hidden;transform:none}.map
     </article>
 
     <article class="post" id="mt-thielsen" data-at="-122.1,43.1" data-side="right" data-phone="right">
-      <h2>Mt Thielsen</h2>
+      <div class="head"><h2>Mt Thielsen</h2><p class="when"><svg viewBox="0 0 48 48" role="img" aria-label="full moon"><circle cx="24" cy="24" r="20" fill="#5a17b8"/><circle cx="24" cy="24" r="20" fill="#fff3d6"/><g fill="#2a0838" opacity=".16"><circle cx="31" cy="17" r="4"/><circle cx="33" cy="30" r="2.6"/><circle cx="17" cy="28" r="4.6"/><circle cx="19" cy="14" r="2.4"/></g><circle cx="24" cy="24" r="20" fill="none" stroke="#2a0838" stroke-width="3"/></svg>early July</p></div>
       <div class="photos">
         <video style="--r:0.5625" src="adventures/july-1-hike.mp4" poster="adventures/july-1-hike.webp" width="720" height="1280" muted loop playsinline controls preload="metadata" aria-label="A hike from burned forest up loose rock to a pointed summit, with a person in a pink hat and pink pants standing on top."></video>
       </div>
     </article>
 
     <article class="post" id="leg-4-arcata" data-at="-124.08,40.87">
-      <h2>CA-4 - Arcata</h2>
+      <div class="head"><h2>CA-4 - Arcata</h2><p class="when"><svg viewBox="0 0 48 48" role="img" aria-label="nearly full, growing"><circle cx="24" cy="24" r="20" fill="#5a17b8"/><path d="M24 4A20 20 0 0 1 24 44A14.1 20 0 0 1 24 4Z" fill="#fff3d6"/><g fill="#2a0838" opacity=".16"><circle cx="31" cy="17" r="4"/><circle cx="33" cy="30" r="2.6"/><circle cx="17" cy="28" r="4.6"/><circle cx="19" cy="14" r="2.4"/></g><circle cx="24" cy="24" r="20" fill="none" stroke="#2a0838" stroke-width="3"/></svg>late June</p></div>
       <div class="photos">
         <figure class="shot" style="--r:1.125">
           <div class="two">
@@ -217,7 +224,7 @@ html.mapview{overflow:hidden}.mapview body{visibility:hidden;transform:none}.map
     </article>
 
     <article class="post" id="leg-3-highway-1" data-at="-123.78,39.6">
-      <h2>CA-3 - Highway 1</h2>
+      <div class="head"><h2>CA-3 - Highway 1</h2><p class="when"><svg viewBox="0 0 48 48" role="img" aria-label="half moon, growing"><circle cx="24" cy="24" r="20" fill="#5a17b8"/><path d="M24 4A20 20 0 0 1 24 44A0.0 20 0 0 1 24 4Z" fill="#fff3d6"/><g fill="#2a0838" opacity=".16"><circle cx="31" cy="17" r="4"/><circle cx="33" cy="30" r="2.6"/><circle cx="17" cy="28" r="4.6"/><circle cx="19" cy="14" r="2.4"/></g><circle cx="24" cy="24" r="20" fill="none" stroke="#2a0838" stroke-width="3"/></svg>late June</p></div>
       <div class="photos">
         <figure class="shot" style="--r:1.3125">
           <div class="two">
@@ -245,7 +252,7 @@ html.mapview{overflow:hidden}.mapview body{visibility:hidden;transform:none}.map
     </article>
 
     <article class="post" id="leg-2-bay-area" data-at="-122.42,37.86">
-      <h2>CA-2 - Bay Area</h2>
+      <div class="head"><h2>CA-2 - Bay Area</h2><p class="when"><svg viewBox="0 0 48 48" role="img" aria-label="growing crescent"><circle cx="24" cy="24" r="20" fill="#5a17b8"/><path d="M24 4A20 20 0 0 1 24 44A14.1 20 0 0 0 24 4Z" fill="#fff3d6"/><g fill="#2a0838" opacity=".16"><circle cx="31" cy="17" r="4"/><circle cx="33" cy="30" r="2.6"/><circle cx="17" cy="28" r="4.6"/><circle cx="19" cy="14" r="2.4"/></g><circle cx="24" cy="24" r="20" fill="none" stroke="#2a0838" stroke-width="3"/></svg>mid June</p></div>
       <div class="photos">
         <figure class="shot" style="--r:2.086">
           <div class="two">
@@ -272,7 +279,7 @@ html.mapview{overflow:hidden}.mapview body{visibility:hidden;transform:none}.map
     </article>
 
     <article class="post" id="leg-1-pch" data-at="-121.35,35.83">
-      <h2>CA-1 - PCH Exploration</h2>
+      <div class="head"><h2>CA-1 - PCH Exploration</h2><p class="when"><svg viewBox="0 0 48 48" role="img" aria-label="new moon"><circle cx="24" cy="24" r="20" fill="#5a17b8"/><g fill="#2a0838" opacity=".16"><circle cx="31" cy="17" r="4"/><circle cx="33" cy="30" r="2.6"/><circle cx="17" cy="28" r="4.6"/><circle cx="19" cy="14" r="2.4"/></g><circle cx="24" cy="24" r="20" fill="none" stroke="#2a0838" stroke-width="3"/></svg>mid June</p></div>
       <div class="photos">
         <img style="--r:1.332" src="adventures/day-1-pch-van-window.webp" width="1200" height="901" loading="lazy" alt="A foggy ocean shoreline seen through the van's side window, past a strip of green scrub, a boardwalk and a bench, with the van's counter at the edge of the frame.">
         <img style="--r:0.750" src="adventures/day-1-pch-waterfall.webp" width="786" height="1048" loading="lazy" alt="Twin waterfalls pouring down a mossy rock face into a clear green pool, with a big grey boulder in the foreground.">
@@ -282,8 +289,7 @@ html.mapview{overflow:hidden}.mapview body{visibility:hidden;transform:none}.map
     </article>
 
     <article class="post" id="2026-06-13-van" data-at="-120.84,35.31" data-side="right">
-      <h2>Van Build Complete, the Journey Begins!</h2>
-      <p class="when">June 13</p>
+      <div class="head"><h2>Van Build Complete, the Journey Begins!</h2><p class="when"><svg viewBox="0 0 48 48" role="img" aria-label="new moon"><circle cx="24" cy="24" r="20" fill="#5a17b8"/><g fill="#2a0838" opacity=".16"><circle cx="31" cy="17" r="4"/><circle cx="33" cy="30" r="2.6"/><circle cx="17" cy="28" r="4.6"/><circle cx="19" cy="14" r="2.4"/></g><circle cx="24" cy="24" r="20" fill="none" stroke="#2a0838" stroke-width="3"/></svg>mid June</p></div>
       <div class="photos">
         <img style="--r:0.750" src="adventures/2026-06-13-van-back.webp" width="900" height="1200" loading="lazy" alt="The back doors of a white van open on a gear wall: an orange helmet, a pack, coiled ropes in orange, black, green and red, green slings, pink lines, and a unicycle hung by its wheel, with bags and crates stored underneath.">
         <img style="--r:0.750" src="adventures/2026-06-13-van-inside.webp" width="900" height="1200" loading="lazy" alt="Inside the finished van: a wood plank ceiling with a roof fan, a stove and sink in plywood cabinets, purple bench cushions at a fold-down table, and a bed across the back.">
@@ -630,7 +636,7 @@ html.mapview{overflow:hidden}.mapview body{visibility:hidden;transform:none}.map
       const land = s.el.dataset.side === 'right', side = slim && s.el.dataset.phone ? s.el.dataset.phone : !slim ? (land ? 'right' : 'left') : land ? 'below' : map.project(s.at).x < mapEl.offsetWidth * .6 ? 'right' : 'left', media = s.el.querySelector('.photos img, .photos video');
       b.type = 'button'; b.className = 'pin ' + side;
       i.src = media.poster || media.getAttribute('src'); i.alt = ''; s.pin = b;
-      t.textContent = s.el.querySelector('h2').textContent; b.append(d, i, t);
+      t.textContent = s.el.querySelector('h2').textContent; t.append(s.el.querySelector('.when').cloneNode(true)); b.append(d, i, t);
       b.addEventListener('click', e => { e.stopPropagation(); card(s); });
       new maplibregl.Marker({ element: b, ...{ left: { anchor: 'right', offset: [7, 0] }, right: { anchor: 'left', offset: [-7, 0] }, below: { anchor: 'top', offset: [0, -7] } }[side] }).setLngLat(s.at).addTo(map);
       b.setAttribute('aria-label', t.textContent); // after the marker, which sets its own
@@ -643,7 +649,7 @@ html.mapview{overflow:hidden}.mapview body{visibility:hidden;transform:none}.map
       const x = btn('shut', '×', 'Back to the map', () => { f.remove(); shown = null; s.pin.focus({ preventScroll: true }); });
       const prev = btn('prev', '←', 'Section before', () => step(-1)), next = btn('next', '→', 'Section after', () => step(1));
       prev.hidden = !beside(s.el, -1); next.hidden = !beside(s.el, 1);
-      f.append(x, prev, next, s.el.querySelector('h2').cloneNode(true), s.el.querySelector('.photos').cloneNode(true));
+      f.append(x, prev, next, s.el.querySelector('.head').cloneNode(true), s.el.querySelector('.photos').cloneNode(true));
       f.querySelectorAll('video').forEach(v => { v.muted = true; label(v); watch.observe(v); });
       mapbox.append(f); rows(f.querySelector('.photos')); x.focus({ preventScroll: true });
     };
