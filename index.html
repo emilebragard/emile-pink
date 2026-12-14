@@ -85,7 +85,7 @@ footer a{color:var(--orange)}
 .upside{display:inline-block;transform:rotate(180deg)}
 /* the adventures box is up to 1260px wide, enough for Leg 1's photos and video in one row; below 1790px the margins are too narrow, so the margin bits move under the posts */
 @media(max-width:1790px){.wall{grid-template-columns:minmax(0,1fr);padding-top:12px}.feed,.left,.right{grid-column:1;grid-row:auto}.margin{flex-direction:row;flex-wrap:wrap;justify-content:center;padding-top:0;gap:28px}.right{padding-top:0}}
-@media(max-width:600px){.post{box-shadow:6px 8px 0 var(--purple)}.post::before,.post::after{width:80px}.marquee{font-size:17px}h1{flex-wrap:wrap;font-size:calc((100vw - 32px - clamp(12px,3vw,48px) - clamp(124px,24vw,320px)) / 3.4)}h1 .br{display:block;flex-basis:100%;height:0}h1 span{-webkit-text-stroke:2px var(--ink);text-shadow:4px 4px 0 var(--ink)}.junk{max-width:46%}}
+@media(max-width:600px){.wall{overflow-x:clip}.post{box-shadow:6px 8px 0 var(--purple)}.post::before,.post::after{width:80px}.marquee{font-size:17px}h1{flex-wrap:wrap;font-size:calc((100vw - 32px - clamp(12px,3vw,48px) - clamp(124px,24vw,320px)) / 3.4)}h1 .br{display:block;flex-basis:100%;height:0}h1 span{-webkit-text-stroke:2px var(--ink);text-shadow:4px 4px 0 var(--ink)}.junk{max-width:46%}}
 @media(prefers-reduced-motion:reduce){#says{animation:none;padding-left:16px;white-space:normal}body,h1 span,.sotm{transition:none}}
 img{color:transparent} /* no description text while a photo loads */
 /* a captioned photo, or two that belong together in one frame */
@@ -142,6 +142,28 @@ html.mapview{overflow:hidden}.mapview body{visibility:hidden;transform:none}.map
     </div>
     <div class="mapbox" id="mapbox" hidden><div id="map"></div></div>
 
+    <article class="post" id="what-if-2026" data-at="-120.79,50.11" data-side="right" data-phone="left">
+      <h2>What If 2026 (Regional Burn)</h2>
+      <div class="photos">
+        <img style="--r:1.333" src="adventures/whatif-build.webp" width="1600" height="1200" loading="lazy" alt="People putting up a large wooden frame in a dry field under an orange, smoky sky.">
+        <img style="--r:1.333" src="adventures/whatif-van.webp" width="1600" height="1200" loading="lazy" alt="A person in an orange sweater standing in the open side door of a white van in a dry field, with bare hills behind.">
+        <video style="--r:0.5625" src="adventures/whatif-net.mp4" poster="adventures/whatif-net.webp" width="720" height="1280" muted loop playsinline autoplay controls preload="metadata" aria-label="People standing and sitting in a big net strung between tall trees."></video>
+        <img style="--r:1.333" src="adventures/whatif-circle.webp" width="1600" height="1200" loading="lazy" alt="A crowd in a wide circle under tall trees, watching performers in the middle.">
+        <img style="--r:0.750" src="adventures/whatif-lights.webp" width="1200" height="1600" loading="lazy" alt="Glowing beams crossed under a rainbow net hung between trees at night.">
+        <img style="--r:1.333" src="adventures/whatif-slack-city.webp" width="1600" height="1200" loading="lazy" alt="A camp in the trees at night, with strings of colored lights, a glowing dome and a lit sign that reads 'Slack City'.">
+        <video style="--r:0.5625" src="adventures/whatif-mousetraps.mp4" poster="adventures/whatif-mousetraps.webp" width="720" height="1280" muted loop playsinline autoplay controls preload="metadata" aria-label="People in a tent build a pile of set mousetraps until it goes off."></video>
+        <img style="--r:1.332" src="adventures/whatif-group.webp" width="1600" height="1201" loading="lazy" alt="A big group photo in the trees, with one person sitting up on a slackline above everyone.">
+      </div>
+    </article>
+    <article class="post" id="index-wa" data-at="-121.55,47.82" data-side="right" data-phone="left">
+      <h2>Index</h2>
+      <div class="photos">
+        <img style="--r:0.750" src="adventures/index-cliff.webp" width="1200" height="1600" loading="lazy" alt="A tall gray cliff above a green valley at sunset, with mountains under orange clouds.">
+        <video style="--r:0.5625" src="adventures/index-summit.mp4" poster="adventures/index-summit.webp" width="720" height="1280" muted loop playsinline autoplay controls preload="metadata" aria-label="Emile in a pink hat on top of a cliff at sunset, then a slow turn over the valley, the mountains and a small town below."></video>
+        <img style="--r:1.333" src="adventures/index-sunset.webp" width="1600" height="1200" loading="lazy" alt="Mountains lit red by the last sun under heavy clouds, with a small town and a river in the dark valley below.">
+        <video style="--r:0.5625" src="adventures/index-wall.mp4" poster="adventures/index-wall.webp" width="720" height="1280" muted loop playsinline autoplay controls preload="metadata" aria-label="A steep rock wall above green trees, then the river, the forest and cloudy mountains beyond."></video>
+      </div>
+    </article>
     <article class="post" id="mckenzie-river" data-at="-122.16,44.18" data-phone="left">
       <h2>McKenzie River</h2>
       <div class="photos">
