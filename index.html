@@ -49,7 +49,7 @@ h1 .dot{color:var(--ink)!important;-webkit-text-stroke:0;text-shadow:none}
 .stream{font:400 clamp(30px,5vw,44px)/1 "Permanent Marker",cursive;color:var(--paper);margin:0 0 -24px;transform:rotate(-2deg);text-shadow:4px 4px 0 var(--ink)}
 .photos{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:26px 22px;margin-top:10px} /* every photo and video is one fixed height; they wrap to fit: one row on wide cards, a single column on phones */
 .photos>*{display:block;flex:var(--r,1) 1 calc(var(--h) * var(--r,1) + 16px);max-width:min(100%,calc(var(--hmax) * var(--r,1) + 16px));height:auto;background:#fff;border:8px solid #fff;outline:2px solid var(--ink);box-shadow:4px 6px 0 rgba(42,8,56,.35);transition:transform .3s;--h:240px;--hmax:440px} /* at least 240px tall; a row with spare room (a post with only two photos) grows its items together, up to 440px tall, so they keep one height */
-.photos>:nth-child(4n+1){transform:rotate(-3deg)}.photos>:nth-child(4n+2){transform:rotate(1.5deg) translateY(8px)}.photos>:nth-child(4n+3){transform:rotate(-1deg)}.photos>:nth-child(4n){transform:rotate(2.5deg) translateY(10px)}
+.photos>:nth-child(4n+1){transform:rotate(calc(-3deg * var(--tilt,1)))}.photos>:nth-child(4n+2){transform:rotate(calc(1.5deg * var(--tilt,1))) translateY(calc(8px * var(--tilt,1)))}.photos>:nth-child(4n+3){transform:rotate(calc(-1deg * var(--tilt,1)))}.photos>:nth-child(4n){transform:rotate(calc(2.5deg * var(--tilt,1))) translateY(calc(10px * var(--tilt,1)))}
 .photos>:hover{transform:rotate(0) scale(1.04);position:relative;z-index:3}
 .sotm{margin:0;flex:none;width:clamp(124px,24vw,320px);text-align:center;background:var(--orange);border:3px solid var(--ink);border-radius:clamp(20px,3vw,36px);padding:clamp(8px,1.2vw,16px) clamp(8px,1.4vw,18px) clamp(10px,1.6vw,20px);transform:rotate(-3deg);box-shadow:5px 6px 0 rgba(42,8,56,.35);transition:transform .3s}
 .sotm:hover{transform:rotate(1deg) scale(1.03)}
@@ -110,10 +110,11 @@ html.mapview{overflow:hidden}.mapview body{visibility:hidden;transform:none}.map
 .pin span{font:17px/1.05 "Permanent Marker",cursive;color:var(--ink);background:var(--paper);border:2px solid var(--ink);padding:6px 8px;max-width:190px;text-align:left;text-wrap:balance}
 .pin:hover,.pin:focus-visible{z-index:5}.pin:hover span,.pin:focus-visible span{background:var(--orange)}.pin:focus-visible{outline:3px solid var(--purple);outline-offset:4px}
 /* a leg opened from the map covers the whole window, with bigger photos than the list */
-.leg{position:absolute;inset:0;z-index:52;overflow:hidden auto;overscroll-behavior:contain;background:var(--paper);padding:22px clamp(14px,2.5vw,40px) 50px}
-.leg h2{margin:0 70px 0 0;color:var(--purple);font:400 clamp(30px,4vw,54px)/1.05 "Bagel Fat One",Impact,sans-serif}
+.leg{position:absolute;inset:0;z-index:52;overflow:hidden auto;scrollbar-gutter:stable;overscroll-behavior:contain;background:var(--paper);padding:22px clamp(14px,2.5vw,40px) 50px}
+.leg>.next{right:92px}.leg>.prev{right:154px}.leg>[hidden]{display:block;visibility:hidden} /* the arrows go to the next section, so they sit by the × */
+.leg h2{margin:0 200px 0 0;color:var(--purple);font:400 clamp(30px,4vw,54px)/1.05 "Bagel Fat One",Impact,sans-serif}
 .leg .photos{margin-top:22px;gap:34px 26px}.leg .photos>*{--h:60vh!important;--hmax:80vh!important}
-.leg .shut{position:fixed;z-index:2;top:14px;right:24px;width:54px;height:54px;font:400 32px/1 "Bagel Fat One",Impact,sans-serif;background:var(--orange);border:3px solid var(--ink);color:var(--ink);box-shadow:4px 5px 0 var(--purple);cursor:pointer}.leg .shut:focus-visible{outline:3px solid var(--purple);outline-offset:3px}
+.leg>button{position:fixed;z-index:2;top:14px;right:24px;width:54px;height:54px;font:400 32px/1 "Bagel Fat One",Impact,sans-serif;background:var(--orange);border:3px solid var(--ink);color:var(--ink);box-shadow:4px 5px 0 var(--purple);cursor:pointer}.leg>button:focus-visible{outline:3px solid var(--purple);outline-offset:3px}
 @media(max-width:700px){.pin img{display:none}.pin.below{flex-direction:column;gap:4px}.pin span{font-size:15px;max-width:124px;padding:5px 7px}}
 </style>
 </head>
@@ -158,6 +159,13 @@ html.mapview{overflow:hidden}.mapview body{visibility:hidden;transform:none}.map
         <img style="--r:1.333" src="adventures/blue-lake-cove.webp" width="1600" height="1200" loading="lazy" alt="A clear turquoise lake ringed by trees: one person balancing on a line just above the water, others on a paddleboard, and the line tied to a tree in front.">
         <video style="--r:0.5625" src="adventures/blue-lake-highline.mp4" poster="adventures/blue-lake-highline.webp" width="720" height="1280" muted loop playsinline autoplay controls preload="metadata" aria-label="Walking a highline over a deep blue lake in a long pink and orange outfit, one arm up, under streaky clouds."></video>
         <img style="--r:0.750" src="adventures/blue-lake-camp.webp" width="1200" height="1600" loading="lazy" alt="A white van with its side door open at a forest camp, under a pink and orange sunset.">
+      </div>
+    </article>
+
+    <article class="post" id="mt-thielsen" data-at="-122.1,43.1" data-side="right" data-phone="right">
+      <h2>Mt Thielsen</h2>
+      <div class="photos">
+        <video style="--r:0.5625" src="adventures/july-1-hike.mp4" poster="adventures/july-1-hike.webp" width="720" height="1280" muted loop playsinline autoplay controls preload="metadata" aria-label="A hike from burned forest up loose rock to a pointed summit, with a person in a pink hat and pink pants standing on top."></video>
       </div>
     </article>
 
@@ -282,30 +290,65 @@ html.mapview{overflow:hidden}.mapview body{visibility:hidden;transform:none}.map
   document.addEventListener('error', e => { if (e.target.tagName === 'IMG') noText(e.target); }, true);
   document.querySelectorAll('img[src]').forEach(i => { if (i.complete && !i.naturalWidth && i.loading !== 'lazy') noText(i); });
 
-  // Photo rows: split each post's photos, in order, into full rows of even height, so one photo is never left alone underneath (only a wide one that fills the whole row may stand alone).
-  // Phones keep the single column. The widths set here replace the CSS ones; without this script the photos just wrap.
+  // Photo layout: fits each post's photos to the window, in order. A row holds big photos and pairs stacked to the same height, all rows share one width.
+  // Every possible arrangement is scored: bigger photos win, but running past one screen costs, and so do empty sides and any photo that gets tiny. A photo is never left alone underneath, unless it is wide enough to fill the row.
+  // Phones keep the single column. Without this script the photos just wrap.
   const rows = box => {
-    const items = [...box.children], n = items.length, W = box.clientWidth, GAP = parseFloat(getComputedStyle(box).columnGap) || 0, EDGE = 16;
-    items.forEach(el => { el.style.flex = el.style.maxWidth = el.style.marginLeft = el.style.marginRight = ''; });
-    if (n < 2 || W < 400) return;
-    const px = v => parseFloat(v) * (/vh/.test(v) ? innerHeight / 100 : 1), css = getComputedStyle(items[0]);
-    const aim = px(css.getPropertyValue('--h')) * 1.2, top = px(css.getPropertyValue('--hmax')), r = items.map(el => +el.style.getPropertyValue('--r') || 1);
-    const best = [{ cost: 0 }]; // best[b]: the best way to place the first b photos, and where its last row starts
-    for (let b = 1; b <= n; b++) for (let a = b - 1, sum = 0; a >= 0; a--) {
-      sum += r[a];
-      const h = (W - 1 - GAP * (b - a - 1) - EDGE * (b - a)) / sum;
-      if (h <= 0) break;
-      const cost = best[a].cost + (b - a) / n * Math.abs(Math.log(h / aim)) + (b - a > 1 ? 0 : h > top ? 2 : .6);
-      if (!best[b] || cost < best[b].cost) best[b] = { cost, a, h: Math.min(h, top), spare: Math.max(0, h - top) * sum };
+    const items = [...box.children], n = items.length, GAP = 16;
+    box.style.height = box.style.position = '';
+    items.forEach(el => { for (const k of ['position', 'left', 'top', 'width', 'maxWidth', 'flex']) el.style[k] = ''; el.style.removeProperty('--tilt'); });
+    const W = box.clientWidth;
+    if (W < 400) return;
+    const leg = box.closest('.leg'), page = Math.max(400, leg ? leg.clientHeight - box.offsetTop - 52 : innerHeight * .74); // the height to aim for: the rest of the window in the map, three quarters of it in the list
+    const it = items.map(el => { // a photo's outer height is (width - x) / r + y
+      const k = el.querySelectorAll('.two>div').length || 1, cap = el.querySelector('figcaption');
+      return { el, k, r: +el.style.getPropertyValue('--r') || 1, x: 16 + 8 * (k - 1), y: cap ? 8 + cap.offsetHeight : 16 };
+    });
+    // one column of a row, as width = m * height + c
+    const column = c => { const q = c.reduce((t, p) => t + 1 / p.r, 0); return { c, m: 1 / q, b: (c.reduce((t, p) => t + p.x / p.r - p.y, 0) - GAP * (c.length - 1)) / q }; };
+    const solve = cols => {
+      const m = cols.reduce((t, c) => t + c.m, 0), b = cols.reduce((t, c) => t + c.b, 0) + GAP * (cols.length - 1), h = (W - 1 - b) / m, H = Math.min(h, page);
+      if (cols.length < 2 && cols[0].c.length < 2 && n > 1 && h > page) return null; // alone and not filling the row
+      let good = 0; const empty = Math.max(0, 1 - (m * H + b) / W);
+      for (const c of cols) { const w = c.m * H + c.b; for (const p of c.c) {
+        const a = w - p.x, small = Math.min(a, a / p.r) / Math.sqrt(p.k);
+        if (small < 90) return null;
+        good += p.k * Math.log(a * a / p.r / p.k) - p.k * (4 * Math.max(0, 1 - small / 190) + 2.5 * empty);
+      } }
+      return { cols, H, good };
+    };
+    const memo = {}, count = it.reduce((t, p) => t + p.k, 0);
+    const rowsFor = (a, z) => memo[a + '-' + z] ??= (() => { // every way to build one row from photos a to z
+      const out = [], go = (at, cols) => { if (at === z) { const s = solve(cols); if (s) out.push(s); return; } for (const len of [1, 2]) if (at + len <= z) go(at + len, [...cols, column(it.slice(at, at + len))]); };
+      go(a, []); return out;
+    })();
+    let best = null;
+    const plan = (a, list, tall, good) => {
+      if (a === n) { const score = good / count - 2.6 * Math.max(0, (tall - GAP) / page - 1); if (!best || score > best.score) best = { score, list }; return; }
+      for (let z = a + 1; z <= n; z++) for (const s of rowsFor(a, z)) plan(z, [...list, s], tall + s.H + GAP, good + s.good);
+    };
+    plan(0, [], 0, 0);
+    if (!best) return;
+    let y = 0;
+    box.style.position = 'relative';
+    for (const { cols, H } of best.list) {
+      const wide = cols.reduce((t, c) => t + c.m * H + c.b, 0) + GAP * (cols.length - 1);
+      let x = (W - wide) / 2, low = 0;
+      for (const c of cols) {
+        const w = c.m * H + c.b; let top = y;
+        for (const p of c.c) {
+          Object.assign(p.el.style, { position: 'absolute', flex: 'none', maxWidth: 'none', width: w + 'px', left: x + 'px', top: top + 'px' });
+          const tall = p.el.offsetHeight; p.el.style.setProperty('--tilt', Math.min(1, 230 / tall)); // big photos lean less, so they don't run into each other
+          top += tall + GAP;
+        }
+        low = Math.max(low, top - GAP); x += w + GAP;
+      }
+      y = low + GAP;
     }
-    for (let b = n; b > 0; b = best[b].a) {
-      const { a, h, spare } = best[b];
-      for (let k = a; k < b; k++) { items[k].style.flex = `0 0 ${h * r[k] + EDGE}px`; items[k].style.maxWidth = 'none'; }
-      items[a].style.marginLeft = items[b - 1].style.marginRight = spare / 2 + 'px'; // centres a row that reached full height and keeps the next one below it
-    }
+    box.style.height = y - GAP + 'px';
   };
   const allRows = () => document.querySelectorAll('.photos').forEach(rows);
-  addEventListener('resize', allRows); // before the stickers' own resize, which needs the photos in place
+  document.fonts.ready.then(allRows); addEventListener('resize', allRows); // before the stickers' own resize, which needs the photos in place
 
   // Marquee: Emile's own lines from marquee.txt, looping. Each line is followed by a gap of half the window width,
   // so the next line comes in once the end of the last one is halfway across the screen.
@@ -439,9 +482,25 @@ html.mapview{overflow:hidden}.mapview body{visibility:hidden;transform:none}.map
   // Clicking a post photo or video, or the sticker of the month, opens it full view. Arrows, arrow keys and swiping go
   // through the same post's photos and videos; a click beside a video, anywhere on a photo, or Esc closes it.
   const full = document.getElementById('full'), fullImg = document.getElementById('full-img'), fullVid = document.getElementById('full-vid');
-  let set = [], at = 0;
+  let set = [], at = 0, home = null; // home: the section the open photo belongs to
+  // Past a section's last photo, right goes to the next section down the page; past its first, left goes to the one above (Emile, 2026-12-13).
+  // It lands pulled out: on the section's place in the list, or on its full-window page in the map.
+  const posts = [...document.querySelectorAll('.feed .post')];
+  let openCard = null, shown = null, goal = null; // openCard and shown: the map's section page; goal: where a list scroll is heading
+  const beside = (p, d) => { const l = shown ? posts.filter(x => x.dataset.at) : posts, n = l.indexOf(p); return n < 0 ? null : l[n + d]; };
+  const spot = p => { const b = p.getBoundingClientRect(), room = innerHeight - b.height; return Math.max(0, Math.min(document.documentElement.scrollHeight - innerHeight, scrollY + b.top - Math.max(28, room / 2))); };
+  const toPost = p => {
+    if (shown) { openCard(p); return; }
+    goal = p; scrollTo({ top: spot(p), behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
+  };
+  for (const ev of ['wheel', 'touchstart', 'pointerdown']) addEventListener(ev, () => { goal = null; }, { passive: true });
+  const step = d => { // no photo open: from section to section
+    if (shown) { const p = beside(shown, d); if (p) toPost(p); return; }
+    const p = goal ? beside(goal, d) : d > 0 ? posts.find(x => spot(x) > scrollY + 8) : posts.findLast(x => spot(x) < scrollY - 8);
+    if (p) toPost(p);
+  };
   const view = n => {
-    at = (n + set.length) % set.length;
+    at = n;
     const m = set[at], film = m.tagName === 'VIDEO';
     fullVid.pause(); fullImg.hidden = film; fullVid.hidden = !film;
     if (film) {
@@ -449,16 +508,21 @@ html.mapview{overflow:hidden}.mapview body{visibility:hidden;transform:none}.map
       fullVid.poster = m.poster; fullVid.src = m.currentSrc || m.src; fullVid.muted = m.muted; fullVid.setAttribute('aria-label', m.getAttribute('aria-label') || '');
       fullVid.currentTime = m.currentTime; fullVid.play().catch(() => {});
     } else { fullVid.removeAttribute('src'); fullImg.src = m.currentSrc || m.src; fullImg.alt = m.alt; }
-    full.querySelectorAll('.prev,.next').forEach(b => b.hidden = set.length < 2);
-    const after = set[(at + 1) % set.length]; if (after.tagName === 'IMG') new Image().src = after.currentSrc || after.src;
+    full.querySelector('.prev').hidden = !at && !beside(home, -1); full.querySelector('.next').hidden = at === set.length - 1 && !beside(home, 1);
+    const after = set[at + 1]; if (after && after.tagName === 'IMG') new Image().src = after.currentSrc || after.src;
   };
-  const turn = d => { if (set.length > 1) view(at + d); };
+  const turn = d => {
+    if (set[at + d]) { view(at + d); return; }
+    const p = beside(home, d);
+    if (p) { full.close(); toPost(p); }
+  };
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-vid]');
     if (b) { const v = b.closest('.vid').querySelector('video'); if (b.dataset.vid === 'sound') v.muted = !v.muted; else if (v.paused) v.play(); else v.pause(); return; }
     const m = e.target.closest('.photos img, .photos video, .sotm .sticker');
     if (!m) return;
     const post = m.closest('.photos'); set = post ? [...post.querySelectorAll('img, video')] : [m];
+    home = post && (post.closest('.leg') ? shown : post.closest('.post'));
     set.forEach(x => { if (x.tagName === 'VIDEO' && !x.muted && x !== m) x.muted = true; });
     view(set.indexOf(m)); full.showModal();
     if (m.tagName === 'VIDEO') m.muted = true; // the full view carries the sound now
@@ -471,7 +535,9 @@ html.mapview{overflow:hidden}.mapview body{visibility:hidden;transform:none}.map
   full.addEventListener('close', () => { fullVid.pause(); fullVid.removeAttribute('src'); });
   addEventListener('keydown', e => {
     const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
-    if (d && full.open) { e.preventDefault(); e.stopPropagation(); turn(d); }
+    if (!d || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+    if (full.open) { e.preventDefault(); e.stopPropagation(); turn(d); }
+    else if (shown || mapbox.hidden) { e.preventDefault(); e.stopPropagation(); step(d); } // on the bare map, arrows still move the map
   }, true);
   let from = null;
   full.addEventListener('touchstart', e => {
@@ -530,7 +596,7 @@ html.mapview{overflow:hidden}.mapview body{visibility:hidden;transform:none}.map
       const b = document.createElement('button'), i = document.createElement('img'), t = document.createElement('span'), d = document.createElement('i');
       const land = s.el.dataset.side === 'right', side = slim && s.el.dataset.phone ? s.el.dataset.phone : !slim ? (land ? 'right' : 'left') : land ? 'below' : map.project(s.at).x < mapEl.offsetWidth * .6 ? 'right' : 'left', media = s.el.querySelector('.photos img, .photos video');
       b.type = 'button'; b.className = 'pin ' + side;
-      i.src = media.poster || media.getAttribute('src'); i.alt = '';
+      i.src = media.poster || media.getAttribute('src'); i.alt = ''; s.pin = b;
       t.textContent = s.el.querySelector('h2').textContent; b.append(d, i, t);
       b.addEventListener('click', e => { e.stopPropagation(); card(s); });
       new maplibregl.Marker({ element: b, ...{ left: { anchor: 'right', offset: [7, 0] }, right: { anchor: 'left', offset: [-7, 0] }, below: { anchor: 'top', offset: [0, -7] } }[side] }).setLngLat(s.at).addTo(map);
@@ -538,13 +604,17 @@ html.mapview{overflow:hidden}.mapview body{visibility:hidden;transform:none}.map
     };
     whole = () => { map.resize(); map.fitBounds(around(spots), { padding: { top: 110, bottom: innerWidth < 700 ? 130 : 60, left: 80, right: 80 }, duration: ms }); };
     const card = s => {
-      const f = document.createElement('div'), x = document.createElement('button'), from = document.activeElement;
-      f.className = 'leg'; x.className = 'shut'; x.type = 'button'; x.textContent = '×'; x.setAttribute('aria-label', 'Back to the map');
-      f.append(x, s.el.querySelector('h2').cloneNode(true), s.el.querySelector('.photos').cloneNode(true));
+      const f = document.createElement('div'), old = mapbox.querySelector('.leg'), btn = (c, text, name, go) => { const b = document.createElement('button'); b.className = c; b.type = 'button'; b.textContent = text; b.setAttribute('aria-label', name); b.addEventListener('click', go); return b; };
+      if (old) old.remove();
+      shown = s.el; f.className = 'leg';
+      const x = btn('shut', '×', 'Back to the map', () => { f.remove(); shown = null; s.pin.focus({ preventScroll: true }); });
+      const prev = btn('prev', '←', 'Section before', () => step(-1)), next = btn('next', '→', 'Section after', () => step(1));
+      prev.hidden = !beside(s.el, -1); next.hidden = !beside(s.el, 1);
+      f.append(x, prev, next, s.el.querySelector('h2').cloneNode(true), s.el.querySelector('.photos').cloneNode(true));
       f.querySelectorAll('video').forEach(v => { v.muted = true; label(v); v.play().catch(() => {}); });
-      x.addEventListener('click', () => { f.remove(); from.focus({ preventScroll: true }); });
       mapbox.append(f); rows(f.querySelector('.photos')); x.focus({ preventScroll: true });
     };
+    openCard = el => card(spots.find(s => s.el === el));
     spots.forEach(pin);
     // The trip by road, first stop to last, with arrows pointing the way it went. The line is in map/route.json and follows highways between areas and towns only.
     const styled = new Promise(ok => map.once('style.load', ok)), road = async () => {
