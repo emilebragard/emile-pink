@@ -651,7 +651,8 @@ html.mapview{overflow:hidden}.mapview body{visibility:hidden;transform:none}.map
   // through the same post's photos and videos; a click beside a video, anywhere on a photo, or Esc closes it.
   const full = document.getElementById('full'), fullImg = document.getElementById('full-img'), fullVid = document.getElementById('full-vid');
   let set = [], at = 0, home = null; // home: the section the open photo belongs to
-  // Past a section's last photo, right goes to the next section down the page; past its first, left goes to the one above (Emile, 2026-12-13).
+  // Between sections, right goes forward in time and left goes back (Emile, 2026-12-14). The list is newest first, so right goes to the section above
+  // and left to the one below. Past a section's last photo, right goes on to the next newer section; past its first, left to the next older one.
   // It lands pulled out: on the section's place in the list, or on its full-window page in the map.
   const posts = [...document.querySelectorAll('.feed .post')];
   let openCard = null, shown = null, goal = null; // openCard and shown: the map's section page; goal: where a list scroll is heading
@@ -659,7 +660,7 @@ html.mapview{overflow:hidden}.mapview body{visibility:hidden;transform:none}.map
   const tabBtns = root => root ? [...root.querySelectorAll(':scope > .tabs button, .leg > .tabs button')].filter(b => b.closest('.post, .leg') === root) : [];
   const moveTab = (root, d) => { const b = tabBtns(root), i = b.findIndex(x => x.getAttribute('aria-selected') === 'true'); if (!b[i + d]) return false; b[i + d].click(); return true; };
   const enterTab = (p, d) => { const b = tabBtns(p); if (b.length) (d < 0 ? b[b.length - 1] : b[0]).click(); };
-  const beside = (p, d) => { const l = shown ? posts.filter(x => x.dataset.at) : posts, n = l.indexOf(p); return n < 0 ? null : l[n + d]; };
+  const beside = (p, d) => { const l = shown ? posts.filter(x => x.dataset.at) : posts, n = l.indexOf(p); return n < 0 ? null : l[n - d]; }; // the list is newest first: forward in time is up the page
   const spot = p => { const b = p.getBoundingClientRect(), room = innerHeight - b.height; return Math.max(0, Math.min(document.documentElement.scrollHeight - innerHeight, scrollY + b.top - Math.max(28, room / 2))); };
   const toPost = (p, d) => {
     if (d) enterTab(p, d);
@@ -671,7 +672,7 @@ html.mapview{overflow:hidden}.mapview body{visibility:hidden;transform:none}.map
     if (shown) { if (moveTab(mapbox.querySelector('.leg'), d)) return; const p = beside(shown, d); if (p) toPost(p, d); return; }
     const here = goal || posts.find(x => Math.abs(spot(x) - scrollY) < 8);
     if (here && moveTab(here, d)) { goal = here; return; }
-    const p = goal ? beside(goal, d) : d > 0 ? posts.find(x => spot(x) > scrollY + 8) : posts.findLast(x => spot(x) < scrollY - 8);
+    const p = goal ? beside(goal, d) : d > 0 ? posts.findLast(x => spot(x) < scrollY - 8) : posts.find(x => spot(x) > scrollY + 8);
     if (p) toPost(p, d);
   };
   const view = n => {
