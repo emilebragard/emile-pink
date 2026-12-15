@@ -18,14 +18,14 @@
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif; color: var(--ink); font-size: 16px; line-height: 1.55; background: #fff; }
   a { color: var(--accent); text-underline-offset: 3px; }
-  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 28px; }
+  .wrap { max-width: 1680px; margin: 0 auto; padding: 0 clamp(18px, 4vw, 64px); }
 
   header { background: var(--ink); color: #fff; position: relative; padding: 48px 0 40px; }
   header::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 6px;
     background: linear-gradient(90deg, var(--accent) 0 25%, #14b8a6 25% 50%, #5eead4 50% 75%, #ccfbf1 75% 100%); }
   .name { font-family: "Bahnschrift", "Segoe UI", sans-serif; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; font-size: 15px; color: #5eead4; }
   h1 { font-family: "Bahnschrift", "Segoe UI", sans-serif; font-weight: 600; font-size: clamp(34px, 6vw, 56px); line-height: 1.05; margin-top: 6px; letter-spacing: -.01em; }
-  .lede { margin-top: 14px; font-size: 19px; color: #cfd8df; max-width: 640px; }
+  .lede { margin-top: 14px; font-size: clamp(18px, 1.35vw, 23px); color: #cfd8df; max-width: 52em; }
   .links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
   .links a { color: #fff; text-decoration: none; border: 1px solid #3b4a58; border-radius: 999px; padding: 8px 16px; font-size: 15px; }
   .links a:hover { border-color: #5eead4; color: #5eead4; }
@@ -33,10 +33,17 @@
   .contact { margin-top: 18px; color: #cfd8df; font-size: 15px; }
   .contact a { color: #fff; }
 
-  .body { display: grid; grid-template-columns: 1fr 300px; gap: 48px; padding-top: 40px; padding-bottom: 56px; }
+  .body { display: grid; grid-template-columns: 1fr clamp(280px, 22vw, 360px); gap: clamp(32px, 3.5vw, 64px); padding-top: 40px; padding-bottom: 56px; }
   .role { display: grid; grid-template-columns: 56px 1fr; padding: 22px 0; border-bottom: 1px solid var(--line); }
   .role:first-child { padding-top: 0; }
   .role:last-child { border-bottom: none; }
+  /* wide windows: the four roles flow into two columns */
+  @media (min-width: 1240px) {
+    main { columns: 2; column-gap: clamp(36px, 3.5vw, 64px); }
+    .role { break-inside: avoid; }
+    .role:nth-child(3) { padding-top: 0; }
+    .role:nth-child(2) { border-bottom: none; }
+  }
   .num { font-family: "Bahnschrift", "Segoe UI", sans-serif; font-weight: 600; font-size: 30px; color: var(--accent); line-height: 1; }
   h2 { font-family: "Bahnschrift", "Segoe UI", sans-serif; font-weight: 600; font-size: 26px; line-height: 1.1; }
   .promise { color: var(--soft); margin: 6px 0 10px; font-size: 17px; }
@@ -106,7 +113,7 @@
           <div class="after"><span>After: 1 step</span>Ask Claude “Can this customer return their order?” It already has the policy and your tone, and looks up the order itself.</div>
         </div>
         <ul>
-          <li>Company facts live in shared docs that every chat reads first. A change reaches the whole team within 15 minutes. I train your staff to use it.</li>
+          <li>Company facts live in shared docs that every chat reads first and adds confirmed facts to, so everyone's AI gives the same answers. I train your staff to use it.</li>
         </ul>
         <h4>Agents and automation</h4>
         <ul>
@@ -128,6 +135,7 @@
         <ul>
           <li>I connect the apps you already pay for (email, Drive, Slack, your store, helpdesk, CRM, accounting), so information sits in one place and your AI can look things up across all of them.</li>
           <li>Accounts, API keys and code stay in your company's name, so nothing breaks when someone leaves.</li>
+          <li>When a company needed its accounting records reviewed for its lawyer, I exported and hashed all 2,564 QuickBooks files so their contents could be shown unchanged, and wrote the findings report.</li>
         </ul>
       </div>
     </section>
@@ -152,7 +160,7 @@
         <p class="promise">I keep your website fast, working on phones, secure, and visible in Google and in AI answers.</p>
         <ul>
           <li>Full site audit: I find the errors nobody has reported, like broken links, slow pages and pages where visitors give up, and fix them.</li>
-          <li>AEO and SEO: when customers ask ChatGPT or Google's AI about your kind of product, it should name you and quote the right prices. For one brand, 11 fixes from my audit went live in a day, and after I corrected the product data Google reads, the price its AI quoted went from wrong to right.</li>
+          <li>AEO and SEO: when customers ask ChatGPT or Google's AI about your kind of product, it should name you and quote the right prices. For one brand, 11 fixes from my audit went live in a day, and after I corrected the product data Google reads, the price its AI quoted went from wrong to right. I also cut 138 old blog posts down to 13 rewritten, AI-generated ones and redirected the old links.</li>
           <li>On my first day with one client, I found most of their pages were sending visitors to a gambling site. I had it shut down within hours.</li>
         </ul>
       </div>
@@ -164,7 +172,7 @@
     <div class="block">
       <h3>Numbers</h3>
       <div class="stat"><div class="v">Seconds</div><div class="l">from a customer email arriving to a draft reply</div></div>
-      <div class="stat"><div class="v">15 min</div><div class="l">for a change to company facts to reach everyone's AI</div></div>
+      <div class="stat"><div class="v">2,564</div><div class="l">accounting files exported and hashed for a lawyer's review</div></div>
       <div class="stat"><div class="v">27,000</div><div class="l">contacts in an outreach database</div></div>
       <div class="stat"><div class="v">Day 1</div><div class="l">a hacked client site found and shut down</div></div>
     </div>
@@ -175,6 +183,7 @@
         <li>I look at your systems before I change anything.</li>
         <li>Agents answer from your own documents and say when they don't know.</li>
         <li>What's live, what was decided and what's still open is written down.</li>
+        <li>Code ships with tests, so a change that breaks something is caught before it goes live.</li>
       </ul>
     </div>
     <div class="block">
