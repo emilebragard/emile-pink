@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<base href="/">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>emile.pink</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -109,6 +110,11 @@ html.mapview{overflow:hidden}.mapview body{visibility:hidden;transform:none}.map
 .mapbox{position:fixed;inset:0;z-index:50;background:#8f6bf0}
 .mapview:has(.leg) .toggle{visibility:hidden}
 .mapview .toggle{position:fixed;z-index:51;top:14px;right:18px}
+.layers{position:fixed;z-index:51;top:84px;right:18px;display:flex;flex-direction:column;border:3px solid var(--ink);border-radius:14px;overflow:hidden;box-shadow:5px 6px 0 var(--purple);transform:rotate(-1deg)}
+.layers button{font:16px/1 "Permanent Marker",cursive;display:flex;align-items:center;gap:8px;padding:9px 14px;border:0;background:var(--paper);color:var(--ink);cursor:pointer;text-align:left}
+.layers button+button{border-top:3px solid var(--ink)}.layers button[aria-pressed=true]{background:var(--orange)}
+.layers i{width:26px;height:7px;border-radius:4px;background:var(--ink);box-shadow:0 0 0 2px var(--paper)}.layers [aria-pressed=true] i{background:var(--paper);box-shadow:0 0 0 2px var(--ink)}
+.mapview:has(.leg) .layers{visibility:hidden}
 #map{height:100%;font:16px/1.3 "Atkinson Hyperlegible",sans-serif}
 .pin{border:0;background:none;padding:0;cursor:pointer;display:flex;align-items:center;gap:8px}.pin.left{flex-direction:row-reverse}.pin i{flex:none;width:14px;height:14px;border-radius:50%;background:var(--orange);border:2px solid var(--ink)}
 .pin img{width:66px;height:66px;object-fit:cover;border:4px solid #fff;outline:2px solid var(--ink);box-shadow:3px 4px 0 rgba(42,8,56,.45);transform:rotate(-4deg);display:block}.pin.left img{transform:rotate(4deg)}
@@ -147,7 +153,18 @@ html.mapview{overflow:hidden}.mapview body{visibility:hidden;transform:none}.map
       <h2 class="stream">recent adventures</h2>
       <div class="toggle" role="group" aria-label="View"><button type="button" data-view="list" aria-pressed="true">list</button><button type="button" data-view="map" aria-pressed="false">map</button></div>
     </div>
-    <div class="mapbox" id="mapbox" hidden><div id="map"></div></div>
+    <div class="mapbox" id="mapbox" hidden><div id="map"></div><div class="layers" id="layers" role="group" aria-label="Which trip is on top" hidden><button type="button" data-dir="north"><i></i>northbound 2026</button><button type="button" data-dir="south"><i></i>southbound 2026</button></div></div>
+
+    <article class="post" id="index-2" data-at="-121.55,47.82" data-phone="right">
+      <div class="head"><h2>Index pt 2</h2><p class="when"><svg viewBox="0 0 48 48" role="img" aria-label="half moon, growing"><circle cx="24" cy="24" r="20" fill="#5a17b8"/><path d="M24 4A20 20 0 0 1 24 44A0.0 20 0 0 1 24 4Z" fill="#fff3d6"/><g fill="#2a0838" opacity=".16"><circle cx="31" cy="17" r="4"/><circle cx="33" cy="30" r="2.6"/><circle cx="17" cy="28" r="4.6"/><circle cx="19" cy="14" r="2.4"/></g><circle cx="24" cy="24" r="20" fill="none" stroke="#2a0838" stroke-width="3"/></svg>mid September</p></div>
+      <div class="photos">
+        <img style="--r:0.750" src="adventures/index2-ledge.webp" width="1200" height="1600" loading="lazy" alt="A climber in an orange helmet and pink clothes on a narrow ledge of a big gray wall, a rope and gear clipped beside them, with forested mountains behind.">
+        <img style="--r:0.750" src="adventures/index2-top.webp" width="1200" height="1600" loading="lazy" alt="A climber in pink lying on their back on a sloping rock top, arms out and eyes closed, with a valley and jagged peaks far below.">
+        <img style="--r:0.750" src="adventures/index2-stem.webp" width="1200" height="1600" loading="lazy" alt="A shirtless climber in a blue helmet stretched sideways across a wide gap between two gray granite walls, a rope hanging below.">
+        <img style="--r:0.750" src="adventures/index2-chimney.webp" width="1200" height="1600" loading="lazy" alt="A climber in a pink shirt and helmet wedged in a narrow chimney between two smooth gray rock walls.">
+        <img style="--r:0.750" src="adventures/index2-tracks.webp" width="1200" height="1600" loading="lazy" alt="A person walking away down a railroad track between tall trees, with low cloud on the mountains ahead.">
+      </div>
+    </article>
 
     <article class="post" id="squamish" data-at="-123.16,49.7" data-phone="left">
       <div class="head"><h2>Squamish</h2><p class="when"><svg viewBox="0 0 48 48" role="img" aria-label="just past full, shrinking"><circle cx="24" cy="24" r="20" fill="#5a17b8"/><path d="M24 4A20 20 0 0 0 24 44A14.1 20 0 0 0 24 4Z" fill="#fff3d6"/><g fill="#2a0838" opacity=".16"><circle cx="31" cy="17" r="4"/><circle cx="33" cy="30" r="2.6"/><circle cx="17" cy="28" r="4.6"/><circle cx="19" cy="14" r="2.4"/></g><circle cx="24" cy="24" r="20" fill="none" stroke="#2a0838" stroke-width="3"/></svg>all of August - mid September</p></div>
@@ -643,11 +660,13 @@ html.mapview{overflow:hidden}.mapview body{visibility:hidden;transform:none}.map
 
   // List or map. The map is real: OpenFreeMap, drawn from OpenStreetMap. It has one pin per post, from its data-at="lon,lat".
   // data-at is the middle of the whole area, never where a photo was taken. Single photo locations don't go in this page.
-  const feed = document.querySelector('.feed'), mapbox = document.getElementById('mapbox'), mapEl = document.getElementById('map');
+  const feed = document.querySelector('.feed'), mapbox = document.getElementById('mapbox'), mapEl = document.getElementById('map'), layers = document.getElementById('layers');
   let opened = false, whole = () => {};
   const show = v => {
     const on = v === 'map';
     document.documentElement.classList.toggle('mapview', on); mapbox.hidden = !on; rollAll();
+    const want = on ? '/map' : '/'; // the map lives at emile.pink/map (map/index.html sends a fresh visit back here)
+    if (location.pathname !== want || location.hash === '#map') history[location.hash === '#map' ? 'replaceState' : 'pushState'](null, '', want);
     document.querySelectorAll('.toggle button').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === v));
     if (on && !opened) { opened = true; openMap().catch(() => { opened = false; mapEl.textContent = ''; show('list'); }); }
     else if (on) whole(); // pressing map again shows the whole trip
@@ -707,7 +726,7 @@ html.mapview{overflow:hidden}.mapview body{visibility:hidden;transform:none}.map
     };
     openCard = el => card(spots.find(s => s.el === el));
     spots.forEach(pin);
-    // The trip by road, first stop to last, with arrows pointing the way it went. The line is in map/route.json and follows highways between areas and towns only.
+    // The trip by road, first stop to last, with arrows pointing the way it went. North to Squamish is ink; the way back south from Squamish is orange. The line is in map/route.json and follows highways between areas and towns only.
     const styled = new Promise(ok => map.once('style.load', ok)), road = async () => {
       const data = await fetch('map/route.json').then(a => { if (!a.ok) throw a; return a.json(); });
       await styled;
@@ -717,13 +736,31 @@ html.mapview{overflow:hidden}.mapview body{visibility:hidden;transform:none}.map
       map.addImage('trip-arrow', g.getImageData(0, 0, 40, 40), { pixelRatio: 2 });
       map.addSource('road', { type: 'geojson', data });
       const under = map.getStyle().layers.find(l => l.type === 'symbol'), round = { 'line-join': 'round', 'line-cap': 'round' };
-      map.addLayer({ id: 'road-edge', type: 'line', source: 'road', layout: round, paint: { 'line-color': '#fff3e8', 'line-width': 9 } }, under && under.id);
-      map.addLayer({ id: 'road', type: 'line', source: 'road', layout: round, paint: { 'line-color': '#2a0838', 'line-width': 4.5 } }, under && under.id);
-      map.addLayer({ id: 'road-arrows', type: 'symbol', source: 'road', layout: { 'symbol-placement': 'line', 'symbol-spacing': 55, 'icon-image': 'trip-arrow', 'icon-rotation-alignment': 'map', 'icon-allow-overlap': true, 'icon-ignore-placement': true } });
+      // One set of layers per direction, so either trip can be popped on top with the buttons on the map.
+      const DIRS = { north: ['#2a0838', '#fff3e8', 4.5, 9], south: ['#ff7a1a', '#2a0838', 5.5, 10] };
+      Object.entries(DIRS).forEach(([d, [ink, edge, w, ew]]) => {
+        const only = ['==', ['get', 'dir'], d];
+        map.addLayer({ id: 'edge-' + d, type: 'line', source: 'road', filter: only, layout: round, paint: { 'line-color': edge, 'line-width': ew } }, under && under.id);
+        map.addLayer({ id: 'line-' + d, type: 'line', source: 'road', filter: only, layout: round, paint: { 'line-color': ink, 'line-width': w } }, under && under.id);
+        map.addLayer({ id: 'arrows-' + d, type: 'symbol', source: 'road', filter: only, layout: { 'symbol-placement': 'line', 'symbol-spacing': 55, 'icon-image': 'trip-arrow', 'icon-rotation-alignment': 'map', 'icon-allow-overlap': true, 'icon-ignore-placement': true } });
+      });
+      const top = d => {
+        map.moveLayer('edge-' + d, under && under.id); map.moveLayer('line-' + d, under && under.id); map.moveLayer('arrows-' + d);
+        Object.keys(DIRS).forEach(k => { // the chosen trip is orange with a dark edge, the other ink with a light edge
+          const on = k === d;
+          map.setPaintProperty('line-' + k, 'line-color', on ? '#ff7a1a' : '#2a0838'); map.setPaintProperty('line-' + k, 'line-width', on ? 5.5 : 4.5);
+          map.setPaintProperty('edge-' + k, 'line-color', on ? '#2a0838' : '#fff3e8'); map.setPaintProperty('edge-' + k, 'line-width', on ? 10 : 9);
+        });
+        layers.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.dir === d));
+      };
+      layers.hidden = false;
+      layers.addEventListener('click', e => { const b = e.target.closest('button'); if (b) top(b.dataset.dir); });
+      top('south');
     };
     road().catch(() => {}); // the pins still work without the line
   };
-  if (location.hash === '#map') show('map');
+  if (location.hash === '#map' || location.pathname === '/map') show('map');
+  addEventListener('popstate', () => show(location.pathname === '/map' ? 'map' : 'list')); // browser back and forward
 
 }
 </script>
