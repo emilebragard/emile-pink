@@ -113,7 +113,7 @@ html.mapview{overflow:hidden}.mapview body{visibility:hidden;transform:none}.map
 .pin{border:0;background:none;padding:0;cursor:pointer;display:flex;align-items:center;gap:8px}.pin.left{flex-direction:row-reverse}.pin i{flex:none;width:14px;height:14px;border-radius:50%;background:var(--orange);border:2px solid var(--ink)}
 .pin img{width:66px;height:66px;object-fit:cover;border:4px solid #fff;outline:2px solid var(--ink);box-shadow:3px 4px 0 rgba(42,8,56,.45);transform:rotate(-4deg);display:block}.pin.left img{transform:rotate(4deg)}
 .pin span{font:17px/1.05 "Permanent Marker",cursive;color:var(--ink);background:var(--paper);border:2px solid var(--ink);padding:6px 8px;max-width:190px;text-align:left;text-wrap:balance}
-.pin:hover,.pin:focus-visible{z-index:5}.pin:hover span,.pin:focus-visible span{background:var(--orange)}.pin:focus-visible{outline:3px solid var(--purple);outline-offset:4px}
+.tabs{display:flex;flex-wrap:wrap;gap:10px 12px;margin:8px 0 6px}.tabs button{font:400 18px/1 "Bagel Fat One",Impact,sans-serif;color:var(--ink);background:var(--paper);border:2px solid var(--ink);border-radius:999px;padding:7px 16px;box-shadow:3px 3px 0 var(--purple);cursor:pointer}.tabs button[aria-selected=true]{background:var(--orange)}.tabs button:hover{transform:rotate(-2deg)}.photos[hidden]{display:none!important}.pin:hover,.pin:focus-visible{z-index:5}.pin:hover span,.pin:focus-visible span{background:var(--orange)}.pin:focus-visible{outline:3px solid var(--purple);outline-offset:4px}
 /* a leg opened from the map covers the whole window, with bigger photos than the list */
 .leg{position:absolute;inset:0;z-index:52;overflow:hidden auto;scrollbar-gutter:stable;overscroll-behavior:contain;background:var(--paper);padding:22px clamp(14px,2.5vw,40px) 50px}
 .leg>.next{right:92px}.leg>.prev{right:154px}.leg>[hidden]{display:block;visibility:hidden} /* the arrows go to the next section, so they sit by the × */
@@ -149,6 +149,41 @@ html.mapview{overflow:hidden}.mapview body{visibility:hidden;transform:none}.map
     </div>
     <div class="mapbox" id="mapbox" hidden><div id="map"></div></div>
 
+    <article class="post" id="squamish" data-at="-123.16,49.7" data-phone="left">
+      <div class="head"><h2>Squamish</h2><p class="when"><svg viewBox="0 0 48 48" role="img" aria-label="just past full, shrinking"><circle cx="24" cy="24" r="20" fill="#5a17b8"/><path d="M24 4A20 20 0 0 0 24 44A14.1 20 0 0 0 24 4Z" fill="#fff3d6"/><g fill="#2a0838" opacity=".16"><circle cx="31" cy="17" r="4"/><circle cx="33" cy="30" r="2.6"/><circle cx="17" cy="28" r="4.6"/><circle cx="19" cy="14" r="2.4"/></g><circle cx="24" cy="24" r="20" fill="none" stroke="#2a0838" stroke-width="3"/></svg>all of August - mid September</p></div>
+      <div class="tabs" role="tablist"><button type="button" role="tab" aria-selected="true" data-tab="climbing">climbing</button><button type="button" role="tab" aria-selected="false" data-tab="highlines">highlines</button><button type="button" role="tab" aria-selected="false" data-tab="views">views</button><button type="button" role="tab" aria-selected="false" data-tab="community">community</button></div>
+      <div class="photos" data-tab="climbing">
+        <img style="--r:0.750" src="adventures/sq-crack.webp" width="1200" height="1600" loading="lazy" alt="Looking up a long crack in gray granite to a climber small against a blue sky.">
+        <img style="--r:0.562" src="adventures/sq-slab-3.webp" width="900" height="1600" loading="lazy" alt="Looking down a rope to a climber in pink on a steep granite slab, high above a highway and a town.">
+        <img style="--r:0.750" src="adventures/sq-slab-2.webp" width="1200" height="1600" loading="lazy" alt="Looking down a rope to a climber on a granite slab, with a highway and a forest far below.">
+        <img style="--r:0.562" src="adventures/sq-slab-1.webp" width="900" height="1600" loading="lazy" alt="Looking up a granite slab and crack at a climber in pink, under a cloudy sky.">
+        <img style="--r:0.750" src="adventures/sq-slab-cloud.webp" width="1200" height="1600" loading="lazy" alt="Rounded granite ridges under a gray, cloudy sky.">
+        <video style="--r:0.5625" src="adventures/sq-ledge.mp4" poster="adventures/sq-ledge.webp" width="720" height="1280" muted loop playsinline controls preload="metadata" aria-label="A climber in orange walking along a narrow ledge on a tall granite wall, with a red rope beside them."></video>
+      </div>
+      <div class="photos" data-tab="highlines" hidden>
+        <img style="--r:0.750" src="adventures/sq-lines.webp" width="1200" height="1600" loading="lazy" alt="A teal highline running down from a cliff edge across a deep gap to a wall of granite, with a river valley below.">
+        <img style="--r:0.750" src="adventures/sq-gap.webp" width="1200" height="1600" loading="lazy" alt="A tiny person on a line strung high across a gap between two dark cliffs, with blue sky and clouds behind.">
+        <video style="--r:0.5625" src="adventures/sq-forest-highline.mp4" poster="adventures/sq-forest-highline.webp" width="720" height="1280" muted loop playsinline controls preload="metadata" aria-label="A person in pink among ferns and trees in a forest."></video>
+        <img style="--r:1.333" src="adventures/sq-highline-2.webp" width="1600" height="1200" loading="lazy" alt="A person on a highline far above a valley with a town, under hazy blue sky.">
+        <img style="--r:0.750" src="adventures/sq-highline-1.webp" width="1200" height="1600" loading="lazy" alt="A tiny person on a highline between granite towers, with mountains and a town far below.">
+      </div>
+      <div class="photos" data-tab="views" hidden>
+        <img style="--r:0.750" src="adventures/sq-cedars.webp" width="1200" height="1600" loading="lazy" alt="Tall cedars disappearing into fog.">
+        <img style="--r:3.187" src="adventures/sq-panorama.webp" width="2400" height="753" loading="lazy" alt="A wide view from the top of a granite cliff over a town, a river and mountains, with one person in pink sitting at the edge.">
+        <video style="--r:0.5625" src="adventures/sq-sunset-parking.mp4" poster="adventures/sq-sunset-parking.webp" width="720" height="1280" muted loop playsinline controls preload="metadata" aria-label="Vans parked under a power line tower at sunset, with mountains behind."></video>
+        <img style="--r:0.750" src="adventures/sq-cairn.webp" width="1200" height="1600" loading="lazy" alt="A stack of rocks beside a shallow creek in a sunny forest.">
+        <img style="--r:1.333" src="adventures/sq-summit-selfie.webp" width="1600" height="1200" loading="lazy" alt="Emile in an orange shirt and pink hat on a summit, arm out over a long blue inlet and mountains.">
+        <img style="--r:0.750" src="adventures/sq-forest.webp" width="1200" height="1600" loading="lazy" alt="Looking up through green trees to a pale sky.">
+      </div>
+      <div class="photos" data-tab="community" hidden>
+        <img style="--r:0.750" src="adventures/sq-friends.webp" width="1200" height="1600" loading="lazy" alt="Three friends in cozy, colorful clothes standing by the open back of a car.">
+        <img style="--r:0.750" src="adventures/sq-stuck.webp" width="1200" height="1600" loading="lazy" alt="A white van with a wheel dug into dirt, and a friend putting recovery boards under it.">
+        <img style="--r:0.750" src="adventures/sq-guitar.webp" width="1200" height="1600" loading="lazy" alt="Someone playing a pink guitar beside a small creek in the forest.">
+        <img style="--r:0.750" src="adventures/sq-space-net.webp" width="1200" height="1600" loading="lazy" alt="Emile in a pink hat in a net strung between tall trees, with friends in the net above.">
+        <img style="--r:1.333" src="adventures/sq-summit-friend.webp" width="1600" height="1200" loading="lazy" alt="Emile and a friend in helmets making faces on a summit above a blue inlet.">
+        <img style="--r:0.750" src="adventures/sq-van-wall.webp" width="1200" height="1600" loading="lazy" alt="The inside wall of a van, with a handwritten note, a picture and small keepsakes.">
+      </div>
+    </article>
     <article class="post" id="what-if-2026" data-at="-120.79,50.11" data-side="right" data-phone="left">
       <div class="head"><h2>What If 2026 (Regional Burn)</h2><p class="when"><svg viewBox="0 0 48 48" role="img" aria-label="half moon, growing"><circle cx="24" cy="24" r="20" fill="#5a17b8"/><path d="M24 4A20 20 0 0 1 24 44A0.0 20 0 0 1 24 4Z" fill="#fff3d6"/><g fill="#2a0838" opacity=".16"><circle cx="31" cy="17" r="4"/><circle cx="33" cy="30" r="2.6"/><circle cx="17" cy="28" r="4.6"/><circle cx="19" cy="14" r="2.4"/></g><circle cx="24" cy="24" r="20" fill="none" stroke="#2a0838" stroke-width="3"/></svg>late July</p></div>
       <div class="photos">
@@ -376,6 +411,14 @@ html.mapview{overflow:hidden}.mapview body{visibility:hidden;transform:none}.map
     box.style.height = y - GAP + 'px';
   };
   const allRows = () => document.querySelectorAll('.photos').forEach(rows);
+  // Tabs inside one post (Squamish): one tab's photos show at a time. Used in the list and in the map's full-window page.
+  const tabs = (root, after) => root.querySelectorAll('.tabs').forEach(bar => bar.addEventListener('click', e => {
+    const b = e.target.closest('button[data-tab]'); if (!b) return;
+    bar.querySelectorAll('button').forEach(o => o.setAttribute('aria-selected', o === b));
+    bar.parentNode.querySelectorAll('.photos[data-tab]').forEach(p => { p.hidden = p.dataset.tab !== b.dataset.tab; if (!p.hidden) rows(p); });
+    if (after) after();
+  }));
+  tabs(document.querySelector('.wall') || document, () => document.dispatchEvent(new Event('relayout')));
   document.fonts.ready.then(allRows); addEventListener('resize', allRows); // before the stickers' own resize, which needs the photos in place
 
   // Marquee: Emile's own lines from marquee.txt, looping. Each line is followed by a gap of half the window width,
@@ -491,6 +534,7 @@ html.mapview{overflow:hidden}.mapview body{visibility:hidden;transform:none}.map
   if (document.readyState === 'complete') go(); else addEventListener('load', go);
   let lastW = innerWidth;
   addEventListener('resize', () => { if (innerWidth !== lastW) { lastW = innerWidth; place(); } });
+  document.addEventListener('relayout', place); // a tab changed a post's height
 
   // Post videos lose the browser's controls for two buttons of our own, so a click anywhere else on them means full view.
   const ICON = { pause: 'M5 3h5v18H5zM14 3h5v18h-5z', play: 'M6 3l15 9-15 9z', on: 'M3 9v6h4l6 5V4L7 9zM16 7q5 5 0 10l1.6 1.6q6.6-6.6 0-13.2z', off: 'M3 9v6h4l6 5V4L7 9zM15 9.400l1.400-1.400 2.600 2.600L21.600 8 23 9.400 20.400 12l2.600 2.600-1.400 1.400-2.600-2.600-2.600 2.600-1.400-1.400 2.600-2.600z' };
@@ -526,17 +570,24 @@ html.mapview{overflow:hidden}.mapview body{visibility:hidden;transform:none}.map
   // It lands pulled out: on the section's place in the list, or on its full-window page in the map.
   const posts = [...document.querySelectorAll('.feed .post')];
   let openCard = null, shown = null, goal = null; // openCard and shown: the map's section page; goal: where a list scroll is heading
+  // Squamish has tabs: arrows go through its tabs before leaving it (Emile, 2026-12-14).
+  const tabBtns = root => root ? [...root.querySelectorAll(':scope > .tabs button, .leg > .tabs button')].filter(b => b.closest('.post, .leg') === root) : [];
+  const moveTab = (root, d) => { const b = tabBtns(root), i = b.findIndex(x => x.getAttribute('aria-selected') === 'true'); if (!b[i + d]) return false; b[i + d].click(); return true; };
+  const enterTab = (p, d) => { const b = tabBtns(p); if (b.length) (d < 0 ? b[b.length - 1] : b[0]).click(); };
   const beside = (p, d) => { const l = shown ? posts.filter(x => x.dataset.at) : posts, n = l.indexOf(p); return n < 0 ? null : l[n + d]; };
   const spot = p => { const b = p.getBoundingClientRect(), room = innerHeight - b.height; return Math.max(0, Math.min(document.documentElement.scrollHeight - innerHeight, scrollY + b.top - Math.max(28, room / 2))); };
-  const toPost = p => {
+  const toPost = (p, d) => {
+    if (d) enterTab(p, d);
     if (shown) { openCard(p); return; }
     goal = p; scrollTo({ top: spot(p), behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
   };
   for (const ev of ['wheel', 'touchstart', 'pointerdown']) addEventListener(ev, () => { goal = null; }, { passive: true });
   const step = d => { // no photo open: from section to section
-    if (shown) { const p = beside(shown, d); if (p) toPost(p); return; }
+    if (shown) { if (moveTab(mapbox.querySelector('.leg'), d)) return; const p = beside(shown, d); if (p) toPost(p, d); return; }
+    const here = goal || posts.find(x => Math.abs(spot(x) - scrollY) < 8);
+    if (here && moveTab(here, d)) { goal = here; return; }
     const p = goal ? beside(goal, d) : d > 0 ? posts.find(x => spot(x) > scrollY + 8) : posts.findLast(x => spot(x) < scrollY - 8);
-    if (p) toPost(p);
+    if (p) toPost(p, d);
   };
   const view = n => {
     at = n;
@@ -547,20 +598,21 @@ html.mapview{overflow:hidden}.mapview body{visibility:hidden;transform:none}.map
       fullVid.poster = m.poster; fullVid.src = m.currentSrc || m.src; fullVid.muted = m.muted; fullVid.setAttribute('aria-label', m.getAttribute('aria-label') || '');
       fullVid.currentTime = m.currentTime; fullVid.play().catch(() => {});
     } else { fullVid.removeAttribute('src'); fullImg.src = m.currentSrc || m.src; fullImg.alt = m.alt; }
+    const box = m.closest('.photos[data-tab]'); if (box && box.hidden) { const b = tabBtns(box.parentNode).find(x => x.dataset.tab === box.dataset.tab); if (b) b.click(); } // the open photo's tab shows behind it
     full.querySelector('.prev').hidden = !at && !beside(home, -1); full.querySelector('.next').hidden = at === set.length - 1 && !beside(home, 1);
     const after = set[at + 1]; if (after && after.tagName === 'IMG') new Image().src = after.currentSrc || after.src;
   };
   const turn = d => {
     if (set[at + d]) { view(at + d); return; }
     const p = beside(home, d);
-    if (p) { full.close(); toPost(p); }
+    if (p) { full.close(); toPost(p, d); }
   };
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-vid]');
     if (b) { const v = b.closest('.vid').querySelector('video'); if (b.dataset.vid === 'sound') v.muted = !v.muted; else if (v.paused) { held.delete(v); v.play(); } else { held.add(v); v.pause(); } return; }
     const m = e.target.closest('.photos img, .photos video, .sotm .sticker');
     if (!m) return;
-    const post = m.closest('.photos'); set = post ? [...post.querySelectorAll('img, video')] : [m];
+    const post = m.closest('.photos'); set = post ? [...(post.dataset.tab ? post.parentNode : post).querySelectorAll(post.dataset.tab ? ':scope > .photos img, :scope > .photos video' : 'img, video')] : [m]; // with tabs: every tab's photos, in tab order
     home = post && (post.closest('.leg') ? shown : post.closest('.post'));
     set.forEach(x => { if (x.tagName === 'VIDEO' && !x.muted && x !== m) x.muted = true; });
     view(set.indexOf(m)); full.showModal(); rollAll();
@@ -648,10 +700,10 @@ html.mapview{overflow:hidden}.mapview body{visibility:hidden;transform:none}.map
       shown = s.el; f.className = 'leg';
       const x = btn('shut', '×', 'Back to the map', () => { f.remove(); shown = null; s.pin.focus({ preventScroll: true }); });
       const prev = btn('prev', '←', 'Section before', () => step(-1)), next = btn('next', '→', 'Section after', () => step(1));
-      prev.hidden = !beside(s.el, -1); next.hidden = !beside(s.el, 1);
-      f.append(x, prev, next, s.el.querySelector('.head').cloneNode(true), s.el.querySelector('.photos').cloneNode(true));
+      const ends = () => { const b = tabBtns(f), i = b.findIndex(x => x.getAttribute('aria-selected') === 'true'); prev.hidden = !beside(s.el, -1) && !(i > 0); next.hidden = !beside(s.el, 1) && !(i >= 0 && i < b.length - 1); };
+      f.append(x, prev, next, ...[...s.el.querySelectorAll(':scope > .head, :scope > .tabs, :scope > .photos')].map(n => n.cloneNode(true))); tabs(f, () => ends()); ends();
       f.querySelectorAll('video').forEach(v => { v.muted = true; label(v); watch.observe(v); });
-      mapbox.append(f); rows(f.querySelector('.photos')); x.focus({ preventScroll: true });
+      mapbox.append(f); rows(f.querySelector('.photos:not([hidden])')); x.focus({ preventScroll: true });
     };
     openCard = el => card(spots.find(s => s.el === el));
     spots.forEach(pin);
