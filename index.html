@@ -152,6 +152,7 @@ html.mapview{overflow:hidden}.mapview body{visibility:hidden;transform:none}.map
 .leg h2{margin:0 200px 0 0;color:var(--purple);font:400 clamp(30px,4vw,54px)/1.05 "Bagel Fat One",Impact,sans-serif}
 .leg .photos{margin-top:22px;gap:34px 26px}.leg .photos>*{--h:60vh!important;--hmax:80vh!important}
 .leg>button{position:fixed;z-index:2;top:14px;right:24px;width:54px;height:54px;font:400 32px/1 "Bagel Fat One",Impact,sans-serif;background:var(--orange);border:3px solid var(--ink);color:var(--ink);box-shadow:4px 5px 0 var(--purple);cursor:pointer}.leg>button:focus-visible{outline:3px solid var(--purple);outline-offset:3px}
+@media(max-width:700px){.post:nth-child(n),.photos>:nth-child(n){transform:none}} /* phones: the post cards and their photos sit straight (Emile, 2026-12-14) */
 @media(max-width:700px){.pin img{display:none}.pin span{font-size:15px;max-width:124px;padding:5px 7px}}
 @media(max-width:700px){.pin span .when{display:none}}
 @media(max-width:600px){.head .when{font-size:21px}.when svg{width:34px;height:34px}.leg .head{margin-right:0;padding-right:0}.leg .head h2{margin-right:180px}}
