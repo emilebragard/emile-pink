@@ -101,6 +101,25 @@ img{color:transparent} /* no description text while a photo loads */
 .two{display:flex;gap:8px}.two>div{flex:calc(var(--r) * 100) 1 0;min-width:0}
 .two.three{flex-wrap:wrap}.two.three>div{flex-basis:calc(var(--r) * 110px)}
 .shot figcaption{font:19px/1.1 "Permanent Marker",cursive;color:var(--ink);text-align:center;padding:9px 4px 3px;text-wrap:balance}
+/* the title, the profile sticker, the sticker of the month and the van link sit in a left sidebar that stays put while the page scrolls; phones keep them on top */
+.sidejunk{display:flex;flex-direction:column;align-items:center;gap:22px}
+@media(min-width:701px){
+body{display:grid;grid-template-columns:250px minmax(0,1fr);align-items:start}
+.marquee{grid-column:1/-1}
+header{grid-column:1;grid-row:2/span 2;position:sticky;top:0;height:100vh;box-sizing:border-box;overflow:auto;scrollbar-width:none;padding:20px 14px;display:grid;grid-template-columns:auto 1fr;align-content:start;justify-items:center;gap:18px}
+main.wall{grid-column:2;grid-row:2;padding-left:clamp(16px,2vw,32px)}
+footer{grid-column:2;grid-row:3}
+header h1{grid-column:1;grid-row:1/span 4;writing-mode:vertical-rl;rotate:180deg;font-size:96px;align-self:start}
+header h1 span{transform:none!important}
+header .me{grid-column:2;width:96px;rotate:4deg}
+header .sotm{grid-column:2;width:150px}.sotm figcaption{font-size:15px}
+header .sidejunk{grid-column:2}header .junk{font-size:13px;padding:10px;max-width:150px}header a.vanlink{font-size:16px}
+}
+@media(max-width:700px){header{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center}header .me{grid-column:1;grid-row:1}header h1{grid-column:2;grid-row:1}header .sotm{grid-column:3;grid-row:1}.sidejunk{grid-column:1/-1;flex-direction:row;justify-content:center;padding-top:14px}}
+.mapback{display:none;position:fixed;z-index:51;top:14px;left:18px;font:400 22px/1 "Bagel Fat One",Impact,sans-serif;min-height:48px;padding:8px 18px 10px;border:3px solid var(--ink);border-radius:14px;background:var(--paper);color:var(--ink);box-shadow:5px 6px 0 var(--purple);transform:rotate(-1.5deg);cursor:pointer}
+.mapback:hover{background:var(--orange)}.mapback:focus-visible{outline:3px solid var(--purple);outline-offset:3px}
+.mapview .mapback{display:block}.mapview:has(.leg) .mapback{visibility:hidden}
+.mapview .maplibregl-ctrl-top-left{top:76px}
 /* list or map */
 .streamrow{display:flex;flex-wrap:wrap;align-items:center;gap:14px 28px;margin-bottom:-24px}.streamrow .stream{margin:0}
 .toggle{display:flex;border:3px solid var(--ink);border-radius:14px;overflow:hidden;box-shadow:5px 6px 0 var(--purple);transform:rotate(1.5deg)}
@@ -147,21 +166,21 @@ html.mapview{overflow:hidden}.mapview body{visibility:hidden;transform:none}.map
     <figcaption>sticker of the month</figcaption>
     <img class="sticker" src="stickers/2026-12.webp" width="580" height="606" alt="A street sticker. Turquoise letters read 'Don't bust the crust!!!' over a desert crust pattern. A turquoise hand squirts white liquid over a photo of Elon Musk mid salute, with 'Bust on Musk!' in pink. Small print at the bottom: 'Protect sacred land, resist fascism! Respect the desert's fragile soil, stay on trails!'">
   </figure>
+  <div class="sidejunk">
+    <div class="junk counter" id="counter" hidden>visitors so far<b id="count">······</b></div>
+    <a class="junk vanlink" href="projects/van-data/">all my van's data on one screen</a>
+  </div>
   <img class="me" src="adventures/emile-sticker.webp" width="452" height="1361" alt="Emile">
 </header>
 
 <main class="wall" id="wall">
-  <aside class="margin left" aria-label="Things stuck to the wall">
-    <div class="junk counter" id="counter" hidden>visitors so far<b id="count">······</b></div>
-    <a class="junk vanlink" href="projects/van-data/">all my van's data on one screen</a>
-  </aside>
 
   <section class="feed" aria-label="Recent adventures">
     <div class="streamrow">
       <h2 class="stream">recent adventures</h2>
       <div class="toggle" role="group" aria-label="View"><button type="button" data-view="list" aria-pressed="true">list</button><button type="button" data-view="map" aria-pressed="false">map</button></div>
     </div>
-    <div class="mapbox" id="mapbox" hidden><div id="map"></div><div class="layers" id="layers" role="group" aria-label="Which trip is on top" hidden><button type="button" data-dir="north"><i></i>northbound 2026</button><button type="button" data-dir="south"><i></i>southbound 2026</button></div></div>
+    <div class="mapbox" id="mapbox" hidden><button class="mapback" type="button" aria-label="Back to the list">&larr; back</button><div id="map"></div><div class="layers" id="layers" role="group" aria-label="Which trip is on top" hidden><button type="button" data-dir="north"><i></i>northbound 2026</button><button type="button" data-dir="south"><i></i>southbound 2026</button></div></div>
 
     <article class="post" id="k-hole" data-at="-121.06,43.36" data-cover="adventures/khole-dawn.webp">
       <div class="head"><h2>K-Hole</h2><p class="when"><svg viewBox="0 0 48 48" role="img" aria-label="growing crescent"><circle cx="24" cy="24" r="20" fill="#5a17b8"/><path d="M24 4A20 20 0 0 1 24 44A14.1 20 0 0 0 24 4Z" fill="#fff3d6"/><g fill="#2a0838" opacity=".16"><circle cx="31" cy="17" r="4"/><circle cx="33" cy="30" r="2.6"/><circle cx="17" cy="28" r="4.6"/><circle cx="19" cy="14" r="2.4"/></g><circle cx="24" cy="24" r="20" fill="none" stroke="#2a0838" stroke-width="3"/></svg>mid October</p></div>
@@ -721,6 +740,7 @@ html.mapview{overflow:hidden}.mapview body{visibility:hidden;transform:none}.map
     if (on && !opened) { opened = true; openMap().catch(() => { opened = false; mapEl.textContent = ''; show('list'); }); }
     else if (on) whole(); // pressing map again shows the whole trip
   };
+  mapbox.querySelector('.mapback').addEventListener('click', () => { show('list'); document.querySelector('[data-view=list]').focus({ preventScroll: true }); });
   document.querySelector('.toggle').addEventListener('click', e => { const b = e.target.closest('button'); if (b) show(b.dataset.view); });
   addEventListener('keydown', e => { // Esc closes the open photos, then the map
     if (e.key !== 'Escape' || mapbox.hidden || document.querySelector('dialog[open]')) return;
@@ -777,7 +797,8 @@ html.mapview{overflow:hidden}.mapview body{visibility:hidden;transform:none}.map
       seen.forEach(v => cols[v.s.south ? 'east' : 'west'].push(v));
       for (const [side, list] of Object.entries(cols)) {
         if (!list.length) continue;
-        const top = side === 'east' ? Math.max(10, lb) : 54, bottom = H - 30;
+        const lt = Math.max(0, ...[...document.querySelectorAll('.mapview .mapback, .maplibregl-ctrl-top-left .maplibregl-ctrl')].map(e => e.getBoundingClientRect().bottom - box.top)) + 10; // below the back and zoom buttons
+        const top = side === 'east' ? Math.max(10, lb) : lt, bottom = H - 30;
         const stack = size => {
           list.forEach(v => { v.s.pin.classList.toggle('small', size === 1); v.s.pin.classList.toggle('tiny', size === 2); v.w = v.s.tag.offsetWidth; v.h = v.s.tag.offsetHeight; });
           return list.reduce((t, v) => t + v.h + G, -G) <= bottom - top;
