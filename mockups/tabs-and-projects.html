@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mockup: tabs, blog, projects</title>
+<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Permanent+Marker&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* MOCKUP ONLY, not part of the site. Words in [brackets] and the project names are placeholders until Emile gives the real ones. */
+:root{--wall:#ff3fa4;--wall2:#ff6bbd;--ink:#2a0838;--purple:#5a17b8;--violet:#9b4dff;--orange:#ff7a1a;--paper:#fff3e8;--paper2:#ffe0f0;--tape:rgba(255,232,150,.78)}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:17px/1.6 "Atkinson Hyperlegible",sans-serif;background-color:var(--wall);background-image:radial-gradient(circle at 20% 30%,var(--wall2) 0 2px,transparent 3px);background-size:37px 41px;min-height:100vh}
+.mock{position:sticky;top:0;z-index:99;background:var(--ink);color:var(--paper);font-size:14px;padding:8px 14px;display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center}
+.mock b{color:var(--orange)}.mock button{font:inherit;background:var(--paper);color:var(--ink);border:2px solid var(--paper);border-radius:6px;padding:2px 9px;cursor:pointer}
+.mock button[aria-pressed=true]{background:var(--orange);border-color:var(--orange)}.mock span{display:flex;gap:5px;align-items:center}
+header{padding:36px max(16px,4vw) 6px;display:flex;align-items:center;gap:30px;flex-wrap:wrap}
+h1{font:400 clamp(60px,11vw,150px)/.85 "Bagel Fat One",sans-serif;margin:0;color:var(--paper);-webkit-text-stroke:3px var(--ink);text-shadow:6px 6px 0 var(--ink);letter-spacing:-.03em}
+h1 i{font-style:normal;color:var(--orange);display:inline-block;transform:rotate(-6deg)}
+main{max-width:1260px;margin:0 auto;padding:10px max(16px,4vw) 80px}
+
+/* ---- tabs: three styles ---- */
+nav{display:flex;flex-wrap:wrap;gap:14px;margin:0 0 30px}
+nav button{cursor:pointer;color:var(--ink)}
+/* A: paper folder tabs taped to the top of the wall */
+.tA nav{gap:4px;margin-bottom:0;padding-left:20px}
+.tA nav button{font:400 26px/1 "Bagel Fat One",sans-serif;background:var(--paper2);border:3px solid var(--ink);border-bottom:0;border-radius:16px 16px 0 0;padding:12px 26px 10px;transform:translateY(3px)}
+.tA nav button:nth-child(2){transform:translateY(3px) rotate(1deg)}.tA nav button:nth-child(3){transform:translateY(3px) rotate(-1deg)}
+.tA nav button[aria-pressed=true]{background:var(--paper);padding-top:16px;position:relative;z-index:2}
+.tA .page{background:var(--paper);border:3px solid var(--ink);padding:30px clamp(16px,3vw,36px);box-shadow:10px 12px 0 var(--purple)}
+/* B: three round stickers slapped on the wall */
+.tB nav{gap:22px}
+.tB nav button{font:400 22px/1 "Bagel Fat One",sans-serif;width:118px;height:118px;border-radius:50%;border:3px solid var(--ink);background:var(--paper);box-shadow:4px 5px 0 rgba(42,8,56,.4)}
+.tB nav button:nth-child(1){transform:rotate(-8deg)}.tB nav button:nth-child(2){transform:rotate(5deg) translateY(10px)}.tB nav button:nth-child(3){transform:rotate(-3deg)}
+.tB nav button[aria-pressed=true]{background:var(--orange);transform:rotate(0) scale(1.08)}
+/* C: scrawled words, the open one circled in marker */
+.tC nav{gap:34px;padding-left:8px}
+.tC nav button{font:400 34px/1 "Permanent Marker",cursive;background:none;border:0;color:var(--paper);text-shadow:3px 3px 0 var(--ink);padding:14px 18px;position:relative}
+.tC nav button[aria-pressed=true]::after{content:"";position:absolute;inset:0 -6px;border:4px solid var(--orange);border-radius:50% 45% 55% 48%;transform:rotate(-4deg)}
+
+/* ---- adventures stand-in ---- */
+.stub{background:var(--paper);border:3px solid var(--ink);padding:24px;box-shadow:10px 12px 0 var(--purple);transform:rotate(-1deg)}
+.tA .stub{box-shadow:none;transform:none;border:0;padding:0}
+.stub h2{font:400 40px/1 "Bagel Fat One",sans-serif;color:var(--purple);margin:0 0 6px}
+.stub p{margin:0}
+
+/* ---- blog: two styles ---- */
+.post{margin:0 auto 44px;max-width:760px;position:relative}
+.post h2{font:400 clamp(30px,5vw,44px)/1.05 "Bagel Fat One",sans-serif;color:var(--purple);margin:0 0 4px}
+.post .when{font:20px "Permanent Marker",cursive;margin:0 0 14px}
+.post p{margin:0 0 12px}.post .more{font:19px "Permanent Marker",cursive;color:var(--orange);-webkit-text-stroke:.3px var(--ink)}
+/* a: lined notebook pages, torn at the top */
+.ba .post{background:#fffdf6 repeating-linear-gradient(transparent 0 31px,#b9d3f0 31px 32px);padding:34px 34px 26px 70px;border:2px solid var(--ink);box-shadow:6px 8px 0 rgba(42,8,56,.35);line-height:32px;
+  clip-path:polygon(0 8px,4% 0,9% 7px,15% 1px,22% 8px,30% 2px,38% 7px,47% 0,55% 6px,63% 1px,71% 8px,80% 2px,88% 7px,95% 0,100% 6px,100% 100%,0 100%)}
+.ba .post img{float:right;width:220px;height:160px;object-fit:cover;margin:0 0 10px 18px;border:6px solid #fff;box-shadow:2px 3px 0 rgba(42,8,56,.3);transform:rotate(3deg)}
+.ba .post::before{content:"";position:absolute;left:48px;top:0;bottom:0;border-left:2px solid #f08aa8}
+.ba .post:nth-child(even){transform:rotate(.7deg)}.ba .post:nth-child(odd){transform:rotate(-.6deg)}
+/* b: photocopied flyers with a big photo on top */
+.bb .post{background:var(--paper);border:3px solid var(--ink);padding:0 0 22px;box-shadow:10px 12px 0 var(--purple)}
+.bb .post img{display:block;width:100%;height:260px;object-fit:cover;filter:grayscale(1) contrast(1.4);border-bottom:3px solid var(--ink);mix-blend-mode:multiply}
+.bb .post>*:not(img){margin-left:28px;margin-right:28px}.bb .post h2{margin-top:18px}
+.bb .post:nth-child(even){transform:rotate(1deg)}.bb .post:nth-child(odd){transform:rotate(-1deg)}
+
+/* ---- projects: bubbles, all the same size, shuffled on every visit ---- */
+.cloud{position:relative;margin:10px auto 0}
+.bub{text-decoration:none;position:absolute;width:var(--d);height:var(--d);border-radius:50%;display:grid;place-items:center;text-align:center;cursor:pointer;border:0;padding:0;color:var(--ink);font:inherit}
+.bub b{display:block;font:400 calc(var(--d) * .115)/1.02 "Bagel Fat One",sans-serif;padding:0 14%}
+.bub small{display:block;font:calc(var(--d) * .07)/1.15 "Permanent Marker",cursive;margin-top:6px;padding:0 18%}
+/* 1: soap bubbles over the wall */
+.p1 .bub{background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.95) 0 7%,rgba(255,255,255,0) 15%),radial-gradient(circle at 50% 50%,rgba(255,243,232,.55) 50%,rgba(155,77,255,.55) 68%,rgba(255,122,26,.5) 74%,rgba(255,255,255,.75) 77%);border:3px solid rgba(42,8,56,.75);box-shadow:inset -8px -10px 18px rgba(90,23,184,.35),5px 7px 0 rgba(42,8,56,.18);backdrop-filter:blur(2px)}
+.p1 .bub img{position:absolute;inset:14%;width:72%;height:72%;object-fit:cover;border-radius:50%;opacity:.35;z-index:-1}
+/* 2: a clump of flat colour circles, like balloons tied together */
+.p2 .bub{border:3px solid var(--ink);box-shadow:4px 5px 0 var(--ink)}
+.p2 .bub:nth-child(4n+1){background:var(--orange)}.p2 .bub:nth-child(4n+2){background:var(--paper)}.p2 .bub:nth-child(4n+3){background:var(--violet);color:var(--paper)}.p2 .bub:nth-child(4n){background:var(--paper2)}
+.p2 .bub img{display:none}
+/* 3: round photo stickers with a white die-cut edge, the name curving along the top */
+.p3 .bub{background:#fff;filter:drop-shadow(3px 4px 0 rgba(42,8,56,.5));transform:rotate(var(--rot))}
+.p3 .bub img{position:absolute;inset:9%;width:82%;height:82%;object-fit:cover;border-radius:50%;border:3px solid var(--ink)}
+.p3 .bub .ph{position:absolute;inset:9%;border-radius:50%;border:3px solid var(--ink)}
+.p3 .bub>b,.p3 .bub>small{display:none}.p3 .bub svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.p3 .bub text{font:400 15px "Bagel Fat One",sans-serif;fill:var(--ink);paint-order:stroke;stroke:#fff;stroke-width:5px}
+.bub svg{display:none}.p3 .bub svg{display:block}
+.bub:hover{filter:brightness(1.06)}.p3 .bub:hover{transform:rotate(0) scale(1.04)}
+.note{font:20px/1.3 "Permanent Marker",cursive;color:var(--paper);text-shadow:2px 2px 0 var(--ink);margin:0 0 10px}
+.tA .note{color:var(--ink);text-shadow:none}
+/* rounded squares instead of circles */
+.tB nav a.out{display:grid;place-items:center;text-decoration:none;color:var(--ink);font:400 22px/1 "Bagel Fat One",sans-serif;width:118px;height:118px;border-radius:50%;border:3px solid var(--ink);background:var(--paper2);box-shadow:4px 5px 0 rgba(42,8,56,.4);transform:rotate(6deg)}
+.sqT.tB nav a.out{width:auto;height:74px;padding:0 30px;border-radius:22px;font-size:26px}
+.sqT.tB nav button{width:auto;height:74px;padding:0 30px;border-radius:22px;font-size:26px}
+.sqP .bub{border-radius:22%;transform:rotate(var(--rot))}
+[hidden]{display:none!important}
+</style>
+</head>
+<body class="tB p2">
+<div class="mock"><b>MOCKUP</b>
+  <span>tabs: <button data-k="t" data-v="A">A folder tabs</button><button data-k="t" data-v="B">B stickers</button><button data-k="t" data-v="C">C scrawl</button></span>
+  <span>projects: <button data-k="p" data-v="1">1 soap bubbles</button><button data-k="p" data-v="2">2 balloon clump</button><button data-k="p" data-v="3">3 photo stickers</button></span>
+  <span>shape: <button data-k="s" data-v="0">round</button><button data-k="s" data-v="T">rectangle tabs</button><button data-k="s" data-v="P">square projects</button><button data-k="s" data-v="TP">rectangle tabs + square projects</button></span>
+  <span><button id="again">shuffle again</button></span>
+</div>
+<header><h1>emile<i>.</i>pink</h1></header>
+<main>
+  <nav aria-label="Sections"><button data-tab="adv">adventures</button><button data-tab="proj" aria-pressed="true">projects</button><a class="out" href="/professional/">professional ↗</a></nav>
+  <div class="page">
+    <section id="adv" hidden><div class="stub"><h2>recent adventures</h2><p>Stays exactly as it is now: the list and map, What If 2026 down to the van build.</p></div></section>
+    <section id="proj">
+      <div class="cloud" id="cloud"></div>
+    </section>
+  </div>
+</main>
+<script>
+// only the two projects Emile named; names and one-liners wait for his words
+const LINES = {
+  A: ['a database of all current and historical slackline gear', 'solar, water, heat, history - all on one screen'],
+  B: ['a database of all current and historical slackline gear', 'solar, water, heat, history - all on one screen'],
+  C: ['a database of all current and historical slackline gear', 'solar, water, heat, history - all on one screen'],
+};
+const P = [
+  ['SlackData', LINES.A[0], '../adventures/coast-highline-1.webp', 'https://slackdata.org'],
+  ['Van Systems Project', LINES.A[1], '../adventures/2026-06-13-van-inside.webp', '/projects/van-data/'],
+];
+const body = document.body, cloud = document.getElementById('cloud');
+let order = [];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+function place() {
+  const W = cloud.parentElement.clientWidth, n = order.length, d = Math.round(Math.min(220, Math.max(130, W / 3.6)));
+  const clump = body.classList.contains('p2'), gap = clump ? 5 : W < 600 ? 14 : 34;
+  let H = Math.ceil(n * (d + gap) ** 2 * (clump ? 1.05 : 1.5) / W) + d, spots;
+  for (let tries = 0; tries < 60; tries++, H += 30) {
+    spots = [];
+    for (let k = 0; k < n; k++) {
+      let best = null;
+      for (let c = 0; c < 600; c++) {
+        const x = Math.random() * (W - d), y = Math.random() * (H - d);
+        if (spots.some(s => (body.classList.contains('sqP') ? Math.max(Math.abs(s.x - x), Math.abs(s.y - y)) : Math.hypot(s.x - x, s.y - y)) < d + gap)) continue;
+        const score = clump ? Math.hypot(x - (W - d) / 2, (y - (H - d) / 2) * 1.6) : Math.random();
+        if (!best || score < best.score) best = { x, y, score };
+        if (!clump) break;
+      }
+      if (!best) break; spots.push(best);
+    }
+    if (spots.length === n) break;
+  }
+  cloud.style.height = H + 'px';
+  cloud.innerHTML = '';
+  order.forEach(([name, line, img, href], i) => {
+    const b = document.createElement('a'), s = spots[i];
+    b.className = 'bub'; b.href = href;
+    b.style.cssText = `--d:${d}px;left:${s.x}px;top:${s.y}px;--rot:${(Math.random() * (body.classList.contains('sqP') ? 6 : 16) - (body.classList.contains('sqP') ? 3 : 8)).toFixed(1)}deg`;
+    const id = 'c' + i, r = 50 - 4;
+    b.innerHTML = (img ? `<img src="${img}" alt="">` : '<span class="ph" style="background:' + ['#ff7a1a', '#9b4dff', '#ffe0f0', '#fff3e8'][i % 4] + '"></span>') +
+      `<b>${name}</b><small>${line}</small>` +
+      `<svg viewBox="0 0 100 100" aria-hidden="true"><path id="${id}" d="M ${50 - r} 50 A ${r} ${r} 0 0 1 ${50 + r} 50" fill="none"/><text font-size="${name.length > 14 ? 9 : 11}"><textPath href="#${id}" startOffset="50%" text-anchor="middle">${name}</textPath></text></svg>`;
+
+    cloud.append(b);
+  });
+}
+function set(k, v) {
+  if (k === 's') { body.classList.toggle('sqT', v.includes('T')); body.classList.toggle('sqP', v.includes('P')); document.querySelectorAll('.mock [data-k=s]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v)); place(); return; }
+  body.className = body.className.split(' ').filter(c => c[0] !== k).concat(k + v).join(' ');
+  document.querySelectorAll(`.mock [data-k=${k}]`).forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v));
+  if (k === 'l') { P[0][1] = LINES[v][0]; P[1][1] = LINES[v][1]; order.forEach(o => o[1] = P.find(p => p[0] === o[0])[1]); }
+  if (k === 'p' || k === 'l') place();
+}
+document.querySelectorAll('.mock [data-k]').forEach(b => b.onclick = () => set(b.dataset.k, b.dataset.v));
+document.getElementById('again').onclick = () => { order = shuffle(P); place(); };
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('nav button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  document.querySelectorAll('.page>section').forEach(s => s.hidden = s.id !== b.dataset.tab);
+  if (b.dataset.tab === 'proj') place();
+});
+order = shuffle(P);
+['tB', 'p2', 'lA'].forEach(c => set(c[0], c[1]));
+set('s', 'TP');
+order = shuffle(P); place();
+addEventListener('resize', place);
+</script>
+</body>
+</html>
