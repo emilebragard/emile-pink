@@ -114,13 +114,18 @@ html.mapview{overflow:hidden}.mapview body{visibility:hidden;transform:none}.map
 .mapview .toggle{position:fixed;z-index:51;top:14px;right:18px}
 .layers{position:fixed;z-index:51;top:84px;right:18px;display:flex;flex-direction:column;border:3px solid var(--ink);border-radius:14px;overflow:hidden;box-shadow:5px 6px 0 var(--purple);transform:rotate(-1deg)}
 .layers button{font:16px/1 "Permanent Marker",cursive;display:flex;align-items:center;gap:8px;padding:9px 14px;border:0;background:var(--paper);color:var(--ink);cursor:pointer;text-align:left}
-.layers button+button{border-top:3px solid var(--ink)}.layers button[aria-pressed=true]{background:var(--orange)}
-.layers i{width:26px;height:7px;border-radius:4px;background:var(--ink);box-shadow:0 0 0 2px var(--paper)}.layers [aria-pressed=true] i{background:var(--paper);box-shadow:0 0 0 2px var(--ink)}
+.layers button+button{border-top:3px solid var(--ink)}
+.layers i{width:26px;height:8px;border-radius:4px;box-shadow:0 0 0 2px var(--ink)}.layers [data-dir=north] i{background:var(--purple)}.layers [data-dir=south] i{background:var(--orange)}.layers button[aria-pressed=true]{background:#ffd9ec}
 .mapview:has(.leg) .layers{visibility:hidden}
 #map{height:100%;font:16px/1.3 "Atkinson Hyperlegible",sans-serif}
-.pin{border:0;background:none;padding:0;cursor:pointer;display:flex;align-items:center;gap:8px}.pin.left{flex-direction:row-reverse}.pin i{flex:none;width:14px;height:14px;border-radius:50%;background:var(--orange);border:2px solid var(--ink)}
-.pin img{width:66px;height:66px;object-fit:cover;border:4px solid #fff;outline:2px solid var(--ink);box-shadow:3px 4px 0 rgba(42,8,56,.45);transform:rotate(-4deg);display:block}.pin.left img{transform:rotate(4deg)}
-.pin span{font:17px/1.05 "Permanent Marker",cursive;color:var(--ink);background:var(--paper);border:2px solid var(--ink);padding:6px 8px;max-width:190px;text-align:left;text-wrap:balance}
+.pin{position:relative;display:block;width:0;height:0;border:0;background:none;padding:0;cursor:pointer}
+.pin i{position:absolute;z-index:2;left:-9px;top:-9px;width:14px;height:14px;border-radius:50%;background:var(--orange);border:2px solid var(--ink)}
+.pin .tag{position:absolute;z-index:1;left:0;top:0;width:max-content;display:flex;align-items:center;gap:8px;white-space:nowrap;translate:var(--tx,12px) var(--ty,-40px)}
+.pin .lead{position:absolute;left:0;top:-1.5px;height:3px;width:var(--len,0);background:var(--ink);transform-origin:0 50%;rotate:var(--ang,0rad);pointer-events:none}
+.pin.small img{width:42px;height:42px;border-width:3px}.pin.tiny img{display:none}.pin.north i{background:var(--purple)}
+.pin.north span{border:3px solid var(--purple);box-shadow:4px 4px 0 var(--purple)}.pin.south span{border:3px solid var(--orange);box-shadow:4px 4px 0 var(--orange)}.pin.north img{outline-color:var(--purple)}.pin.south img{outline-color:var(--orange)}.pin.north .lead{background:var(--purple)}.pin.south .lead{background:var(--orange);box-shadow:0 0 0 1px var(--ink)} /* each label in its trip's colour, like the road */.pin.moving .tag{transition:translate .3s}.pin.moving .lead{transition:width .3s,rotate .3s}
+.pin img{width:66px;height:66px;object-fit:cover;border:4px solid #fff;outline:2px solid var(--ink);box-shadow:3px 4px 0 rgba(42,8,56,.45);transform:rotate(-4deg);display:block}
+.pin span{font:17px/1.05 "Permanent Marker",cursive;color:var(--ink);background:var(--paper);border:2px solid var(--ink);padding:6px 8px;max-width:190px;white-space:normal;text-align:left;text-wrap:balance}
 .tabs{display:flex;flex-wrap:wrap;gap:10px 12px;margin:8px 0 6px}.tabs button{font:400 18px/1 "Bagel Fat One",Impact,sans-serif;color:var(--ink);background:var(--paper);border:2px solid var(--ink);border-radius:999px;padding:7px 16px;box-shadow:3px 3px 0 var(--purple);cursor:pointer}.tabs button[aria-selected=true]{background:var(--orange)}.tabs button:hover{transform:rotate(-2deg)}.photos[hidden]{display:none!important}.pin:hover,.pin:focus-visible{z-index:5}.pin:hover span,.pin:focus-visible span{background:var(--orange)}.pin:focus-visible{outline:3px solid var(--purple);outline-offset:4px}
 /* a leg opened from the map covers the whole window, with bigger photos than the list */
 .leg{position:absolute;inset:0;z-index:52;overflow:hidden auto;scrollbar-gutter:stable;overscroll-behavior:contain;background:var(--paper);padding:22px clamp(14px,2.5vw,40px) 50px}
@@ -128,8 +133,7 @@ html.mapview{overflow:hidden}.mapview body{visibility:hidden;transform:none}.map
 .leg h2{margin:0 200px 0 0;color:var(--purple);font:400 clamp(30px,4vw,54px)/1.05 "Bagel Fat One",Impact,sans-serif}
 .leg .photos{margin-top:22px;gap:34px 26px}.leg .photos>*{--h:60vh!important;--hmax:80vh!important}
 .leg>button{position:fixed;z-index:2;top:14px;right:24px;width:54px;height:54px;font:400 32px/1 "Bagel Fat One",Impact,sans-serif;background:var(--orange);border:3px solid var(--ink);color:var(--ink);box-shadow:4px 5px 0 var(--purple);cursor:pointer}.leg>button:focus-visible{outline:3px solid var(--purple);outline-offset:3px}
-@media(min-width:700px){.pin[style] img,.pin[style] span{translate:var(--nx) var(--ny)}.pin[style]::before{content:"";position:absolute;left:7px;top:50%;width:var(--len);height:3px;background:var(--ink);transform-origin:0 50%;rotate:var(--ang);pointer-events:none}} /* data-nudge moves a crowded label off its dot, with a line back to it */
-@media(max-width:700px){.pin img{display:none}.pin.below{flex-direction:column;gap:4px}.pin span{font-size:15px;max-width:124px;padding:5px 7px}}
+@media(max-width:700px){.pin img{display:none}.pin span{font-size:15px;max-width:124px;padding:5px 7px}}
 @media(max-width:700px){.pin span .when{display:none}}
 @media(max-width:600px){.head .when{font-size:21px}.when svg{width:34px;height:34px}.leg .head{margin-right:0;padding-right:0}.leg .head h2{margin-right:180px}}
 </style>
@@ -159,7 +163,7 @@ html.mapview{overflow:hidden}.mapview body{visibility:hidden;transform:none}.map
     </div>
     <div class="mapbox" id="mapbox" hidden><div id="map"></div><div class="layers" id="layers" role="group" aria-label="Which trip is on top" hidden><button type="button" data-dir="north"><i></i>northbound 2026</button><button type="button" data-dir="south"><i></i>southbound 2026</button></div></div>
 
-    <article class="post" id="k-hole" data-at="-121.06,43.36" data-side="right" data-nudge="150,120" data-phone="right">
+    <article class="post" id="k-hole" data-at="-121.06,43.36" data-cover="adventures/khole-dawn.webp">
       <div class="head"><h2>K-Hole</h2><p class="when"><svg viewBox="0 0 48 48" role="img" aria-label="growing crescent"><circle cx="24" cy="24" r="20" fill="#5a17b8"/><path d="M24 4A20 20 0 0 1 24 44A14.1 20 0 0 0 24 4Z" fill="#fff3d6"/><g fill="#2a0838" opacity=".16"><circle cx="31" cy="17" r="4"/><circle cx="33" cy="30" r="2.6"/><circle cx="17" cy="28" r="4.6"/><circle cx="19" cy="14" r="2.4"/></g><circle cx="24" cy="24" r="20" fill="none" stroke="#2a0838" stroke-width="3"/></svg>mid October</p></div>
       <div class="photos">
         <img style="--r:1.333" src="adventures/khole-sunset-line.webp" width="1600" height="1200" loading="lazy" alt="A person sitting on a slackline at sunset above dry scrub, with an orange windsock below and pink clouds.">
@@ -177,7 +181,7 @@ html.mapview{overflow:hidden}.mapview body{visibility:hidden;transform:none}.map
       </div>
     </article>
 
-    <article class="post" id="bend" data-at="-121.31,44.06" data-side="right" data-nudge="215,25" data-phone="right">
+    <article class="post" id="bend" data-at="-121.31,44.06" data-cover="adventures/bend-van-dusk.webp">
       <div class="head"><h2>Bend</h2><p class="when"><svg viewBox="0 0 48 48" role="img" aria-label="half moon, shrinking"><circle cx="24" cy="24" r="20" fill="#5a17b8"/><path d="M24 4A20 20 0 0 0 24 44A0.0 20 0 0 0 24 4Z" fill="#fff3d6"/><g fill="#2a0838" opacity=".16"><circle cx="31" cy="17" r="4"/><circle cx="33" cy="30" r="2.6"/><circle cx="17" cy="28" r="4.6"/><circle cx="19" cy="14" r="2.4"/></g><circle cx="24" cy="24" r="20" fill="none" stroke="#2a0838" stroke-width="3"/></svg>early October</p></div>
       <div class="photos">
         <img style="--r:1.328" src="adventures/bend-lake.webp" width="1600" height="1205" loading="lazy" alt="A blue lake ringed by pine forest, seen from a dirt clearing with red shrubs and tall trees.">
@@ -189,7 +193,7 @@ html.mapview{overflow:hidden}.mapview body{visibility:hidden;transform:none}.map
       </div>
     </article>
 
-    <article class="post" id="smith-rock" data-at="-121.18,44.35" data-side="right" data-nudge="150,-235" data-phone="left">
+    <article class="post" id="smith-rock" data-at="-121.18,44.35" data-cover="adventures/sr-sunset.webp">
       <div class="head"><h2>Smith Rock</h2><p class="when"><svg viewBox="0 0 48 48" role="img" aria-label="full moon"><circle cx="24" cy="24" r="20" fill="#5a17b8"/><circle cx="24" cy="24" r="20" fill="#fff3d6"/><g fill="#2a0838" opacity=".16"><circle cx="31" cy="17" r="4"/><circle cx="33" cy="30" r="2.6"/><circle cx="17" cy="28" r="4.6"/><circle cx="19" cy="14" r="2.4"/></g><circle cx="24" cy="24" r="20" fill="none" stroke="#2a0838" stroke-width="3"/></svg>late September</p></div>
       <div class="photos">
         <img style="--r:1.333" src="adventures/sr-rainbow.webp" width="1600" height="1200" loading="lazy" alt="A rainbow over tall orange cliffs and spires, above a flat of sagebrush and junipers.">
@@ -200,7 +204,7 @@ html.mapview{overflow:hidden}.mapview body{visibility:hidden;transform:none}.map
       </div>
     </article>
 
-    <article class="post" id="index-2" data-at="-121.55,47.82" data-phone="right">
+    <article class="post" id="index-2" data-at="-121.55,47.82" data-cover="adventures/index2-tracks.webp">
       <div class="head"><h2>Index pt 2</h2><p class="when"><svg viewBox="0 0 48 48" role="img" aria-label="half moon, growing"><circle cx="24" cy="24" r="20" fill="#5a17b8"/><path d="M24 4A20 20 0 0 1 24 44A0.0 20 0 0 1 24 4Z" fill="#fff3d6"/><g fill="#2a0838" opacity=".16"><circle cx="31" cy="17" r="4"/><circle cx="33" cy="30" r="2.6"/><circle cx="17" cy="28" r="4.6"/><circle cx="19" cy="14" r="2.4"/></g><circle cx="24" cy="24" r="20" fill="none" stroke="#2a0838" stroke-width="3"/></svg>mid September</p></div>
       <div class="photos">
         <img style="--r:0.750" src="adventures/index2-ledge.webp" width="1200" height="1600" loading="lazy" alt="A climber in an orange helmet and pink clothes on a narrow ledge of a big gray wall, a rope and gear clipped beside them, with forested mountains behind.">
@@ -211,7 +215,7 @@ html.mapview{overflow:hidden}.mapview body{visibility:hidden;transform:none}.map
       </div>
     </article>
 
-    <article class="post" id="squamish" data-at="-123.16,49.7" data-phone="left">
+    <article class="post" id="squamish" data-at="-123.16,49.7" data-cover="adventures/sq-summit-selfie.webp">
       <div class="head"><h2>Squamish</h2><p class="when"><svg viewBox="0 0 48 48" role="img" aria-label="just past full, shrinking"><circle cx="24" cy="24" r="20" fill="#5a17b8"/><path d="M24 4A20 20 0 0 0 24 44A14.1 20 0 0 0 24 4Z" fill="#fff3d6"/><g fill="#2a0838" opacity=".16"><circle cx="31" cy="17" r="4"/><circle cx="33" cy="30" r="2.6"/><circle cx="17" cy="28" r="4.6"/><circle cx="19" cy="14" r="2.4"/></g><circle cx="24" cy="24" r="20" fill="none" stroke="#2a0838" stroke-width="3"/></svg>all of August - mid September</p></div>
       <div class="tabs" role="tablist"><button type="button" role="tab" aria-selected="true" data-tab="climbing">climbing</button><button type="button" role="tab" aria-selected="false" data-tab="highlines">highlines</button><button type="button" role="tab" aria-selected="false" data-tab="views">views</button><button type="button" role="tab" aria-selected="false" data-tab="community">community</button></div>
       <div class="photos" data-tab="climbing">
@@ -246,7 +250,7 @@ html.mapview{overflow:hidden}.mapview body{visibility:hidden;transform:none}.map
         <img style="--r:0.750" src="adventures/sq-van-wall.webp" width="1200" height="1600" loading="lazy" alt="The inside wall of a van, with a handwritten note, a picture and small keepsakes.">
       </div>
     </article>
-    <article class="post" id="what-if-2026" data-at="-120.79,50.11" data-side="right" data-phone="left">
+    <article class="post" id="what-if-2026" data-at="-120.79,50.11" data-cover="adventures/whatif-group.webp">
       <div class="head"><h2>What If 2026 (Regional Burn)</h2><p class="when"><svg viewBox="0 0 48 48" role="img" aria-label="nearly full, growing"><circle cx="24" cy="24" r="20" fill="#5a17b8"/><path d="M24 4A20 20 0 0 1 24 44A14.1 20 0 0 1 24 4Z" fill="#fff3d6"/><g fill="#2a0838" opacity=".16"><circle cx="31" cy="17" r="4"/><circle cx="33" cy="30" r="2.6"/><circle cx="17" cy="28" r="4.6"/><circle cx="19" cy="14" r="2.4"/></g><circle cx="24" cy="24" r="20" fill="none" stroke="#2a0838" stroke-width="3"/></svg>late July</p></div>
       <div class="photos">
         <img style="--r:1.333" src="adventures/whatif-build.webp" width="1600" height="1200" loading="lazy" alt="People putting up a large wooden frame in a dry field under an orange, smoky sky.">
@@ -259,7 +263,7 @@ html.mapview{overflow:hidden}.mapview body{visibility:hidden;transform:none}.map
         <img style="--r:1.332" src="adventures/whatif-group.webp" width="1600" height="1201" loading="lazy" alt="A big group photo in the trees, with one person sitting up on a slackline above everyone.">
       </div>
     </article>
-    <article class="post" id="index-wa" data-at="-121.55,47.82" data-side="right" data-phone="left">
+    <article class="post" id="index-wa" data-at="-121.55,47.82">
       <div class="head"><h2>Index</h2><p class="when"><svg viewBox="0 0 48 48" role="img" aria-label="growing crescent"><circle cx="24" cy="24" r="20" fill="#5a17b8"/><path d="M24 4A20 20 0 0 1 24 44A14.1 20 0 0 0 24 4Z" fill="#fff3d6"/><g fill="#2a0838" opacity=".16"><circle cx="31" cy="17" r="4"/><circle cx="33" cy="30" r="2.6"/><circle cx="17" cy="28" r="4.6"/><circle cx="19" cy="14" r="2.4"/></g><circle cx="24" cy="24" r="20" fill="none" stroke="#2a0838" stroke-width="3"/></svg>mid July</p></div>
       <div class="photos">
         <img style="--r:0.750" src="adventures/index-cliff.webp" width="1200" height="1600" loading="lazy" alt="A tall gray cliff above a green valley at sunset, with mountains under orange clouds.">
@@ -268,7 +272,7 @@ html.mapview{overflow:hidden}.mapview body{visibility:hidden;transform:none}.map
         <video style="--r:0.5625" data-silent src="adventures/index-wall.mp4" poster="adventures/index-wall.webp" width="720" height="1280" muted loop playsinline controls preload="metadata" aria-label="A steep rock wall above green trees, then the river, the forest and cloudy mountains beyond."></video>
       </div>
     </article>
-    <article class="post" id="mckenzie-river" data-at="-122.16,44.18" data-phone="left">
+    <article class="post" id="mckenzie-river" data-at="-122.16,44.18">
       <div class="head"><h2>McKenzie River</h2><p class="when"><svg viewBox="0 0 48 48" role="img" aria-label="half moon, shrinking"><circle cx="24" cy="24" r="20" fill="#5a17b8"/><path d="M24 4A20 20 0 0 0 24 44A0.0 20 0 0 0 24 4Z" fill="#fff3d6"/><g fill="#2a0838" opacity=".16"><circle cx="31" cy="17" r="4"/><circle cx="33" cy="30" r="2.6"/><circle cx="17" cy="28" r="4.6"/><circle cx="19" cy="14" r="2.4"/></g><circle cx="24" cy="24" r="20" fill="none" stroke="#2a0838" stroke-width="3"/></svg>early July</p></div>
       <div class="photos">
         <img style="--r:0.667" src="adventures/mckenzie-waterfall-photo.webp" width="1067" height="1600" loading="lazy" alt="Two people on separate lines above a wide waterfall, one standing high up between the trees, the other just over the lip.">
@@ -279,7 +283,7 @@ html.mapview{overflow:hidden}.mapview body{visibility:hidden;transform:none}.map
       </div>
     </article>
 
-    <article class="post" id="blue-lake" data-at="-121.55,44.29" data-side="right" data-phone="right">
+    <article class="post" id="blue-lake" data-at="-121.55,44.29" data-cover="adventures/blue-lake-highline.webp">
       <div class="head"><h2>Blue Lake</h2><p class="when"><svg viewBox="0 0 48 48" role="img" aria-label="just past full, shrinking"><circle cx="24" cy="24" r="20" fill="#5a17b8"/><path d="M24 4A20 20 0 0 0 24 44A14.1 20 0 0 0 24 4Z" fill="#fff3d6"/><g fill="#2a0838" opacity=".16"><circle cx="31" cy="17" r="4"/><circle cx="33" cy="30" r="2.6"/><circle cx="17" cy="28" r="4.6"/><circle cx="19" cy="14" r="2.4"/></g><circle cx="24" cy="24" r="20" fill="none" stroke="#2a0838" stroke-width="3"/></svg>early July</p></div>
       <div class="photos">
         <img style="--r:1.333" src="adventures/blue-lake-cove.webp" width="1600" height="1200" loading="lazy" alt="A clear turquoise lake ringed by trees: one person balancing on a line just above the water, others on a paddleboard, and the line tied to a tree in front.">
@@ -288,14 +292,14 @@ html.mapview{overflow:hidden}.mapview body{visibility:hidden;transform:none}.map
       </div>
     </article>
 
-    <article class="post" id="mt-thielsen" data-at="-122.1,43.1" data-side="right" data-phone="right">
+    <article class="post" id="mt-thielsen" data-at="-122.1,43.1">
       <div class="head"><h2>Mt Thielsen</h2><p class="when"><svg viewBox="0 0 48 48" role="img" aria-label="full moon"><circle cx="24" cy="24" r="20" fill="#5a17b8"/><circle cx="24" cy="24" r="20" fill="#fff3d6"/><g fill="#2a0838" opacity=".16"><circle cx="31" cy="17" r="4"/><circle cx="33" cy="30" r="2.6"/><circle cx="17" cy="28" r="4.6"/><circle cx="19" cy="14" r="2.4"/></g><circle cx="24" cy="24" r="20" fill="none" stroke="#2a0838" stroke-width="3"/></svg>early July</p></div>
       <div class="photos">
         <video style="--r:0.5625" src="adventures/july-1-hike.mp4" poster="adventures/july-1-hike.webp" width="720" height="1280" muted loop playsinline controls preload="metadata" aria-label="A hike from burned forest up loose rock to a pointed summit, with a person in a pink hat and pink pants standing on top."></video>
       </div>
     </article>
 
-    <article class="post" id="leg-4-arcata" data-at="-124.08,40.87">
+    <article class="post" id="leg-4-arcata" data-at="-124.08,40.87" data-cover="adventures/coast-highline-2.webp">
       <div class="head"><h2>CA-4 - Arcata</h2><p class="when"><svg viewBox="0 0 48 48" role="img" aria-label="nearly full, growing"><circle cx="24" cy="24" r="20" fill="#5a17b8"/><path d="M24 4A20 20 0 0 1 24 44A14.1 20 0 0 1 24 4Z" fill="#fff3d6"/><g fill="#2a0838" opacity=".16"><circle cx="31" cy="17" r="4"/><circle cx="33" cy="30" r="2.6"/><circle cx="17" cy="28" r="4.6"/><circle cx="19" cy="14" r="2.4"/></g><circle cx="24" cy="24" r="20" fill="none" stroke="#2a0838" stroke-width="3"/></svg>late June</p></div>
       <div class="photos">
         <figure class="shot" style="--r:1.125">
@@ -320,7 +324,7 @@ html.mapview{overflow:hidden}.mapview body{visibility:hidden;transform:none}.map
       </div>
     </article>
 
-    <article class="post" id="leg-3-highway-1" data-at="-123.78,39.6">
+    <article class="post" id="leg-3-highway-1" data-at="-123.78,39.6" data-cover="adventures/coast-redwoods.webp">
       <div class="head"><h2>CA-3 - Highway 1</h2><p class="when"><svg viewBox="0 0 48 48" role="img" aria-label="half moon, growing"><circle cx="24" cy="24" r="20" fill="#5a17b8"/><path d="M24 4A20 20 0 0 1 24 44A0.0 20 0 0 1 24 4Z" fill="#fff3d6"/><g fill="#2a0838" opacity=".16"><circle cx="31" cy="17" r="4"/><circle cx="33" cy="30" r="2.6"/><circle cx="17" cy="28" r="4.6"/><circle cx="19" cy="14" r="2.4"/></g><circle cx="24" cy="24" r="20" fill="none" stroke="#2a0838" stroke-width="3"/></svg>late June</p></div>
       <div class="photos">
         <figure class="shot" style="--r:1.3125">
@@ -348,7 +352,7 @@ html.mapview{overflow:hidden}.mapview body{visibility:hidden;transform:none}.map
       </div>
     </article>
 
-    <article class="post" id="leg-2-bay-area" data-at="-122.42,37.86">
+    <article class="post" id="leg-2-bay-area" data-at="-122.42,37.86" data-cover="adventures/coast-san-francisco-1.webp">
       <div class="head"><h2>CA-2 - Bay Area</h2><p class="when"><svg viewBox="0 0 48 48" role="img" aria-label="growing crescent"><circle cx="24" cy="24" r="20" fill="#5a17b8"/><path d="M24 4A20 20 0 0 1 24 44A14.1 20 0 0 0 24 4Z" fill="#fff3d6"/><g fill="#2a0838" opacity=".16"><circle cx="31" cy="17" r="4"/><circle cx="33" cy="30" r="2.6"/><circle cx="17" cy="28" r="4.6"/><circle cx="19" cy="14" r="2.4"/></g><circle cx="24" cy="24" r="20" fill="none" stroke="#2a0838" stroke-width="3"/></svg>mid June</p></div>
       <div class="photos">
         <figure class="shot" style="--r:2.086">
@@ -375,7 +379,7 @@ html.mapview{overflow:hidden}.mapview body{visibility:hidden;transform:none}.map
       </div>
     </article>
 
-    <article class="post" id="leg-1-pch" data-at="-121.35,35.83">
+    <article class="post" id="leg-1-pch" data-at="-121.35,35.83" data-cover="adventures/day-1-pch-cove.webp">
       <div class="head"><h2>CA-1 - PCH Exploration</h2><p class="when"><svg viewBox="0 0 48 48" role="img" aria-label="new moon"><circle cx="24" cy="24" r="20" fill="#5a17b8"/><g fill="#2a0838" opacity=".16"><circle cx="31" cy="17" r="4"/><circle cx="33" cy="30" r="2.6"/><circle cx="17" cy="28" r="4.6"/><circle cx="19" cy="14" r="2.4"/></g><circle cx="24" cy="24" r="20" fill="none" stroke="#2a0838" stroke-width="3"/></svg>mid June</p></div>
       <div class="photos">
         <img style="--r:1.332" src="adventures/day-1-pch-van-window.webp" width="1200" height="901" loading="lazy" alt="A foggy ocean shoreline seen through the van's side window, past a strip of green scrub, a boardwalk and a bench, with the van's counter at the edge of the frame.">
@@ -385,7 +389,7 @@ html.mapview{overflow:hidden}.mapview body{visibility:hidden;transform:none}.map
       </div>
     </article>
 
-    <article class="post" id="2026-06-13-van" data-at="-120.84,35.31" data-side="right">
+    <article class="post" id="2026-06-13-van" data-at="-120.84,35.31" data-cover="adventures/2026-06-13-van-back.webp">
       <div class="head"><h2>Van Build Complete, the Journey Begins!</h2><p class="when"><svg viewBox="0 0 48 48" role="img" aria-label="new moon"><circle cx="24" cy="24" r="20" fill="#5a17b8"/><g fill="#2a0838" opacity=".16"><circle cx="31" cy="17" r="4"/><circle cx="33" cy="30" r="2.6"/><circle cx="17" cy="28" r="4.6"/><circle cx="19" cy="14" r="2.4"/></g><circle cx="24" cy="24" r="20" fill="none" stroke="#2a0838" stroke-width="3"/></svg>mid June</p></div>
       <div class="photos">
         <img style="--r:0.750" src="adventures/2026-06-13-van-back.webp" width="900" height="1200" loading="lazy" alt="The back doors of a white van open on a gear wall: an orange helmet, a pack, coiled ropes in orange, black, green and red, green slings, pink lines, and a unicycle hung by its wheel, with bags and crates stored underneath.">
@@ -745,20 +749,57 @@ html.mapview{overflow:hidden}.mapview body{visibility:hidden;transform:none}.map
     }
     const slim = innerWidth < 700, calm = matchMedia('(prefers-reduced-motion:reduce)').matches, ms = calm ? 0 : 900;
     const spots = [...feed.querySelectorAll('.post[data-at]')].map(el => ({ el, at: el.dataset.at.split(',').map(Number) }));
+    const turn = spots.findIndex(s => s.el.id === 'squamish'); spots.forEach((s, n) => { s.south = n <= turn; }); // the southbound trip starts at Squamish
     const around = list => list.reduce((b, s) => b.extend(s.at), new maplibregl.LngLatBounds());
     const map = new maplibregl.Map({ container: mapEl, style, bounds: around(spots), fitBoundsOptions: { padding: { top: 110, bottom: innerWidth < 700 ? 130 : 60, left: 80, right: 80 } }, maxZoom: 9, attributionControl: { compact: false } });
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-left');
     const pin = s => {
-      const b = document.createElement('button'), i = document.createElement('img'), t = document.createElement('span'), d = document.createElement('i');
-      const land = s.el.dataset.side === 'right', side = slim && s.el.dataset.phone ? s.el.dataset.phone : !slim ? (land ? 'right' : 'left') : land ? 'below' : map.project(s.at).x < mapEl.offsetWidth * .6 ? 'right' : 'left', media = s.el.querySelector('.photos img, .photos video');
-      b.type = 'button'; b.className = 'pin ' + side;
-      if (!slim && s.el.dataset.nudge) { const [x, y] = s.el.dataset.nudge.split(',').map(Number); b.style.cssText = `--nx:${x}px;--ny:${y}px;--len:${Math.hypot(x, y)}px;--ang:${Math.atan2(y, x)}rad;position:relative`; }
-      i.src = media.poster || media.getAttribute('src'); i.alt = ''; s.pin = b;
-      t.textContent = s.el.querySelector('h2').textContent; t.append(s.el.querySelector('.when').cloneNode(true)); b.append(d, i, t);
+      const b = document.createElement('button'), g = document.createElement('div'), i = document.createElement('img'), t = document.createElement('span'), d = document.createElement('i'), l = document.createElement('b');
+      const media = s.el.querySelector('.photos img, .photos video');
+      b.type = 'button'; b.className = 'pin ' + (s.south ? 'south' : 'north'); g.className = 'tag'; l.className = 'lead';
+      i.src = s.el.dataset.cover || media.poster || media.getAttribute('src'); i.alt = ''; s.pin = b; s.tag = g; // data-cover picks the map photo (tools/map-photo-picker.html)
+      t.textContent = s.el.querySelector('h2').textContent; t.append(s.el.querySelector('.when').cloneNode(true)); g.append(i, t); b.append(l, d, g);
       b.addEventListener('click', e => { e.stopPropagation(); card(s); });
-      new maplibregl.Marker({ element: b, ...{ left: { anchor: 'right', offset: [7, 0] }, right: { anchor: 'left', offset: [-7, 0] }, below: { anchor: 'top', offset: [0, -7] } }[side] }).setLngLat(s.at).addTo(map);
+      new maplibregl.Marker({ element: b, anchor: 'center' }).setLngLat(s.at).addTo(map);
       b.setAttribute('aria-label', t.textContent); // after the marker, which sets its own
     };
+    // Labels are placed by the script every time the map stops moving, in two tidy columns: one out over the ocean side,
+    // one inland. Northbound posts go in the left column and southbound posts (Squamish and everything above it) in the right
+    // (Emile, 2026-12-14). Each column is in date order, so on the way north the newest
+    // is at the top and on the way south the oldest is; and no label covers another, a dot or a map button. If a column has more labels than fit, its photos shrink, then go.
+    let routePts = [];
+    const place = () => {
+      const W = mapEl.offsetWidth, H = mapEl.offsetHeight, box = mapEl.getBoundingClientRect(), G = slim ? 6 : 10, gap = slim ? 22 : 40;
+      const lay = document.querySelector('.layers:not([hidden])'), lb = lay ? lay.getBoundingClientRect().bottom - box.top + 10 : 10;
+      const seen = spots.map((s, n) => ({ s, n, o: map.project(s.at) })).filter(({ o }) => o.x > -20 && o.x < W + 20 && o.y > -20 && o.y < H + 20);
+      spots.forEach(s => { s.pin.hidden = !seen.some(v => v.s === s); });
+      const cols = { west: [], east: [] };
+      seen.forEach(v => cols[v.s.south ? 'east' : 'west'].push(v));
+      for (const [side, list] of Object.entries(cols)) {
+        if (!list.length) continue;
+        const top = side === 'east' ? Math.max(10, lb) : 54, bottom = H - 30;
+        const stack = size => {
+          list.forEach(v => { v.s.pin.classList.toggle('small', size === 1); v.s.pin.classList.toggle('tiny', size === 2); v.w = v.s.tag.offsetWidth; v.h = v.s.tag.offsetHeight; });
+          return list.reduce((t, v) => t + v.h + G, -G) <= bottom - top;
+        };
+        stack(0) || stack(1) || stack(2);
+        list.sort((a, b) => side === 'west' ? a.n - b.n : b.n - a.n); // date order: northbound newest at the top, southbound oldest at the top (Emile, 2026-12-14)
+        list.forEach((v, i) => { v.y = Math.max(v.o.y - v.h / 2, i ? list[i - 1].y + list[i - 1].h + G : top); });
+        for (let i = list.length - 1; i >= 0; i--) v_up(list, i, bottom, G);
+        const edge = side === 'west' ? Math.min(...list.map(v => v.o.x)) - gap : Math.max(...list.map(v => v.o.x)) + gap;
+        list.forEach(v => {
+          let x = side === 'west' ? edge - v.w : edge;
+          x = Math.min(Math.max(x, 8), W - v.w - 8);
+          const ex = (side === 'west' ? x + v.w : x) - v.o.x, ey = v.y + v.h / 2 - v.o.y;
+          const len = Math.hypot(ex, ey) > 16 ? Math.hypot(ex, ey) : 0;
+          v.s.pin.style.cssText += `;--tx:${x - v.o.x}px;--ty:${v.y - v.o.y}px;--len:${len}px;--ang:${Math.atan2(ey, ex)}rad`;
+        });
+      }
+    };
+    const v_up = (list, i, bottom, G) => { const v = list[i], lim = i === list.length - 1 ? bottom - v.h : list[i + 1].y - v.h - G; if (v.y > lim) v.y = lim; };
+    let placed = false;
+    const replace = () => { if (mapbox.hidden) return; spots.forEach(s => s.pin.classList.toggle('moving', placed)); place(); placed = true; };
+    map.on('moveend', replace); map.on('resize', replace);
     whole = () => { map.resize(); map.fitBounds(around(spots), { padding: { top: 110, bottom: innerWidth < 700 ? 130 : 60, left: 80, right: 80 }, duration: ms }); };
     const card = s => {
       const f = document.createElement('div'), old = mapbox.querySelector('.leg'), btn = (c, text, name, go) => { const b = document.createElement('button'); b.className = c; b.type = 'button'; b.textContent = text; b.setAttribute('aria-label', name); b.addEventListener('click', go); return b; };
@@ -773,7 +814,8 @@ html.mapview{overflow:hidden}.mapview body{visibility:hidden;transform:none}.map
     };
     openCard = el => card(spots.find(s => s.el === el));
     spots.forEach(pin);
-    // The trip by road, first stop to last, with arrows pointing the way it went. North to Squamish is ink; the way back south from Squamish is orange. The line is in map/route.json and follows highways between areas and towns only.
+    map.once('load', replace); document.fonts.ready.then(replace);
+    // The trip by road, first stop to last, with arrows pointing the way it went. North to Squamish is purple; the way back south from Squamish is orange. The line is in map/route.json and follows highways between areas and towns only.
     const styled = new Promise(ok => map.once('style.load', ok)), road = async () => {
       const data = await fetch('map/route.json').then(a => { if (!a.ok) throw a; return a.json(); });
       await styled;
@@ -784,7 +826,7 @@ html.mapview{overflow:hidden}.mapview body{visibility:hidden;transform:none}.map
       map.addSource('road', { type: 'geojson', data });
       const under = map.getStyle().layers.find(l => l.type === 'symbol'), round = { 'line-join': 'round', 'line-cap': 'round' };
       // One set of layers per direction, so either trip can be popped on top with the buttons on the map.
-      const DIRS = { north: ['#2a0838', '#fff3e8', 4.5, 9], south: ['#ff7a1a', '#2a0838', 5.5, 10] };
+      const DIRS = { north: ['#5a17b8', '#2a0838', 5.5, 10], south: ['#ff7a1a', '#2a0838', 5.5, 10] };
       Object.entries(DIRS).forEach(([d, [ink, edge, w, ew]]) => {
         const only = ['==', ['get', 'dir'], d];
         map.addLayer({ id: 'edge-' + d, type: 'line', source: 'road', filter: only, layout: round, paint: { 'line-color': edge, 'line-width': ew } }, under && under.id);
@@ -793,16 +835,12 @@ html.mapview{overflow:hidden}.mapview body{visibility:hidden;transform:none}.map
       });
       const top = d => {
         map.moveLayer('edge-' + d, under && under.id); map.moveLayer('line-' + d, under && under.id); map.moveLayer('arrows-' + d);
-        Object.keys(DIRS).forEach(k => { // the chosen trip is orange with a dark edge, the other ink with a light edge
-          const on = k === d;
-          map.setPaintProperty('line-' + k, 'line-color', on ? '#ff7a1a' : '#2a0838'); map.setPaintProperty('line-' + k, 'line-width', on ? 5.5 : 4.5);
-          map.setPaintProperty('edge-' + k, 'line-color', on ? '#2a0838' : '#fff3e8'); map.setPaintProperty('edge-' + k, 'line-width', on ? 10 : 9);
-        });
         layers.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.dir === d));
       };
       layers.hidden = false;
       layers.addEventListener('click', e => { const b = e.target.closest('button'); if (b) top(b.dataset.dir); });
       top('south');
+      routePts = data.features.flatMap(f => f.geometry.coordinates.filter((p, k) => k % 3 === 0)); replace();
     };
     road().catch(() => {}); // the pins still work without the line
   };
