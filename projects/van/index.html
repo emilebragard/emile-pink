@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vespyr, my van build</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Permanent+Marker&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#2a0838;--paper:#fff3e8;--purple:#5a17b8;--violet:#9b4dff;--orange:#ff7a1a;--wall:#ff3fa4}
+*{box-sizing:border-box}
+body{margin:0;font:17px/1.5 "Atkinson Hyperlegible",Verdana,sans-serif;color:var(--ink);background:var(--wall) radial-gradient(rgba(255,255,255,.22) 2px,transparent 2.5px) 0 0/22px 22px}
+.mk{font-family:"Permanent Marker",cursive}
+header.top{max-width:1240px;margin:0 auto;padding:22px 18px 6px;color:#fff}
+header.top h1{margin:0;font-size:40px;text-shadow:3px 3px 0 var(--ink)}
+header.top p{margin:6px 0 0;max-width:780px;font-size:18px;text-shadow:1px 1px 0 var(--ink)}
+.tabs{max-width:1240px;margin:12px auto 0;padding:0 18px;display:flex;gap:8px;flex-wrap:wrap}
+.tabs button{all:unset;cursor:pointer;background:var(--paper);border:3px solid var(--ink);padding:6px 14px;font-weight:700;box-shadow:3px 4px 0 var(--ink)}
+.tabs button.on{background:var(--purple);color:#fff}
+.tabs small{display:block;font-weight:400;font-size:13px}
+main{max-width:1240px;margin:0 auto;padding:16px 18px 60px}
+.var{display:none}.var.on{display:block}
+.note{background:var(--paper);border:3px solid var(--ink);padding:10px 14px;margin:0 0 16px;box-shadow:5px 6px 0 var(--ink)}
+.card{background:var(--paper);border:3px solid var(--ink);box-shadow:6px 7px 0 var(--ink);padding:18px 22px}
+.views{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}
+.views button{all:unset;cursor:pointer;background:var(--paper);border:2px solid var(--ink);border-radius:20px;padding:2px 12px;font-size:14px;font-weight:700}
+.views button.on{background:var(--ink);color:#fff}
+.shot{position:relative;margin:0;border:3px solid var(--ink);box-shadow:6px 7px 0 var(--purple);background:#000;line-height:0}
+.shot img{width:100%;height:auto;display:block}
+.shot figcaption{position:absolute;left:8px;top:8px;line-height:1.2;background:var(--ink);color:#fff;font-size:13px;font-weight:700;padding:2px 8px}
+.spot{all:unset;position:absolute;transform:translate(-50%,-50%);width:30px;height:30px;border-radius:50%;background:var(--orange);border:3px solid var(--ink);font:700 14px Verdana;color:var(--ink);display:grid;place-items:center;cursor:pointer;box-shadow:0 0 0 3px rgba(255,255,255,.7);line-height:1}
+.spot:hover,.spot.on{background:var(--violet);color:#fff}
+.spot .tip{position:absolute;left:50%;bottom:120%;transform:translateX(-50%);white-space:nowrap;background:var(--ink);color:#fff;font:700 13px "Atkinson Hyperlegible";padding:2px 8px;opacity:0;pointer-events:none}
+.spot:hover .tip,.spot.on .tip{opacity:1}
+.off{margin:10px 0 0;font-size:14px}
+.gal figure{position:relative}.gal figure .gc{position:absolute;left:0;right:0;bottom:0;background:rgba(21,21,21,.78);color:#fff;font-size:13px;line-height:1.25;padding:5px 8px;pointer-events:none}
+.diag{margin:8px 0 10px;border:2px solid var(--ink);border-radius:10px;background:#fff;padding:8px}
+.chip{all:unset;cursor:pointer;display:inline-block;background:var(--paper);border:2px solid var(--ink);border-radius:20px;padding:1px 10px;font-size:14px;font-weight:700;margin:3px 3px 0 0}
+.chip.on{background:var(--violet);color:#fff}
+.chip b{color:var(--orange)}
+.panel h3{margin:0;font-size:32px;color:var(--purple)}
+.panel .short{margin:2px 0 10px;font-weight:700}
+.lab{font-family:"Permanent Marker",cursive;color:var(--purple);font-size:19px;margin:14px 0 2px}
+.panel p{margin:0 0 6px}
+.panel ol{margin:4px 0 6px;padding-left:22px}.panel ol li{margin:0 0 4px}
+.vs{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:8px 0 12px}.vsc{border:2px solid var(--ink);border-radius:10px;padding:10px 12px;background:#fff}.vsc b{display:block;margin-bottom:4px}.vsc .pc{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;margin-top:6px}.vsc ul{margin:2px 0 0 18px;padding:0}.vsc li{margin:2px 0;font-size:15px}
+.alts span{display:inline-block;text-decoration:line-through;text-decoration-color:#de3a2c;text-decoration-thickness:2px;background:#fff;border:2px solid var(--ink);border-radius:20px;padding:0 9px;margin:3px 4px 0 0;font-size:14px}
+.links{list-style:none;padding:0;margin:4px 0 0}.links li{margin:2px 0}
+.links a{color:var(--purple);font-weight:700}
+.links i{font-style:normal;display:inline-block;min-width:54px;font-size:12px;font-weight:700;text-transform:uppercase;color:#fff;background:var(--ink);padding:0 5px;margin-right:6px;text-align:center}
+.gal{margin-top:18px}
+.photos>figure.vid{cursor:pointer}
+.pb{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:72px;height:72px;border-radius:50%;background:rgba(21,21,21,.72);border:3px solid #fff;pointer-events:none;z-index:2}
+.pb:after{content:"";position:absolute;left:27px;top:19px;border-style:solid;border-width:14px 0 14px 23px;border-color:transparent transparent transparent #fff}
+.vl{position:absolute;left:6px;top:6px;background:#151515;color:#fff;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:2px 8px;pointer-events:none;z-index:2}
+.vid.playing .pb{display:none}
+.photos{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:26px 22px;margin-top:10px}
+.photos>*{display:block;flex:var(--r,1) 1 calc(var(--h) * var(--r,1) + 16px);max-width:min(100%,calc(var(--hmax) * var(--r,1) + 16px));height:auto;background:#fff;border:8px solid #fff;outline:2px solid var(--ink);box-shadow:4px 6px 0 rgba(42,8,56,.35);transition:transform .3s;--h:240px;--hmax:440px;margin:0;cursor:zoom-in}
+.photos>* img,.photos>* video{display:block;width:100%;height:auto}
+.photos>:nth-child(4n+1){transform:rotate(calc(-3deg * var(--tilt,1)))}.photos>:nth-child(4n+2){transform:rotate(calc(1.5deg * var(--tilt,1))) translateY(calc(8px * var(--tilt,1)))}.photos>:nth-child(4n+3){transform:rotate(calc(-1deg * var(--tilt,1)))}.photos>:nth-child(4n){transform:rotate(calc(2.5deg * var(--tilt,1))) translateY(calc(10px * var(--tilt,1)))}
+.photos>:hover{transform:rotate(0) scale(1.04);position:relative;z-index:3}
+@media(max-width:700px){.photos>:nth-child(n){transform:none}}
+.lb{position:fixed;inset:0;background:rgba(20,0,30,.92);display:none;place-items:center;z-index:50}
+.lb.on{display:grid}
+.lb img,.lb video{max-width:94vw;max-height:88vh;border:8px solid #fff}
+.lb button{all:unset;cursor:pointer;position:absolute;top:50%;transform:translateY(-50%);color:#fff;font-size:46px;padding:10px 18px}
+.lb .p{left:6px}.lb .n{right:6px}.lb .x{top:28px;right:10px;font-size:34px}
+.lb .c{position:absolute;bottom:14px;left:0;right:0;text-align:center;color:#fff;font-weight:700}
+/* E1 */
+.E1 .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:26px;align-items:start}
+.E1 .mapbox{position:sticky;top:12px}
+/* E2 */
+.E2 .maps{display:grid;align-items:start;grid-template-columns:minmax(0,1.75fr) repeat(3,minmax(0,.75fr));gap:16px;margin-bottom:22px}
+.E2 .shot{box-shadow:4px 5px 0 var(--purple)}
+.E2 .spot{width:24px;height:24px;font-size:12px}
+/* E3 */
+.E3 .top{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(230px,1fr);gap:22px;align-items:start;margin-bottom:22px}
+.E3 .key{background:var(--paper);border:3px solid var(--ink);box-shadow:5px 6px 0 var(--ink);padding:12px 14px}
+.E3 .key ol{list-style:none;margin:0;padding:0;columns:1}
+.E3 .key li{margin:0 0 3px}
+.E3 .key button{all:unset;cursor:pointer;font-weight:700;font-size:15px}
+.E3 .key button b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--orange);border:2px solid var(--ink);font-size:11px;margin-right:6px}
+.E3 .key button.on{color:var(--purple)}.E3 .key button.on b{background:var(--violet);color:#fff}
+.E3 .key .dim{opacity:.45}
+@media(max-width:900px){.E1 .wrap,.E3 .top{grid-template-columns:1fr}.E1 .mapbox{position:static}.E2 .maps{grid-template-columns:1fr 1fr}}
+.plan{margin:34px auto 10px;padding:0 16px;max-width:1200px}.plang{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px;align-items:start}.plang figure{margin:0;cursor:pointer;background:#fff;border:3px solid var(--ink);box-shadow:4px 5px 0 var(--ink)}.plang img{display:block;width:100%;height:auto}.plang figcaption{padding:6px 10px;font-weight:700;font-size:14px}
+</style></head><body>
+<header class="top"><p><a href="/" style="color:#fff;font-weight:700">&#8592; emile.pink</a></p><h1 class="mk">Vespyr</h1>
+<p>Tap a dot to open that part of the build. Tap a photo to see it big.</p></header>
+<main>
+<section class="var E2" id="E2"><div class="maps"></div><div class="off" style="margin:-8px 0 18px"></div><div class="card panel"></div></section>
+</main>
+<div class="lb" id="lb"><img alt=""><video controls muted playsinline loop style="display:none"></video><button class="p" aria-label="Previous">&#8249;</button><button class="n" aria-label="Next">&#8250;</button><button class="x" aria-label="Close">&#215;</button><div class="c"></div></div>
+<script>
+const V='v',G='g',P='p';
+const S=[
+{id:"planning",sec:"Planning",t:"So much planning",
+ short:"SketchUp and a lot of guides before and during the build",
+ did:"I drew the layout in SketchUp before building. For the whole build I leaned on FarOutRide (both of their vans helped a lot) and Engineers Who Van Life the most, Explorist for the electrical, and Brit & Mike on YouTube.",
+ l:[[G,"FarOutRide: their two van builds","https://faroutride.com/van-build/"],[G,"Engineers Who Van Life: DIY build guides","https://engineerswhovanlife.com/category/diy-van-build/"],[G,"Explorist","https://explorist.life/"],[V,"Brit & Mike","https://www.youtube.com/@britandmike"]]},
+{id:"suspension",sec:"Shell",t:"Suspension",
+ short:"Van Compass Stage 4 Topo 2.0",
+ did:"This was the first thing I did on the van. Installed the Van Compass Stage 4 Topo 2.0 kit myself. A shop swapped the front springs because I didn't have a spring compressor.",
+ why:"I first settled on the Topo 2.0 with Bilstein B6 shocks, then moved up to Stage 4 with Falcon SP2 3.3 Fast Adjust shocks, which I can tune for a heavy build and rough roads. I did the install myself to save money and only paid a shop for the front spring swap.",
+ alt:["Van Compass Topo 2.0 with Bilstein B6","Agile","WeldTec","SumoSprings","add-a-leaf"],
+ l:[[P,"Van Compass Stage 4 Topo 2.0","https://vancompass.com/products/stage-4-ford-transit-topo-2-0-2013-present-single-rear-wheel"],[G,"Front install (PDF)","https://cdn.shopify.com/s/files/1/0871/7220/files/7089-INST-V2.2.pdf"],[G,"Rear install (PDF)","https://cdn.shopify.com/s/files/1/0871/7220/files/7013-INST-V2.2.pdf"],[G,"Shock brackets (PDF)","https://cdn.shopify.com/s/files/1/0871/7220/files/3022-INST-V1.0.pdf"],[G,"Leaf pack (PDF)","https://cdn.shopify.com/s/files/1/0871/7220/files/3028-INST-V1.2.pdf"],[G,"Falcon shock settings (PDF)","https://cdn.shopify.com/s/files/1/0871/7220/files/Falcon_3.3_Shock_Settings_Guide.pdf"],[V,"Explorist: lifting a Transit","https://www.youtube.com/watch?v=ExyEWA5BIRA"]]},
+{id:"flares",sec:"Shell",t:"Bump outs",
+ short:"VanSpeed capsules so I can sleep sideways",
+ did:"Put VanSpeed capsules on both sides. I marked each opening with blue tape, laid cardboard inside to keep the metal shards off the van, and cut the hole from outside with a jigsaw, standing on a ladder for the rear panel. Then I set the sliding windows into the capsules.",
+ why:"A stock Transit is about 70\" wide between the ribs, and at 6 ft I needed more than that to sleep across the van. Innie flares sit inside the window cavities and need no cutting, but they only add width at the head and feet and leave a thin, cold spot that is hard to insulate or soundproof. So I went with exterior bump outs, which came down to VanSpeed or Flarespace. I picked VanSpeed mainly because they bolt through the van wall instead of relying on glue, and their squared-off inside is easy to trim out myself in plywood.",
+ vs:[["VanSpeed capsules (what I used)",["Bolt through a flange in the van wall, which felt more secure than glue alone","Squared-off inside, easy to finish with flat plywood trim","Come with sliding windows","Up to about 80\" of sleeping width"],[]],["Flarespace",["The original brand, most used and most reviewed","Extended depth on the driver side, up to about 82\"","Smooth, rounded look"],["Held on by adhesive and tape only, and some people reported gaps","Rounded inside is hard to finish yourself, so most people buy their trim rings, which are extra","Some reports of long lead times"]]],
+ alt:["Flarespace flares","innie flares","no bump outs"],
+ l:[[V,"ChexVanz: installing bump outs","https://www.youtube.com/watch?v=Q4hc5fYCuEE"],[V,"VanSpeed: capsule install","https://www.youtube.com/watch?v=VG_GYdFqyaw"],[P,"VanSpeed Transit capsules","https://www.vanspeedshop.com/products/transit-capsules"]]},
+{id:"window",sec:"Shell",t:"Slider window",
+ short:"One fixed window, in the slider door",
+ did:"Put a VWD TR201-F fixed glass window in the slider door only.",
+ why:"The slider door window is the only window I added besides the ones in the bump outs. Fixed glass has nothing to leak or rattle, and with two roof fans moving air I don't need one that opens. Builders on Reddit call windows the weakest point of the insulation, so I kept the count low.",
+ alt:["vented windows","AM Auto and CRL windows","more windows"],
+ l:[[V,"Window install, part 1","https://youtu.be/n-9LGeHqkMQ"],[V,"Window install, part 2","https://youtu.be/kk7CdTI6tvk"]]},
+{id:"heater",sec:"Heat and gas",t:"Gasoline heater",
+ short:"Velit 4000P under the passenger swivel",
+ caps:["Siphoning all the gas out of the tank","The tank on the ground with the sending unit out","The sending unit that comes out of the tank","The heater mounted, with the wiring around it","Wiring run next to the heater","The heater in its mount with the air inlet attached","Another view with the fuel line and air inlet connected","The combustion air line under the van next to the exhaust","The exhaust line running back under the floor","The exhaust outlet at the end of the line"],
+ steps:["<b>Fuel.</b> Dropped the gas tank and fitted a standpipe through the tank's sending unit.","<b>Heater.</b> Mounted the Velit 4000P under the passenger swivel seat.","<b>Under the van.</b> Ran the fuel line, the combustion air inlet and the exhaust outlet out through the floor."],
+ did:"",
+ why:"The Velit burns gasoline from the van's own tank, so there is no second fuel to carry, and it costs much less than Webasto or Espar. It is rated for high altitude. I fed it with a standpipe through the tank, because Velit says the auxiliary fuel port is less reliable at elevation, put it under the passenger swivel seat where most guides put it, and followed FarOutRide's Espar install for the fuel and exhaust. I used FarOutRide's printable drilling template to work out where to drill the holes and install the heater. It helped a lot, and I highly recommend using a template like it.",
+ alt:["Webasto","Espar","diesel heater"],
+ l:[[P,"FarOutRide: heater cutout template","https://faroutride.com/product/2kw-heater-template/"],[V,"Velit heater install","https://www.youtube.com/watch?v=nAeqcP5mvFo"],[G,"FarOutRide: Espar install","https://faroutride.com/espar-install/"]]},
+{id:"swivel",sec:"Living",t:"Swivel seats",
+ short:"Scopema swivels on the front seats",
+ did:"Scopema swivel bases for the 2024 Transit on the front seats. The heater sits under the passenger swivel.",
+ why:"I chose Scopema because it adds the least seat height and is fairly straightforward to install. It lets me swivel the seats without opening the doors, which makes a big difference. I compared it with EuroCampers, nomadvanz, The Swivel Shop and Nomadic Supply.",
+ alt:["EuroCampers","The Swivel Shop","Nomadic Supply"],
+ l:[[G,"FarOutRide: swivels review","https://faroutride.com/swivels-review/"],[G,"FarOutRide: swivel seats in a Transit","https://faroutride.com/swivel-transit/"],[G,"EWVL: swivel seat guide","https://engineerswhovanlife.com/camper-van-swivel-seat-guide"],[V,"Swivel install","https://www.youtube.com/watch?v=NZBax7BgLpI"],[P,"nomadvanz: Scopema Transit swivels","https://shop.nomadvanz.com/products/scopema-ford-transit-seat-swivels"]]},
+{id:"floor",sec:"Floor",t:"Floor",
+ short:"Minicell, XPS, thin birch, woven vinyl",
+ did:"Minicell strips in the floor ribs, XPS foam between them, 1/2\" Baltic birch on top, then 2TEC2 woven vinyl.",
+ why:"Minicell strips fill the ribs in the Transit floor and lift the subfloor. XPS goes between them, and I went with 150 psi XPS, the pink foam board. Once the wood subfloor is on top, it spreads the load evenly, so you never step straight on the foam and its compressive strength stops being an issue. I worried about that for a while, but a 150 psi foam is fine. The subfloor is 1/2\" birch, lighter than 3/4\", as FarOutRide did it. The top is 2tec2, glued with 3M 70 spray adhesive that handles the heat inside a van, because it is thin, tough and easy to clean.",
+ alt:["3/4\" plywood","BedRug VanTred","Marmoleum","Altro"],
+ l:[[G,"FarOutRide: floor","https://faroutride.com/floor/"],[G,"FarOutRide: floor install","https://faroutride.com/floor-installation/"],[P,"DIYvan minicell floor strips","https://diyvan.com/products/machined-minicell-floor-insulation-for-the-ford-transit-vans"],[G,"Seek Dry Goods: floor install","https://seekdrygoods.com/blogs/van-life/step-4-floor-installation"],[G,"Lorjor: insulating the floor","https://www.lorjorexplore.com/blog/insulating-and-installing-a-campervan-floor"],[V,"Woven vinyl flooring","https://www.youtube.com/watch?v=BzIa0C2gHoE"],[G,"Campervan HQ: fabric foam flooring","https://www.campervan-hq.com/blogs/gear-update/fabric-foam-flooring"]]},
+{id:"insulation",sec:"Walls",t:"Insulation and sound",
+ short:"Thinsulate first, then Low-E foam on top",
+ steps:["<b>First, Thinsulate.</b> I filled the walls and ceiling with 3M Thinsulate SM600L.","<b>Rivnuts before the Low-E.</b> I set rivnuts (rivet nuts) with a pneumatic rivnut tool in every existing hole in the sheet metal and photographed each spot so I could find it again. That is why the gallery has so many photos of holes.","<b>Then, Low-E on top.</b> I covered all the bare metal with Low-E reflective foam, the shiny foil-looking layer, over the Thinsulate and the ribs. Where a rivnut sat under it, I poked an Allen key through the foam from the front or the back, whichever I could reach, so the rivnut was still usable for mounting the wood paneling.","<b>Deadening.</b> Butyl deadening mat on the rear wheel areas only, for road noise."],
+ did:"",
+ why:"I followed FarOutRide's insulation guide. Thinsulate does the main insulating: it doesn't hold water, doesn't itch and is easy to push around the ribs. The Low-E layer adds two things. It is a <b>thermal break</b>: the steel ribs carry heat and cold fastest, and the foam sits between them and the wood, so the metal doesn't pass cold into the walls and cabinets. It is also a <b>radiant layer</b>: the foil reflects radiant heat, and it only works with an air gap in front of it, which the furring strips leave.",
+ alt:[],
+ l:[[G,"FarOutRide: insulation materials","https://faroutride.com/insulation/#materials"],[P,"DIYvan Thinsulate install kit","https://diyvan.com/products/thinsulate-install-kit"],[G,"FarOutRide: floor and deadening","https://faroutride.com/floor/"]]},
+{id:"doors",sec:"Walls",t:"Doors and speakers",
+ short:"JBL GT7-6C speakers and tweeters in the front doors",
+ did:"Took the front door panels off and replaced the factory door speakers with JBL GT7-6C component speakers (6.5\" speaker, tweeter and crossover). Newer Transits already have tweeters, but I replaced those with the JBL ones too.",
+ why:"This was mostly an opportunity: the door panels are already off to insulate the doors, so it is a good time to do the speakers. The factory door speakers are basic, so I upgraded them. I followed FarOutRide's door and speaker guides and their explanation of how the pieces fit: adapter rings so the speaker sits right in the door, the crossover stuck to the door, and wire run from there to the tweeter up in the A-pillar trim. Their guide was written for an older van with one speaker per door, so on my newer Transit I swapped the tweeters instead of adding them. Careful with the airbag when you take the A-pillar trim off.",
+ alt:["the factory speakers"],
+ l:[[G,"FarOutRide: speakers upgrade","https://faroutride.com/speakers-upgrade/"],[V,"DIYvan (Hein): front door panel removal","https://www.youtube.com/watch?v=MdG71h4Zn5w"],[V,"DIYvan (Hein): Thinsulate in the front doors","https://www.youtube.com/watch?v=g_igBQnMINI"]]},
+{id:"ceiling-walls",sec:"Walls",t:"Ceiling and walls",
+ short:"Spruce ceiling, orange Nassimi fabric walls",
+ did:"Knotty spruce V-plank on furring strips for the ceiling. Wall panels in 1/2\" Baltic birch, scribed to the van with a scribe tool. Around the bed they are covered in Nassimi Bleecker fabric, an orange terracotta. Behind the kitchen sink they have peel and stick tiles.",
+ why:"I followed FarOutRide's paneling guide for the ceiling. Brit & Mike helped with the smaller details: keeping the van's wiring harness in place with room left for it (they put half inch plywood spacers behind the planks so nothing crushes the wires), and attaching the first planks right at the back of the van. My staining process is theirs too: cut the planks first, sand them and vacuum the dust, then wood conditioner (it soaks in for about 5 minutes), then stain, then top coat. The conditioner matters on a soft wood like spruce or pine, because it keeps the stain from going blotchy. The walls are orange because I like orange. Nassimi and Marathon Tweed are the usual van fabrics. They are expensive to ship, and I used Nassimi Bleecker for the bed area. I scribed each panel with a compass tool instead of buying a template or CNC kit, then sold the factory panels.",
+ alt:["Marathon Tweed","template kit","CNC panel kit"],
+ l:[[G,"FarOutRide: wood paneling","https://faroutride.com/wood-paneling/"],[V,"Brit & Mike: tongue and groove ceiling (Ep. 16)","https://www.youtube.com/watch?v=lNVQXkKjM5Y"],[G,"EWVL: camper van walls","https://engineerswhovanlife.com/camper-van-walls/"],[G,"EWVL: fastening panels to 80/20","https://engineerswhovanlife.com/fastening-panels-to-8020/"]]},
+{id:"maxxfan",sec:"Air",t:"MaxxFan roof fans",
+ short:"Two MaxxFan Deluxe, one over the stove",
+ did:"Two MaxxFan Deluxe fans, both with the smoke lid. The front one sits right above the cooktop. Each sits on an offset adapter so it lies flat on the ribbed roof, and DIYvan's inside framing backs the cut. For the first fan I cut the hole before the adapter and framing were in, and I would not do that again: the sheet metal bent and jumped all over the place and the cut was far harder than it needed to be. Follow DIYvan's video and put the adapter and framing in first.",
+ why:"Two fans so one pulls air in while the other pushes it out, and the front one sits over the stove for cooking smells. The Deluxe is the MaxxFan with a built-in rain cover, so it can keep running in the rain for moisture control. I mounted both on DIYvan offset adapters with Sikaflex 221. I ended up using screws instead of bolts, since the framing was there to take them. The roof rack protects the fans from knocks. The framing matters because the roof is thin sheet metal. The inside frame sandwiches the metal between it and the adapter, so the screws have something solid to bite into, and the metal can't bow or flex while you tighten sixteen screws or cut the hole. That is the idea behind DIYvan's method, and FarOutRide skips the framing, which is why I went with DIYvan's. I strongly recommend DIYvan's video: it is the one to follow for a MaxxAir fan or an AC.",
+ alt:["MaxxFan Standard or Plus","white lid","Nomadic Cooling","one fan only"],
+ l:[[V,"DIYvan: install the roof vent adapter and framing for a MaxxFan Deluxe","https://www.youtube.com/watch?v=JYI8wmWG3hE"],[V,"DIYvan (Hein): how-to for the vent and AC adapters and framing","https://www.youtube.com/watch?v=UvMqSR5KjqU"],[P,"DIYvan inside support framing for the vent","https://diyvan.com/products/ford-transit-inside-support-framing-for-vent-fan-on-148-148-ext-and-130-wb-medium-high-roof"],[G,"FarOutRide: MaxxFan install","https://faroutride.com/maxxfan-install/"],[P,"DIYvan offset roof adapter","https://diyvan.com/products/ford-transit-offset-high-mid-roof-vent-adapter"]]},
+{id:"framing",sec:"Walls",t:"80/20 framing",
+ short:"80/20 aluminum for the bed and cabinets",
+ did:"Built the bed from 15 series 80/20 and the cabinets from 10 series, reinforced with lateral pieces.",
+ why:"80/20 bolts together, can be changed later, and Engineers Who Van Life had a design I could build from. I needed about 40 pieces and official 80/20 cost far too much for that, so I compared third-party makers: Misumi has no 10 series and another had no online store, so I bought from TNUTZ (tnutz.com), which had good prices on both. I had good luck with them. I cut the counterbores and tapped the ends myself on a drill press.",
+ alt:["plywood boxes","official 80/20 parts"],
+ l:[[G,"EWVL: 80/20 bed system","https://engineerswhovanlife.com/8020-campervan-bed-system/"],[G,"EWVL: 80/20 cabinets","https://engineerswhovanlife.com/8020-van-cabinets/"],[P,"80/20 1515-LS profile","https://8020.net/1515-ls.html"],[P,"TNUTZ: where I bought the extrusions","https://www.tnutz.com"]]},
+{id:"roof-rack",sec:"Outside",t:"Roof rack",
+ short:"Rover Vans rack, with my own adapters",
+ did:"A Rover Vans roof rack bought on sale. It was the shorter L3H3 size for my L4H3 van, so I made my own adapters (cut by SendCutSend).",
+ why:"It was on sale, which brought it under the White Top Strata. It was made for the shorter van, so I reused its crossbars and made my own adapters to get the 60\" or more I need for two panels side by side. It bumps out a little, unlike most racks, which makes room for my flexible solar panels as I mounted them. I also didn't want a fixed ladder, which is one reason I passed on other makers such as Flatline Van Co. The rack was a headache. It came shipped on a pallet, and sending it back would have been expensive. The pieces for my longer van had to come from Poland, so it took weeks. I found a way to make it work and it works well now, but given the choice I would not do it again. I bought an extendable ladder with hooks, then found I can climb onto the roof without it, so I am selling the ladder.",
+ alt:["White Top Strata","Flatline","Orion"],
+ l:[[P,"Rover Vans Transit roof rack","https://rovervans.com/products/rover-vans-transit-roof-rack"]]},
+{id:"propane",sec:"Heat and gas",t:"Propane locker",
+ short:"11 lb tank in a locker, no copper line",
+ did:"An 11 lb Flame King tank in its own vented locker under the oven, with a propane alarm and a solenoid. No copper line.",
+ svg:'<svg viewBox="0 0 700 290" role="group" aria-label="Propane parts in order: tank, pigtail hose, regulator, solenoid, adapter and flexible hose, bulkhead fitting, flexible hose, range" style="width:100%;height:auto;display:block"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#151515"/></marker></defs><path d="M6 6H694V262H520V150H6Z" fill="#fff6d6" stroke="#151515" stroke-width="3" stroke-dasharray="8 5" stroke-linejoin="round"/><text x="20" y="30" font-family="Verdana" font-size="15" font-weight="700" fill="#151515">Inside the locker, under the oven</text><g font-family="Verdana" font-size="16" font-weight="700" fill="#151515" text-anchor="middle"><a href="https://www.amazon.com/Flame-King-YSN11SQT-Propane-Cylinder/dp/B093KC5CVN" target="_blank" rel="noopener"><rect x="24" y="54" width="136" height="64" rx="8" fill="#fff" stroke="#151515" stroke-width="3"/><text x="92" y="81" fill="#0b4fc4" text-decoration="underline">11 lb</text><text x="92" y="102" fill="#0b4fc4" text-decoration="underline">tank</text></a><a href="https://www.amazon.com/dp/B087BRR61C" target="_blank" rel="noopener"><rect x="196" y="54" width="136" height="64" rx="8" fill="#fff" stroke="#151515" stroke-width="3"/><text x="264" y="81" fill="#0b4fc4" text-decoration="underline">Pigtail</text><text x="264" y="102" fill="#0b4fc4" text-decoration="underline">hose</text></a><a href="https://www.amazon.com/dp/B09437RMYS" target="_blank" rel="noopener"><rect x="368" y="54" width="136" height="64" rx="8" fill="#fff" stroke="#151515" stroke-width="3"/><text x="436" y="92" fill="#0b4fc4" text-decoration="underline">Regulator</text></a><a href="https://www.amazon.com/dp/B00APDNPXG" target="_blank" rel="noopener"><rect x="540" y="54" width="136" height="64" rx="8" fill="#fff" stroke="#151515" stroke-width="3"/><text x="608" y="81" fill="#0b4fc4" text-decoration="underline">Solenoid</text><text x="608" y="102" fill="#0b4fc4" text-decoration="underline">shutoff</text></a><line x1="160" y1="86" x2="196" y2="86" stroke="#151515" stroke-width="3" marker-end="url(#ar)"/><line x1="332" y1="86" x2="368" y2="86" stroke="#151515" stroke-width="3" marker-end="url(#ar)"/><line x1="504" y1="86" x2="540" y2="86" stroke="#151515" stroke-width="3" marker-end="url(#ar)"/><line x1="608" y1="118" x2="608" y2="176" stroke="#151515" stroke-width="3" marker-end="url(#ar)"/><a href="https://www.amazon.com/dp/B074DTTZ62" target="_blank" rel="noopener"><text x="350" y="139" font-size="14" text-anchor="middle" fill="#0b4fc4" text-decoration="underline">+ street elbow</text></a><a href="https://www.amazon.com/dp/B07PB7G6TP" target="_blank" rel="noopener"><text x="520" y="139" font-size="14" text-anchor="middle" fill="#0b4fc4" text-decoration="underline">+ reducer</text></a><a href="https://www.amazon.com/dp/B07YRPMBS9" target="_blank" rel="noopener"><text x="620" y="153" font-size="14" text-anchor="start" fill="#0b4fc4" text-decoration="underline">+ elbow</text></a><a href="https://www.amazon.com/dp/B07K85ZH8Q" target="_blank" rel="noopener"><rect x="540" y="180" width="136" height="64" rx="8" fill="#fff" stroke="#151515" stroke-width="3"/><text x="608" y="207" fill="#0b4fc4" text-decoration="underline">Flare</text><text x="608" y="228" fill="#0b4fc4" text-decoration="underline">hose</text></a><a href="https://www.amazon.com/dp/B017L4ZG4W" target="_blank" rel="noopener"><rect x="368" y="180" width="136" height="64" rx="8" fill="#fff" stroke="#151515" stroke-width="3"/><text x="436" y="207" fill="#0b4fc4" text-decoration="underline">Bulkhead</text><text x="436" y="228" fill="#0b4fc4" text-decoration="underline">fitting</text></a><a href="https://www.amazon.com/dp/B00PM8BLQ2" target="_blank" rel="noopener"><rect x="196" y="180" width="136" height="64" rx="8" fill="#fff" stroke="#151515" stroke-width="3"/><text x="264" y="207" fill="#0b4fc4" text-decoration="underline">Stove</text><text x="264" y="228" fill="#0b4fc4" text-decoration="underline">hose</text></a><rect x="24" y="180" width="136" height="64" rx="8" fill="#fff" stroke="#151515" stroke-width="3"/><text x="92" y="207">Range</text><text x="92" y="228">and oven</text><line x1="540" y1="212" x2="504" y2="212" stroke="#151515" stroke-width="3" marker-end="url(#ar)"/><line x1="368" y1="212" x2="332" y2="212" stroke="#151515" stroke-width="3" marker-end="url(#ar)"/><line x1="196" y1="212" x2="160" y2="212" stroke="#151515" stroke-width="3" marker-end="url(#ar)"/><text x="350" y="282" font-size="13" font-weight="400">Underlined parts open on Amazon.</text></g></svg>',
+ why:"Propane is heavier than air, so the main safety step is a sealed locker that vents out through the floor, and the line leaves it through a gas-tight bulkhead fitting. With that, a propane alarm and a shutoff solenoid, a copper hard line added work without making it safer, so I used a flexible hose. It took a lot of work to fit the locker neatly under the oven and keep the countertop height. I chose the tank and locker size mainly to fit under the oven, keep the gas line short and keep everything in one box. I loosely followed guides, but mostly drew my own dimensions and took tips from many guides. The FarOutRide propane system was the main one.",
+ alt:["copper hard line"],
+ l:[[G,"FarOutRide: propane locker","https://faroutride.com/propane-system/#locker_build"],[G,"Traveling Nature Journal: propane","https://travelingnaturejournal.com/propane-system/"],[G,"The Vanimals: propane locker","https://www.thevanimals.com/constructing-a-diy-propane-locker-for-our-camper-van"]]},
+{id:"water",sec:"Water",t:"Water system",
+ short:"36 gal wheel-well tank, 17 gal grey under the van",
+ did:"A 36 gal NW Conversions tank over the rear wheel well and a Curious Campers 17 gal grey tank under the van. I fill the fresh tank through an access hatch.",
+ why:"I followed Engineers Who Van Life's water system guide closely. The tank sits in the wheel well to keep weight near the rear axle. I put water on the driver side and electrical on the passenger side to balance the van. I bought the larger grey tank because it cost little extra and is a lot of work to swap later. I fill the fresh tank through the access hatch. That is simpler than a fill line, which needs its own vent every time you fill up. I would like something nicer later, but this works well enough for now. What I would do differently: I plumbed it in PEX-A with the Milwaukee expansion tool, but PEX-B would probably have been good enough and I would use it on a do-over. I have since sold the Milwaukee tool, so if anything breaks I will have to switch parts to PEX-B, which will be a pain.",
+ alt:["PEX-B","PVC","35 gal tank","20 gal tank","10 gal grey tank","HepvO valve"],
+ l:[[G,"Engineers Who Van Life: van water system","https://engineerswhovanlife.com/van-water-system/"],[G,"FarOutRide: water system","https://faroutride.com/water-system/"],[G,"FarOutRide: grey tank install","https://faroutride.com/water-install/#gray"],[P,"NW Conversions 36 gal tank","https://nwconversions.com/product/36-gallon-water-tank-sp-c-36/"],[G,"Curious Campers grey tank (PDF)","https://cdn.shopify.com/s/files/1/0510/2800/0922/files/TR_17Gal_DS_Install_Instructions.pdf?v=1727185576"]]},
+{id:"flare-trim",sec:"Shell",t:"Bump out trim",
+ short:"My own plywood trim instead of trim rings",
+ did:"Built my own plywood edge trim around each bump out opening instead of buying trim rings.",
+ why:"The finished VanSpeed trim rings cost four figures for the pair, which made no sense for what is basically a plywood box, so I made my own. Each ring is a flat plywood backer on the wall plus a sleeve about 6 to 7\" deep, and the wall finish tucks in behind the backer. In the bed area the plywood is covered in the same orange Nassimi Bleecker fabric as the walls.",
+ alt:["store-bought trim rings"],
+ l:[[V,"ChexVanz: bump out install and trim","https://www.youtube.com/watch?v=Q4hc5fYCuEE"]]},
+{id:"kitchen",sec:"Kitchen",t:"Kitchen",
+ short:"Greystone range with oven, Corian top",
+ did:"A Greystone 21\" range with an oven, next to the sink. A 1/2\" Corian countertop from a local stone yard. Birch plywood cabinet doors. The sink is a stainless Ruvati (RVH8319), set into the counter frame with clamps. It drains to the grey tank through a HepvO waterless trap, and a push button opens a motorized valve to empty the tank. Behind the sink, peel and stick brick-pattern kitchen tiles on 1/2\" Baltic birch.",
+ why:"I wanted an oven that fits a standard Pyrex baking dish, so I can make casseroles, roast veggies and bake sweet treats. The Greystone is well rated, simple and not very expensive. For the sink, I looked at the kitchen on Engineers Who Van Life. I skipped a farmhouse sink because I couldn't find one small enough without cutting into the width I wanted for the sink cabinet. I went with Corian mostly for how thin it is, and because it's a composite that doesn't warp under heat or moisture. The other slabs cost too much. Corian was difficult to cut and produced an awful plastic powder, but it is definitely worth it. What I would do differently: the faucet has a push stop on the spray head that I found unnecessary. I hold the nozzle anyway and almost always start and stop the water at the base, by the front of the sink. Next time I would get a pull-down faucet with a magnetic dock or a clip that holds the head in place, so it still pulls down but doesn't swing and splash.",
+ alt:["Suburban","Furrion","Camp Chef","Wedgewood","PaperStone","Richlite","laminate","butcher block"],
+ l:[[G,"FarOutRide: range review","https://faroutride.com/wedgewood-vision-range-review/"],[G,"EWVL: van life kitchen","https://engineerswhovanlife.com/van-life-kitchen/"]]},
+{id:"bed",sec:"Living",t:"Bed and mattress",
+ short:"Sideways 80/20 bed across the bump outs, custom foam mattress",
+ did:"A sideways bed on 80/20 that reaches into the bump outs. My head is on the driver side, because streets slope that way. The mattress has three layers. The first two are 2\" foam sheets glued together: Lux and HD36 from Foam Factory, high density on the bottom and medium above it. The third is a Greaton memory foam topper from Amazon, on top. I cut it to the bed plus two pieces for the bump outs, and covered it in a jersey fabric, which is lighter than canvas. Fitted sheets go over that. The offcuts became the bench cushions. The bottom of the bed platform has big ventilation holes, so air can move under the mattress.",
+ why:"The bump outs make a sideways bed fit, and I built it from the Engineers Who Van Life 80/20 design. Overhead storage only goes over the foot of the bed, so the head end stays open and doesn't feel closed in.",
+ alt:["3\" memory foam mattress","RoamRest","Flarespace Baja mattress"],
+ l:[[G,"EWVL: 80/20 bed system","https://engineerswhovanlife.com/8020-campervan-bed-system/"],[G,"EWVL: camper van mattress options","https://engineerswhovanlife.com/camper-van-mattress-options/"],[V,"Building a van mattress","https://www.youtube.com/watch?v=NEp9k10Uh88"]]},
+{id:"electrical",sec:"Power",t:"Electrical system",
+ proj:["My Cerbo project","The Cerbo GX is a small Linux computer, so I wrote my own code for it. It puts the van's data on one screen: power and its history, tanks, the heater, Starlink and the Transit. It also restarts the chargers when they drop out, and turns the water heater on when the battery is full enough.","Read about the project","https://emile.pink/projects/van-data/"],
+ short:"628 Ah of SOK, MultiPlus-II 3000, Cerbo GX, Orion XS",
+ did:"Two SOK 314 Ah batteries, a Victron MultiPlus-II 12/3000/120 and a Cerbo GX with the GX Touch 50 screen. One Victron Orion XS 1400 charges the batteries from the alternator while I drive. Wired without solder: Wago 221 connectors and crimped plugs.",
+ why:"12 V because the parts are easy to find and everything in the van runs on it. I compared SOK 314 Ah with Battle Born 270 Ah: the SOKs were less than half the price (about $1,000 each against about $2,300, roughly $2,500 saved on the pair), hold 16% more, weigh 23 lb less, have a built-in heater and talk to the Victron gear. Battle Born handles more current, which I don't need. The MultiPlus-II 3000 has three separate ratings. The inverter makes 3,000 VA from the batteries (about 2,400 W continuous), which is what runs the water heater, vacuum and kettle off grid. When I am plugged in, it passes up to 50 A of shore power straight through. Its battery charger is separate again, at 120 A (about 1,700 W), so it can also charge from an EV station later. The Cerbo GX puts tanks and heater on one screen and I can code on it, so there was no reason to build that part myself. One Orion is enough for now and I left room for a second.",
+ alt:["24 V system","Battle Born","LiTime","MultiPlus 12/2000","Raspberry Pi with Venus OS","Simarine","Home Assistant","dual Orion","Sterling charger"],
+ l:[[G,"FarOutRide: electrical system guide","https://faroutride.com/electrical-system/"],[G,"EWVL: van electrical system","https://engineerswhovanlife.com/van-electrical-system/"],[V,"Explorist: MultiPlus-II system","https://www.youtube.com/watch?v=01F4QDVJUq0"],[V,"Explorist: wiring walkthrough","https://www.youtube.com/watch?v=E5q7_4FH4LQ"],[V,"Explorist: Victron setup","https://www.youtube.com/watch?v=JMqtVBN26NQ"],[V,"Explorist: system design","https://www.youtube.com/watch?v=RtrR-t0uuM8"],[G,"Explorist: wiring diagram","https://shop.explorist.life/?p=75514"],[G,"Explorist: chassis ground wire kit","https://shop.explorist.life/shop/all-products/chassis-ground-wire-kit/"]]},
+{id:"solar",sec:"Power",t:"Solar panels",
+ short:"4 x 200 W ShadowFlux on the rack",
+ did:"Four Renogy ShadowFlux 200 W panels, wired 2S2P on my own mount. The wires go into the van through FarOutRide cable entry pads.",
+ why:"Two fans, the big Starlink and room to sit on the roof leave little space, and this was the only layout that fit. I chose ShadowFlux because their anti-shading cells keep producing when a fan or the rack throws a shadow across part of a panel. The FarOutRide cable entry pad was a key piece for the wires: on the Transit it meant I did not have to drill another hole in the roof.",
+ alt:["house panels","100 W panels","flexible panels"],
+ l:[[P,"FarOutRide: cable entry pad (no drilling)","https://faroutride.com/product/cable-entry-pad/"],[G,"FarOutRide: solar (for cable runs)","https://faroutride.com/solar/"]]}
+];
+
+const GAL={"flares":[["flares-02",900,1200],["flares-04",900,1200],["flares-08",900,1200],["flares-09",900,1200],["flares-10",900,1200],["flares-11",1200,900],["flares-12",540,960,"v"]],"flare-trim":[["flare-trim-03",1200,900],["flare-trim-04",900,1200],["flare-trim-05",900,1200],["flare-trim-01",900,1200],["flare-trim-02",900,1200]],"suspension":[["suspension-01",900,1200],["suspension-02",900,1200],["suspension-03",900,1200],["suspension-04",900,1200],["suspension-05",900,1200],["suspension-06",900,1200],["suspension-07",540,960,"v"]],"window":[["window-01",900,1200],["window-02",900,1200],["window-03",900,1200],["window-04",540,960,"v"]],"maxxfan":[["maxxfan-01",900,1200],["maxxfan-02",900,1200],["maxxfan-03",900,1200],["maxxfan-04",900,1200],["maxxfan-05",900,1200],["maxxfan-06",900,1200],["maxxfan-07",900,1200]],"insulation":[["insulation-01",1200,900],["insulation-02",1200,900],["insulation-03",1200,900],["insulation-04",1200,900],["insulation-05",1200,900],["insulation-06",1200,900],["insulation-07",1200,900],["insulation-08",1200,900],["insulation-09",1200,900],["insulation-10",1200,900],["insulation-11",1200,900],["insulation-12",900,1200],["insulation-13",900,1200],["insulation-14",900,1200],["insulation-15",900,1200],["insulation-16",900,1200],["insulation-17",900,1200],["insulation-18",900,1200],["insulation-19",540,960,"v"],["insulation-20",540,960,"v"]],"framing":[["framing-01",900,1200],["framing-02",1200,900],["framing-03",900,1200],["framing-04",900,1200],["framing-05",900,1200],["framing-06",900,1200],["framing-07",900,1200],["framing-08",540,960,"v"]],"ceiling-walls":[["ceiling-walls-21",1200,900],["ceiling-walls-22",1200,900],["ceiling-walls-23",900,1200],["ceiling-walls-01",900,1200],["ceiling-walls-02",900,1200],["ceiling-walls-03",900,1200],["ceiling-walls-04",900,1200],["ceiling-walls-05",900,1200],["ceiling-walls-06",900,1200],["ceiling-walls-08",900,1200],["ceiling-walls-09",900,1200],["ceiling-walls-10",900,1200],["ceiling-walls-11",900,1200],["ceiling-walls-12",900,1200],["ceiling-walls-13",900,1200],["ceiling-walls-14",900,1200],["ceiling-walls-15",900,1200],["ceiling-walls-16",900,1200],["ceiling-walls-17",1200,900],["ceiling-walls-18",540,960,"v"],["ceiling-walls-19",540,960,"v"],["ceiling-walls-20",540,960,"v"]],"floor":[["floor-01",900,1200],["floor-03",900,1200],["floor-10",540,960,"v"],["floor-04",540,960,"v"],["floor-05",1200,900],["floor-06",900,1200],["floor-07",900,1200],["floor-08",900,1200],["floor-09",900,1200]],"electrical":[["electrical-01",900,1200],["electrical-02",1200,900],["electrical-03",1200,900],["electrical-04",1200,900],["electrical-05",1200,900]],"solar":[["solar-01",900,1200],["solar-03",900,1200]],"water":[["water-01",1200,900],["water-02",900,1200],["water-03",900,1200],["water-04",540,960,"v"]],"heater":[["heater-01",1200,900],["heater-02",1200,900],["heater-03",900,1200],["heater-04",900,1200],["heater-05",900,1200],["heater-06",1200,900],["heater-07",1200,900],["heater-08",1200,900],["heater-09",1200,900],["heater-10",1200,900]],"propane":[["propane-01",900,1200],["propane-02",900,1200]],"kitchen":[["kitchen-01",900,1200],["kitchen-03",1200,900],["kitchen-04",900,1200],["kitchen-05",1200,900],["kitchen-06",1200,900],["kitchen-07",900,1200]],"bed":[["bed-01",1200,900],["bed-02",900,1200],["bed-03",900,1200],["bed-04",1200,900]],"swivel":[["swivel-01",900,1200]],"roof-rack":[["roof-rack-01",900,1200],["roof-rack-03",1200,900],["roof-rack-02",900,1200]],"doors":[["doors-01",900,1200],["doors-02",900,1200],["doors-03",900,1200],["doors-04",900,1200],["doors-06",540,960,"v"]],"plan":[["plan-01",1235,672],["plan-02",1030,592],["plan-03",1240,672],["plan-04",865,672],["plan-05",675,492],["plan-06",1110,672]],"base":[["base-01",1200,900],["base-02",900,1200],["base-04",900,1200],["base-05",900,1200]]};
+const VIEWS=[
+ {k:'out',n:'Outside',img:'base-01',sp:[['roof-rack',39.4,23.4],['flares',32.8,50.4],['window',68.6,45.5],['doors',83.6,61.6],['heater',76.5,74.5],['suspension',42.2,72.3]]},
+ {k:'roof',n:'Roof',img:'base-02',sp:[['maxxfan',33,40],['solar',58,38],['roof-rack',37,57]]},
+ {k:'back',n:'Inside, looking back',img:'base-04',sp:[['bed',46.3,51.7],['ceiling-walls',55,15],['electrical',39,45],['flare-trim',58.2,43.7],['floor',45,92],['framing',59.4,58.9],['kitchen',18.4,55.3],['maxxfan',23.8,21.7],['propane',22.3,84.8],['swivel',93,75],['water',70.1,46.3]]},
+ {k:'fwd',n:'Inside, looking forward',img:'base-05',sp:[['bed',22,70],['ceiling-walls',50,20],['floor',52,92],['heater',60.4,69.4],['insulation',10.1,45.1],['kitchen',85,72],['maxxfan',88,17],['swivel',61.4,56.1]]}
+];
+const SZ={};(GAL.base||[]).forEach(([n,w,h])=>SZ[n]=[w,h]);
+const NUM={};S.forEach((s,i)=>NUM[s.id]=i);
+const BY={};S.forEach(s=>BY[s.id]=s);
+const ONMAP=new Set(VIEWS.flatMap(v=>v.sp.map(p=>p[0])));
+const KIND={v:'Video',g:'Guide',p:'Product'};
+const esc=s=>s;
+function shot(v,cap){const [w,h]=SZ[v.img]||[900,1200];
+ return `<figure class="shot"><img src="g/${v.img}.webp" width="${w}" height="${h}" alt="">${cap?`<figcaption>${v.n}</figcaption>`:''}${v.sp.map(([id,x,y])=>`<button class="spot" data-id="${id}" style="left:${x}%;top:${y}%">${NUM[id]}<span class="tip">${BY[id].t}</span></button>`).join('')}</figure>`}
+function offChips(){return 'Not on the map: '+S.filter(s=>!ONMAP.has(s.id)).map(s=>`<button class="chip" data-id="${s.id}"><b>${NUM[s.id]}</b> ${s.t}</button>`).join('')}
+function panel(s){
+ const g=GAL[s.id]||[],all=g.map((a,i)=>[...a.slice(0,3),a[3],i]),vids=all.filter(a=>a[3]),pics=all.filter(a=>!a[3]),ch=vids.length?[vids]:[];for(let i=0;i<pics.length;i+=8)ch.push(pics.slice(i,i+8));
+ return `<h3 class="mk">${NUM[s.id]}. ${s.t}</h3><div class="short">${s.short}</div>
+ ${s.steps?`<div class="lab">What I did</div><ol>${s.steps.map(x=>`<li>${x}</li>`).join('')}</ol>`:''}
+ ${s.did?`<div class="lab">What I did</div><p>${s.did}</p>`:''}
+ ${s.svg?`<div class="lab">How the parts connect</div><div class="diag">${s.svg}</div>`:''}
+ ${s.why?`<div class="lab">Why</div><p>${s.why}</p>`:''}
+${s.proj?`<div class="lab">${s.proj[0]}</div><p>${s.proj[1]}</p><ul class="links"><li><a href="${s.proj[3]}" target="_blank" rel="noopener">${s.proj[2]}</a></li></ul>`:''}
+ ${s.vs?`<div class="vs">${s.vs.map(v=>`<div class="vsc"><b>${v[0]}</b><div class="pc">Pros</div><ul>${v[1].map(x=>`<li>${x}</li>`).join('')}</ul>${v[2].length?`<div class="pc">Cons</div><ul>${v[2].map(x=>`<li>${x}</li>`).join('')}</ul>`:''}</div>`).join('')}</div>`:''}
+ ${s.mat?`<div class="lab">Mattress, step by step</div><ol>${s.mat.map(x=>`<li>${x}</li>`).join('')}</ol>`:''}
+ ${s.alt&&s.alt.length?`<div class="lab">What I passed on</div><div class="alts">${s.alt.map(a=>`<span>${a}</span>`).join('')}</div>`:''}
+ ${s.l&&s.l.length?`<div class="lab">What I followed</div><ul class="links">${s.l.map(([k,t,u])=>`<li><i>${KIND[k]}</i><a href="${u}" target="_blank" rel="noopener">${t}</a></li>`).join('')}</ul>`:''}
+ ${g.length?`<div class="lab">${vids.length?`Videos (${vids.length}) and photos (${pics.length})`:`Photos (${pics.length})`}</div>`:''}
+ ${ch.map(c=>`<div class="photos gal">${c.map(([n,w,h,v,i])=>`<figure${v?' class="vid"':''} style="--r:${(w/h).toFixed(4)}" data-i="${i}" data-id="${s.id}">${(s.caps&&s.caps[i])?`<span class="gc">${s.caps[i]}</span>`:''}${v?`<video src="g/${n}.mp4" poster="g/${n}.webp" width="${w}" height="${h}" controls muted playsinline loop preload="metadata"></video><span class="pb"></span><span class="vl">Video</span>`:`<img src="g/${n}.webp" width="${w}" height="${h}" loading="lazy" alt="">`}</figure>`).join('')}</div>`).join('')}`}
+
+const rows = box => {
+    const items = [...box.children], n = items.length, GAP = 16;
+    box.style.height = box.style.position = '';
+    items.forEach(el => { for (const k of ['position', 'left', 'top', 'width', 'maxWidth', 'flex']) el.style[k] = ''; el.style.removeProperty('--tilt'); });
+    const W = box.clientWidth;
+    if (W < 400) return;
+    const leg = box.closest('.leg'), page = Math.max(400, leg ? leg.clientHeight - box.offsetTop - 52 : innerHeight * .74);
+    const it = items.map(el => {
+      const k = el.querySelectorAll('.two>div').length || 1, cap = el.querySelector('figcaption');
+      return { el, k, r: +el.style.getPropertyValue('--r') || 1, x: 16 + 8 * (k - 1), y: cap ? 8 + cap.offsetHeight : 16 };
+    });
+    const column = c => { const q = c.reduce((t, p) => t + 1 / p.r, 0); return { c, m: 1 / q, b: (c.reduce((t, p) => t + p.x / p.r - p.y, 0) - GAP * (c.length - 1)) / q }; };
+    const solve = cols => {
+      const m = cols.reduce((t, c) => t + c.m, 0), b = cols.reduce((t, c) => t + c.b, 0) + GAP * (cols.length - 1), h = (W - 1 - b) / m, H = Math.min(h, page);
+      if (cols.length < 2 && cols[0].c.length < 2 && n > 1 && h > page) return null;
+      let good = 0; const empty = Math.max(0, 1 - (m * H + b) / W);
+      for (const c of cols) { const w = c.m * H + c.b; for (const p of c.c) {
+        const a = w - p.x, small = Math.min(a, a / p.r) / Math.sqrt(p.k);
+        if (small < 90) return null;
+        good += p.k * Math.log(a * a / p.r / p.k) - p.k * (4 * Math.max(0, 1 - small / 190) + 2.5 * empty);
+      } }
+      return { cols, H, good };
+    };
+    const memo = {}, count = it.reduce((t, p) => t + p.k, 0);
+    const rowsFor = (a, z) => memo[a + '-' + z] ??= (() => {
+      const out = [], go = (at, cols) => { if (at === z) { const s = solve(cols); if (s) out.push(s); return; } for (const len of [1, 2]) if (at + len <= z) go(at + len, [...cols, column(it.slice(at, at + len))]); };
+      go(a, []); return out;
+    })();
+    let best = null;
+    const plan = (a, list, tall, good) => {
+      if (a === n) { const score = good / count - 2.6 * Math.max(0, (tall - GAP) / page - 1); if (!best || score > best.score) best = { score, list }; return; }
+      for (let z = a + 1; z <= n; z++) for (const s of rowsFor(a, z)) plan(z, [...list, s], tall + s.H + GAP, good + s.good);
+    };
+    plan(0, [], 0, 0);
+    if (!best) return;
+    let y = 0;
+    box.style.position = 'relative';
+    for (const { cols, H } of best.list) {
+      const wide = cols.reduce((t, c) => t + c.m * H + c.b, 0) + GAP * (cols.length - 1);
+      let x = (W - wide) / 2, low = 0;
+      for (const c of cols) {
+        const w = c.m * H + c.b; let top = y;
+        for (const p of c.c) {
+          Object.assign(p.el.style, { position: 'absolute', flex: 'none', maxWidth: 'none', width: w + 'px', left: x + 'px', top: top + 'px' });
+          const tall = p.el.offsetHeight; p.el.style.setProperty('--tilt', Math.min(1, 230 / tall));
+          top += tall + GAP;
+        }
+        low = Math.max(low, top - GAP); x += w + GAP;
+      }
+      y = low + GAP;
+    }
+    box.style.height = y - GAP + 'px';
+  };
+const layout=root=>root.querySelectorAll('.photos').forEach(rows);
+
+/* state per variation */
+const VAR=[{k:'E2'}];
+const st={E1:{v:'out',id:'planning'},E2:{id:'planning'},E3:{v:'out',id:'planning'}};
+function viewsBar(root,k){const b=root.querySelector('.views');b.innerHTML=VIEWS.map(v=>`<button data-v="${v.k}" class="${st[k].v===v.k?'on':''}">${v.n}</button>`).join('')}
+function mark(root,id){root.querySelectorAll('[data-id]').forEach(e=>{if(e.matches('.spot,.chip,.key button'))e.classList.toggle('on',e.dataset.id===id)})}
+function render(k,scroll){
+ const root=document.getElementById(k),s=st[k];
+ if(k==='E1'||k==='E3'){viewsBar(root,k);root.querySelector('.mapslot').innerHTML=shot(VIEWS.find(v=>v.k===s.v),false)}
+ if(k==='E2')root.querySelector('.maps').innerHTML=VIEWS.map(v=>shot(v,true)).join('');
+ const off=root.querySelector('.off');if(off)off.innerHTML=offChips();
+ if(k==='E3'){const inV=new Set(VIEWS.find(v=>v.k===s.v).sp.map(p=>p[0]));
+  root.querySelector('.key ol').innerHTML=S.map(x=>`<li><button data-id="${x.id}" class="${inV.has(x.id)?'':'dim'}"><b>${NUM[x.id]}</b>${x.t}</button></li>`).join('')}
+ const p=root.querySelector('.panel');p.innerHTML=panel(BY[s.id]);
+ mark(root,s.id);layout(p);
+ if(scroll&&k!=='E1')p.scrollIntoView({behavior:'smooth',block:'start'});
+ if(scroll&&k==='E1'&&p.getBoundingClientRect().top<0)p.scrollIntoView({behavior:'smooth',block:'start'});
+}
+['play','pause'].forEach(ev=>document.addEventListener(ev,e=>{const f=e.target.closest&&e.target.closest('figure.vid');if(f)f.classList.toggle('playing',ev==='play')},true));
+VAR.forEach(({k})=>{const root=document.getElementById(k);
+ root.addEventListener('click',e=>{
+  const v=e.target.closest('.views button');if(v){st[k].v=v.dataset.v;const sp=VIEWS.find(x=>x.k===v.dataset.v).sp;if(!sp.some(p=>p[0]===st[k].id))st[k].id=sp[0][0];render(k,false);return}
+  const f=e.target.closest('.photos>figure');if(f&&f.querySelector('video'))return;if(f){openLb(f.dataset.id,+f.dataset.i);return}
+  const t=e.target.closest('.spot,.chip,.key button');if(t){const id=t.dataset.id;st[k].id=id;
+   if(st[k].v&&!VIEWS.find(x=>x.k===st[k].v).sp.some(p=>p[0]===id)){const nv=VIEWS.find(x=>x.sp.some(p=>p[0]===id));if(nv)st[k].v=nv.k}
+   render(k,true)}
+ })});
+function show(k){document.getElementById(k).classList.add('on');render(k,false)}
+let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>layout(document.querySelector('.var.on .panel')),150)});
+/* lightbox */
+const lb=document.getElementById('lb');let cur=null;
+function openLb(id,i){cur={id,i};drawLb();lb.classList.add('on')}
+function drawLb(){const g=GAL[cur.id];cur.i=(cur.i+g.length)%g.length;const im=lb.querySelector('img'),vd=lb.querySelector('video'),e=g[cur.i];if(e[3]){im.style.display='none';vd.style.display='block';vd.src=`g/${e[0]}.mp4`;vd.play&&vd.play().catch(()=>{})}else{vd.pause();vd.removeAttribute('src');vd.style.display='none';im.style.display='block';im.src=`g/${e[0]}.webp`}{const cp=BY[cur.id].caps&&BY[cur.id].caps[cur.i];lb.querySelector('.c').textContent=`${BY[cur.id].t}: ${cur.i+1} of ${g.length}${cp?' - '+cp:''}`}}
+lb.addEventListener('click',e=>{if(e.target.closest('.p')){cur.i--;drawLb()}else if(e.target.closest('.n')){cur.i++;drawLb()}else if(e.target===lb||e.target.closest('.x'))lb.classList.remove('on')});
+addEventListener('keydown',e=>{if(!lb.classList.contains('on'))return;if(e.key==='ArrowLeft'){cur.i--;drawLb()}else if(e.key==='ArrowRight'){cur.i++;drawLb()}else if(e.key==='Escape')lb.classList.remove('on')});
+const PC=["Side door side: flip-up table, sink, tanks and the bed at the back.", "From the front corner, behind the seats.", "Standing inside: stove on the left, sink on the right, bed at the back.", "Down the aisle to the bed, with storage and the water tanks under the counters.", "Looking in from the rear doors, under the bed.", "The bed platform from above and behind."];
+BY.planning.caps=PC;GAL.planning=GAL.plan;
+show('E2');
+addEventListener('load',()=>layout(document.querySelector('.var.on .panel')));
+</script></body></html>
