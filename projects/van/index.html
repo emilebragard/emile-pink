@@ -247,7 +247,7 @@ ${s.proj?`<div class="lab">${s.proj[0]}</div><p>${s.proj[1]}</p><ul class="links
  ${s.alt&&s.alt.length?`<div class="lab">What I passed on</div><div class="alts">${s.alt.map(a=>`<span>${a}</span>`).join('')}</div>`:''}
  ${s.l&&s.l.length?`<div class="lab">What I followed</div><ul class="links">${s.l.map(([k,t,u])=>`<li><i>${KIND[k]}</i><a href="${u}" target="_blank" rel="noopener">${t}</a></li>`).join('')}</ul>`:''}
  ${g.length?`<div class="lab">${vids.length?`Videos (${vids.length}) and photos (${pics.length})`:`Photos (${pics.length})`}</div>`:''}
- ${ch.map(c=>`<div class="photos gal">${c.map(([n,w,h,v,i])=>`<figure${v?' class="vid"':''} style="--r:${(w/h).toFixed(4)}" data-i="${i}" data-id="${s.id}">${(s.caps&&s.caps[i])?`<span class="gc">${s.caps[i]}</span>`:''}${v?`<video src="g/${n}.mp4" poster="g/${n}.webp" width="${w}" height="${h}" controls muted playsinline loop preload="metadata"></video><span class="pb"></span><span class="vl">Video</span>`:`<img src="g/${n}.webp" width="${w}" height="${h}" loading="lazy" alt="">`}</figure>`).join('')}</div>`).join('')}`}
+ ${ch.map(c=>`<div class="photos gal">${c.map(([n,w,h,v,i])=>`<figure${v?' class="vid"':''} style="--r:${(w/h).toFixed(4)}" data-i="${i}" data-id="${s.id}">${(s.caps&&s.caps[i])?`<span class="gc">${s.caps[i]}</span>`:''}${v?`<video src="g/${n}.mp4" poster="g/${n}.webp" width="${w}" height="${h}" muted playsinline loop preload="metadata"></video>`:`<img src="g/${n}.webp" width="${w}" height="${h}" loading="lazy" alt="">`}</figure>`).join('')}</div>`).join('')}`}
 
 const rows = box => {
     const items = [...box.children], n = items.length, GAP = 16;
@@ -325,7 +325,7 @@ function render(k,scroll){
 VAR.forEach(({k})=>{const root=document.getElementById(k);
  root.addEventListener('click',e=>{
   const v=e.target.closest('.views button');if(v){st[k].v=v.dataset.v;const sp=VIEWS.find(x=>x.k===v.dataset.v).sp;if(!sp.some(p=>p[0]===st[k].id))st[k].id=sp[0][0];render(k,false);return}
-  const f=e.target.closest('.photos>figure');if(f&&f.querySelector('video'))return;if(f){openLb(f.dataset.id,+f.dataset.i);return}
+  const f=e.target.closest('.photos>figure');if(f){openLb(f.dataset.id,+f.dataset.i);return}
   const t=e.target.closest('.spot,.chip,.key button');if(t){const id=t.dataset.id;st[k].id=id;
    if(st[k].v&&!VIEWS.find(x=>x.k===st[k].v).sp.some(p=>p[0]===id)){const nv=VIEWS.find(x=>x.sp.some(p=>p[0]===id));if(nv)st[k].v=nv.k}
    render(k,true)}
@@ -342,4 +342,9 @@ const PC=["Side door side: flip-up table, sink, tanks and the bed at the back.",
 BY.planning.caps=PC;GAL.planning=GAL.plan;
 show('E2');
 addEventListener('load',()=>layout(document.querySelector('.var.on .panel')));
+
+(()=>{const seen=new WeakMap(),roll=v=>{const r=seen.get(v)||0,lbOpen=document.getElementById('lb').classList.contains('on');if(r<.5||lbOpen)v.pause();else if(r>=.75&&v.paused)v.play().catch(()=>{})};
+const io=new IntersectionObserver(l=>l.forEach(e=>{seen.set(e.target,Math.max(e.intersectionRatio,e.rootBounds?e.intersectionRect.height/e.rootBounds.height:0));roll(e.target)}),{threshold:Array.from({length:21},(_,i)=>i/20)});
+const hook=()=>document.querySelectorAll('.photos video').forEach(v=>{if(!v.dataset.w){v.dataset.w=1;io.observe(v)}});
+new MutationObserver(()=>document.querySelectorAll('.photos video').forEach(roll)).observe(document.getElementById('lb'),{attributes:true,attributeFilter:['class']});hook();new MutationObserver(hook).observe(document.body,{childList:true,subtree:true});})();
 </script></body></html>
