@@ -394,7 +394,7 @@ function shot(v,cap){const [w,h]=SZ[v.img]||[900,1200];
  return `<figure class="shot"><img src="g/${v.img}.webp" width="${w}" height="${h}" alt="">${cap?`<figcaption>${v.n}</figcaption>`:''}${v.sp.map(([id,x,y])=>`<button class="spot" data-id="${id}" style="left:${x}%;top:${y}%">${NUM[id]}<span class="tip">${BY[id].t}</span></button>`).join('')}</figure>`}
 function offChips(){return 'Not on the map: '+S.filter(s=>!ONMAP.has(s.id)).map(s=>`<button class="chip" data-id="${s.id}"><b>${NUM[s.id]}</b> ${s.t}</button>`).join('')}
 function panel(s){
- const g=GAL[s.id]||[],all=g.map((a,i)=>[...a.slice(0,3),a[3],i]),vids=all.filter(a=>a[3]),pics=all.filter(a=>!a[3]),ch=vids.length?[vids]:[];for(let i=0;i<pics.length;i+=8)ch.push(pics.slice(i,i+8));
+ const g=GAL[s.id]||[],all=g.map((a,i)=>[...a.slice(0,3),a[3],i]),vids=all.filter(a=>a[3]),pics=all.filter(a=>!a[3]),seq=[...vids,...pics],ch=[];for(let i=0;i<seq.length;i+=8)ch.push(seq.slice(i,i+8));
  return `<h3 class="mk">${NUM[s.id]}. ${s.t}</h3><div class="short">${s.short}</div>
  ${s.steps?`<div class="lab">What I did</div><ol>${s.steps.map(x=>`<li>${x}</li>`).join('')}</ol>`:''}
  ${s.did?`<div class="lab">What I did</div><p>${s.did}</p>`:''}
