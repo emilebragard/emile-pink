@@ -1,8 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Vespyr, my van build</title>
-<meta name="robots" content="noindex, nofollow">
-<link rel="icon" type="image/png" href="/favicon.png">
+<title>Van page layouts</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Permanent+Marker&display=swap" rel="stylesheet">
 <style>
 :root{--ink:#2a0838;--paper:#fff3e8;--purple:#5a17b8;--violet:#9b4dff;--orange:#ff7a1a;--wall:#ff3fa4}
@@ -83,10 +81,16 @@ main{max-width:1240px;margin:0 auto;padding:16px 18px 60px}
 @media(max-width:900px){.E1 .wrap,.E3 .top{grid-template-columns:1fr}.E1 .mapbox{position:static}}@media(max-width:900px){.E2 .mrow{flex-wrap:wrap;max-width:none}.E2 .mrow .shot{flex:1 1 40%}}@media(max-width:640px){.E2 .mrow{flex-wrap:wrap;max-width:none}.E2 .mrow .shot{flex:1 1 100%}}
 .plan{margin:34px auto 10px;padding:0 16px;max-width:1200px}.plang{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px;align-items:start}.plang figure{margin:0;cursor:pointer;background:#fff;border:3px solid var(--ink);box-shadow:4px 5px 0 var(--ink)}.plang img{display:block;width:100%;height:auto}.plang figcaption{padding:6px 10px;font-weight:700;font-size:14px}
 </style></head><body>
-<header class="top"><p><a href="/" style="color:#fff;font-weight:700">&#8592; emile.pink</a></p><h1 class="mk">Vespyr</h1>
-<p>Tap a dot to open that part of the build. Tap a photo to see it big.</p></header>
+<header class="top"><h1 class="mk">Vespyr: van map variations</h1>
+<p>Three takes on the van map (layout E), on cleaner base photos with more spots, including the swivel seats and the heater. Tap a dot to open that part of the build. Every photo shows whole; tap one to see it big.</p></header>
+<nav class="tabs" id="tabs"></nav>
 <main>
-<section class="var E2" id="E2"><div class="maps"></div><div class="off" style="margin:-8px 0 18px"></div><div class="card panel"></div></section>
+<section class="var E1" id="E1"><div class="note"><b>E1.</b> The map stays on the left while you read. Switch between four views of the van; the item and all its photos open on the right.</div>
+<div class="wrap"><div class="mapbox"><div class="views"></div><div class="mapslot"></div><div class="off"></div></div><div class="card panel"></div></div></section>
+<section class="var E2" id="E2"><div class="note"><b>E2.</b> All four views at once at the top, so you see every dot without switching. The item opens full width underneath, with bigger photo rows.</div>
+<div class="maps"></div><div class="off" style="margin:-8px 0 18px"></div><div class="card panel"></div></section>
+<section class="var E3" id="E3"><div class="note"><b>E3.</b> One big view with a numbered key next to it. The key lists every item; ones not in this view are faded and switch the view when you tap them. The item opens full width underneath.</div>
+<div class="top"><div><div class="views"></div><div class="mapslot"></div></div><div class="key"><ol></ol></div></div><div class="card panel"></div></section>
 </main>
 <div class="lb" id="lb"><img alt=""><video controls muted playsinline loop style="display:none"></video><button class="p" aria-label="Previous">&#8249;</button><button class="n" aria-label="Next">&#8250;</button><button class="x" aria-label="Close">&#215;</button><div class="c"></div></div>
 <script>
@@ -218,7 +222,166 @@ const S=[
  l:[[P,"FarOutRide: cable entry pad (no drilling)","https://faroutride.com/product/cable-entry-pad/"],[G,"FarOutRide: solar (for cable runs)","https://faroutride.com/solar/"]]}
 ];
 
-const GAL={"flares":[["flares-02",900,1200],["flares-04",900,1200],["flares-08",900,1200],["flares-09",900,1200],["flares-10",900,1200],["flares-11",1200,900],["flares-12",540,960,"v"]],"flare-trim":[["flare-trim-03",1200,900],["flare-trim-04",900,1200],["flare-trim-05",900,1200],["flare-trim-01",900,1200],["flare-trim-02",900,1200]],"suspension":[["suspension-01",900,1200],["suspension-02",900,1200],["suspension-03",900,1200],["suspension-04",900,1200],["suspension-05",900,1200],["suspension-06",900,1200],["suspension-07",540,960,"v"]],"window":[["window-01",900,1200],["window-02",900,1200],["window-03",900,1200],["window-04",540,960,"v"]],"maxxfan":[["maxxfan-01",900,1200],["maxxfan-02",900,1200],["maxxfan-03",900,1200],["maxxfan-04",900,1200],["maxxfan-05",900,1200],["maxxfan-06",900,1200],["maxxfan-07",900,1200]],"insulation":[["insulation-01",1200,900],["insulation-02",1200,900],["insulation-03",1200,900],["insulation-04",1200,900],["insulation-05",1200,900],["insulation-06",1200,900],["insulation-07",1200,900],["insulation-08",1200,900],["insulation-09",1200,900],["insulation-10",1200,900],["insulation-11",1200,900],["insulation-12",900,1200],["insulation-13",900,1200],["insulation-14",900,1200],["insulation-15",900,1200],["insulation-16",900,1200],["insulation-17",900,1200],["insulation-18",900,1200],["insulation-19",540,960,"v"],["insulation-20",540,960,"v"]],"framing":[["framing-01",900,1200],["framing-02",1200,900],["framing-03",900,1200],["framing-04",900,1200],["framing-05",900,1200],["framing-06",900,1200],["framing-07",900,1200],["framing-08",540,960,"v"]],"ceiling-walls":[["ceiling-walls-21",1200,900],["ceiling-walls-22",1200,900],["ceiling-walls-23",900,1200],["ceiling-walls-01",900,1200],["ceiling-walls-02",900,1200],["ceiling-walls-03",900,1200],["ceiling-walls-04",900,1200],["ceiling-walls-05",900,1200],["ceiling-walls-06",900,1200],["ceiling-walls-08",900,1200],["ceiling-walls-09",900,1200],["ceiling-walls-10",900,1200],["ceiling-walls-11",900,1200],["ceiling-walls-12",900,1200],["ceiling-walls-13",900,1200],["ceiling-walls-14",900,1200],["ceiling-walls-15",900,1200],["ceiling-walls-16",900,1200],["ceiling-walls-17",1200,900],["ceiling-walls-18",540,960,"v"],["ceiling-walls-19",540,960,"v"],["ceiling-walls-20",540,960,"v"]],"floor":[["floor-01",900,1200],["floor-03",900,1200],["floor-10",540,960,"v"],["floor-04",540,960,"v"],["floor-05",1200,900],["floor-06",900,1200],["floor-07",900,1200],["floor-08",900,1200],["floor-09",900,1200]],"electrical":[["electrical-01",900,1200],["electrical-02",1200,900],["electrical-03",1200,900],["electrical-04",1200,900],["electrical-05",1200,900]],"solar":[["solar-01",900,1200],["solar-03",900,1200]],"water":[["water-01",1200,900],["water-02",900,1200],["water-03",900,1200],["water-04",540,960,"v"]],"heater":[["heater-01",1200,900],["heater-02",1200,900],["heater-03",900,1200],["heater-04",900,1200],["heater-05",900,1200],["heater-06",1200,900],["heater-07",1200,900],["heater-08",1200,900],["heater-09",1200,900],["heater-10",1200,900]],"propane":[["propane-01",900,1200],["propane-02",900,1200]],"kitchen":[["kitchen-01",900,1200],["kitchen-03",1200,900],["kitchen-04",900,1200],["kitchen-05",1200,900],["kitchen-06",1200,900],["kitchen-07",900,1200]],"bed":[["bed-01",1200,900],["bed-02",900,1200],["bed-03",900,1200],["bed-04",1200,900]],"swivel":[["swivel-01",900,1200]],"roof-rack":[["roof-rack-01",900,1200],["roof-rack-03",1200,900],["roof-rack-02",900,1200]],"doors":[["doors-01",900,1200],["doors-02",900,1200],["doors-03",900,1200],["doors-04",900,1200],["doors-06",540,960,"v"]],"plan":[["plan-01",1235,672],["plan-02",1030,592],["plan-03",1240,672],["plan-04",865,672],["plan-05",675,492],["plan-06",1110,672]],"base":[["base-04",900,1200],["base-05",900,1200]]};
+const CAPS={
+"flares": [
+"Tracing the cuts based on drill holes",
+"Tracing the cuts based on drill holes",
+"Two big holes!",
+"Bump outs and slider window, side view",
+"Video: cutting the opening"
+],
+"flare-trim": [
+"Trim finished around the bed windows",
+"Bump out trim from the bed, cabinet above",
+"Trim around the rear window, under the fan",
+"Plywood frame around the bump out window",
+"Trim frame fitted, before the wall panels"
+],
+"suspension": [
+"Rear springs before the new leaves",
+"New leaf springs before the new shocks",
+"Rear hub and springs, other side",
+"New shocks and bump stop",
+"Finished rear setup with the wheel back on",
+"Adjusting the shock clearance"
+],
+"window": [
+"Slider window glued and suction clamped, from inside",
+"Window fitted, seen from inside",
+"Van from outside with the new window",
+"Video: fitting the window from outside"
+],
+"maxxfan": [
+"Fan opening taped and cut",
+"Fan flange set in the roof hole",
+"Fan flange screwed down, from above",
+"Roof hole from inside with DIY Van framing",
+"Flange and screws from above (holes drilled for bolts, then switched to screws - hence the huge screws)",
+"Fan on, starlink wiring coiled beside it",
+"Fan from inside, set in the spruce ceiling"
+],
+"insulation": [
+"",
+"",
+"",
+"",
+"",
+"",
+"",
+"",
+"",
+"",
+"",
+"",
+"",
+"",
+"",
+"",
+"Foil insulation done, driver side",
+"Foil insulation done, passenger side",
+"Squeezing insulation into the cracks"
+],
+"framing": [
+"Aluminum frame up for the kitchen and bed",
+"SketchUp model of the sink frame",
+"First frame rails across for the bed",
+"Bedframe rails along the side wall",
+"Stove/Fridge side tilted for loctiting",
+"Framing fully in",
+"Assembling the bedframe"
+],
+"ceiling-walls": [
+"Finished bed area with the walls on",
+"Kitchen with the backsplash done",
+"A clear view of all 3 wall styles",
+"Ceiling studs in, looking forward",
+"Studs across the whole ceiling",
+"Studs with fans installed",
+"First spruce boards up",
+"Spruce around the fan opening",
+"Spruce boards almost done",
+"Fan set in the spruce boards",
+"Ceiling done, with fan trims",
+"Finished ceiling from the side door",
+"Wiring behind the ceiling edge",
+"Back wall rail before the panels",
+"Prepping tongue and groove",
+"Putting in the ceiling studs with a jack",
+"Cutting the ceiling studs"
+],
+"floor": [
+"Bare floor before anything went down",
+"Minicell strips filling in the floor ribs",
+"Video: laying the flooring with Ash",
+"Gluing the subfloor, and weighing it down (biscuits for alignment)",
+"Weights gluing the foam board to the plywood",
+"Weights on the first subfloor section",
+"Weights holding the subfloor down",
+"Subfloor down and gap filled on the sides",
+"Floor layers seen from the edge"
+],
+"electrical": [
+"Electrical bay in progress",
+"Setup before wire cleanup",
+"Electrical bay, cables tidied",
+"Electrical bay with the panel cover off, cover for batteries",
+"Finished electrical bay"
+],
+"solar": [
+"Solar panels on the roof during measurements",
+"Finished solar panels on the roof"
+],
+"water": [
+"Water pump and lines under the bed",
+"Greywater tank fitted under the van",
+"Freshwater access hatch and sensor fitting",
+"The best feeling! First running water"
+],
+"heater": [
+"Siphoning fuel into a can",
+"Fuel tank dropped out",
+"Fuel sender pulled to add the heater pickup",
+"Heater mounted under the seat base",
+"Heater wiring",
+"Heater with seat pedestal",
+"Heater seen from above",
+"Heater intake under the van",
+"Exhaust routing",
+"Heater exhaust clamped to the frame"
+],
+"propane": [
+"Propane tank in its box",
+"Propane box with the tank out"
+],
+"kitchen": [
+"Cutting the counter top",
+"Sink side counter setting",
+"Recording where the “studs” are",
+"Kitchen done with the faucet in",
+"Stove and cabinets by the side door"
+],
+"bed": [
+"Bed made up between the bump outs",
+"Bed with the cabinet above",
+"Bench cushions made from excess of bed",
+"Ventilation holes as seen above electrical"
+],
+"swivel": [
+"Both front seats on swivels"
+],
+"roof-rack": [
+"Finished rack",
+"Van with the rack on"
+],
+"doors": [
+"Door panel off, new JBL wiring",
+"Front door with the panel off",
+"Door trim with insulation",
+"Door with the new speaker in",
+"Video: running wire through the door"
+]
+};S.forEach(s=>{if(CAPS[s.id])s.caps=CAPS[s.id]});
+const GAL={"flares":[["flares-02",900,1200],["flares-04",900,1200],["flares-08",900,1200],["flares-11",1200,900],["flares-12",540,960,"v"]],"flare-trim":[["flare-trim-03",1200,900],["flare-trim-04",900,1200],["flare-trim-05",900,1200],["flare-trim-01",900,1200],["flare-trim-02",900,1200]],"suspension":[["suspension-01",900,1200],["suspension-02",900,1200],["suspension-03",900,1200],["suspension-05",900,1200],["suspension-06",900,1200],["suspension-07",540,960,"v"]],"window":[["window-01",900,1200],["window-02",900,1200],["window-03",900,1200],["window-04",540,960,"v"]],"maxxfan":[["maxxfan-01",900,1200],["maxxfan-02",900,1200],["maxxfan-03",900,1200],["maxxfan-04",900,1200],["maxxfan-05",900,1200],["maxxfan-06",900,1200],["maxxfan-07",900,1200]],"insulation":[["insulation-01",1200,900],["insulation-02",1200,900],["insulation-03",1200,900],["insulation-04",1200,900],["insulation-05",1200,900],["insulation-06",1200,900],["insulation-07",1200,900],["insulation-08",1200,900],["insulation-09",1200,900],["insulation-10",1200,900],["insulation-11",1200,900],["insulation-12",900,1200],["insulation-13",900,1200],["insulation-14",900,1200],["insulation-15",900,1200],["insulation-16",900,1200],["insulation-17",900,1200],["insulation-18",900,1200],["insulation-19",540,960,"v"]],"framing":[["framing-01",900,1200],["framing-02",1200,900],["framing-03",900,1200],["framing-04",900,1200],["framing-06",900,1200],["framing-07",900,1200],["framing-08",540,960,"v"]],"ceiling-walls":[["ceiling-walls-21",1200,900],["ceiling-walls-22",1200,900],["ceiling-walls-23",900,1200],["ceiling-walls-01",900,1200],["ceiling-walls-02",900,1200],["ceiling-walls-03",900,1200],["ceiling-walls-04",900,1200],["ceiling-walls-08",900,1200],["ceiling-walls-10",900,1200],["ceiling-walls-12",900,1200],["ceiling-walls-13",900,1200],["ceiling-walls-15",900,1200],["ceiling-walls-16",900,1200],["ceiling-walls-17",1200,900],["ceiling-walls-18",540,960,"v"],["ceiling-walls-19",540,960,"v"],["ceiling-walls-20",540,960,"v"]],"floor":[["floor-01",900,1200],["floor-03",900,1200],["floor-10",540,960,"v"],["floor-04",540,960,"v"],["floor-05",1200,900],["floor-06",900,1200],["floor-07",900,1200],["floor-08",900,1200],["floor-09",900,1200]],"electrical":[["electrical-01",900,1200],["electrical-02",1200,900],["electrical-03",1200,900],["electrical-04",1200,900],["electrical-05",1200,900]],"solar":[["solar-01",900,1200],["solar-03",900,1200]],"water":[["water-01",1200,900],["water-02",900,1200],["water-03",900,1200],["water-04",540,960,"v"]],"heater":[["heater-01",1200,900],["heater-02",1200,900],["heater-03",900,1200],["heater-04",900,1200],["heater-05",900,1200],["heater-06",1200,900],["heater-07",1200,900],["heater-08",1200,900],["heater-09",1200,900],["heater-10",1200,900]],"propane":[["propane-01",900,1200],["propane-02",900,1200]],"kitchen":[["kitchen-03",960,540,"v"],["kitchen-04",900,1200],["kitchen-05",1200,900],["kitchen-06",1200,900],["kitchen-07",900,1200]],"bed":[["bed-01",1200,900],["bed-02",900,1200],["bed-03",900,1200],["bed-04",1200,900]],"swivel":[["swivel-01",900,1200]],"roof-rack":[["roof-rack-01",900,1200],["roof-rack-03",1200,900]],"base":[["base-01",1200,900],["base-02",900,1200],["base-03",900,1200],["base-04",900,1200],["base-05",900,1200],["base-06",900,1200]],"doors":[["doors-01",900,1200],["doors-02",900,1200],["doors-03",900,1200],["doors-04",900,1200],["doors-06",540,960,"v"]],"plan":[["plan-01",1235,672],["plan-02",1030,592],["plan-03",1240,672],["plan-04",865,672],["plan-05",675,492],["plan-06",1110,672]]};
 const VIEWS=[
  {k:'out',n:'Outside',img:'base-01c',sp:[['roof-rack',20.0,19.8],['flares',10.1,50.5],['window',63.6,44.9],['doors',86.0,63.2],['heater',75.4,77.8],['suspension',24.2,75.3]]},
  {k:'roof',n:'Roof',img:'base-02c',sp:[['maxxfan',33.8,45.9],['solar',70.6,43.2],['roof-rack',39.7,68.9]]},
@@ -305,7 +468,7 @@ const rows = box => {
 const layout=root=>root.querySelectorAll('.photos').forEach(rows);
 
 /* state per variation */
-const VAR=[{k:'E2'}];
+const VAR=[{k:'E1',n:'Map beside',d:'map stays put'},{k:'E2',n:'All views',d:'four maps on top'},{k:'E3',n:'Big map and key',d:'numbered list'}];
 const st={E1:{v:'out',id:'planning'},E2:{id:'planning'},E3:{v:'out',id:'planning'}};
 function viewsBar(root,k){const b=root.querySelector('.views');b.innerHTML=VIEWS.map(v=>`<button data-v="${v.k}" class="${st[k].v===v.k?'on':''}">${v.n}</button>`).join('')}
 function mark(root,id){root.querySelectorAll('[data-id]').forEach(e=>{if(e.matches('.spot,.chip,.key button'))e.classList.toggle('on',e.dataset.id===id)})}
@@ -330,7 +493,10 @@ VAR.forEach(({k})=>{const root=document.getElementById(k);
    if(st[k].v&&!VIEWS.find(x=>x.k===st[k].v).sp.some(p=>p[0]===id)){const nv=VIEWS.find(x=>x.sp.some(p=>p[0]===id));if(nv)st[k].v=nv.k}
    render(k,true)}
  })});
-function show(k){document.getElementById(k).classList.add('on');render(k,false)}
+const tabs=document.getElementById('tabs');
+tabs.innerHTML=VAR.map((v,i)=>`<button data-k="${v.k}" class="${i?'':'on'}">${v.k}: ${v.n}<small>${v.d}</small></button>`).join('');
+function show(k){document.querySelectorAll('.var').forEach(s=>s.classList.toggle('on',s.id===k));tabs.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));render(k,false);history.replaceState(null,'','#'+k)}
+tabs.addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.k)});
 let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>layout(document.querySelector('.var.on .panel')),150)});
 /* lightbox */
 const lb=document.getElementById('lb');let cur=null;
@@ -338,9 +504,9 @@ function openLb(id,i){cur={id,i};drawLb();lb.classList.add('on')}
 function drawLb(){const g=GAL[cur.id];cur.i=(cur.i+g.length)%g.length;const im=lb.querySelector('img'),vd=lb.querySelector('video'),e=g[cur.i];if(e[3]){im.style.display='none';vd.style.display='block';vd.src=`g/${e[0]}.mp4`;vd.play&&vd.play().catch(()=>{})}else{vd.pause();vd.removeAttribute('src');vd.style.display='none';im.style.display='block';im.src=`g/${e[0]}.webp`}{const cp=BY[cur.id].caps&&BY[cur.id].caps[cur.i];lb.querySelector('.c').textContent=`${BY[cur.id].t}: ${cur.i+1} of ${g.length}${cp?' - '+cp:''}`}}
 lb.addEventListener('click',e=>{if(e.target.closest('.p')){cur.i--;drawLb()}else if(e.target.closest('.n')){cur.i++;drawLb()}else if(e.target===lb||e.target.closest('.x'))lb.classList.remove('on')});
 addEventListener('keydown',e=>{if(!lb.classList.contains('on'))return;if(e.key==='ArrowLeft'){cur.i--;drawLb()}else if(e.key==='ArrowRight'){cur.i++;drawLb()}else if(e.key==='Escape')lb.classList.remove('on')});
-const PC=["Side door side: flip-up table, sink, tanks and the bed at the back.", "From the front corner, behind the seats.", "Standing inside: stove on the left, sink on the right, bed at the back.", "Down the aisle to the bed, with storage and the water tanks under the counters.", "Looking in from the rear doors, under the bed.", "The bed platform from above and behind."];
+const PC=["From Driver Side: flip-up table, sink, tanks and the bed at the back.", "Plan from the front", "Plan, kitchen close up", "Plan, looking back under the bed", "Plan, bed and storage from the back", "Plan from above the bed"];
 BY.planning.caps=PC;GAL.planning=GAL.plan;
-show('E2');
+show(['E1','E2','E3'].includes(location.hash.slice(1))?location.hash.slice(1):'E1');
 addEventListener('load',()=>layout(document.querySelector('.var.on .panel')));
 
 (()=>{const seen=new WeakMap(),roll=v=>{const r=seen.get(v)||0,lbOpen=document.getElementById('lb').classList.contains('on');if(r<.5||lbOpen)v.pause();else if(r>=.75&&v.paused)v.play().catch(()=>{})};
