@@ -73,8 +73,14 @@ h1 .dot{color:var(--ink)!important;-webkit-text-stroke:0;text-shadow:none}
 .empty{font:22px/1.3 "Permanent Marker",cursive;color:var(--paper);text-align:center;transform:rotate(-2deg);margin:0;text-shadow:3px 3px 0 var(--ink)}
 .empty small{display:block;font:16px/1.4 "Atkinson Hyperlegible",sans-serif;text-shadow:none;color:var(--ink);margin-top:8px}
 .junk{background:var(--paper);border:3px solid var(--ink);padding:14px 16px;font-size:15px;line-height:1.35;box-shadow:6px 6px 0 var(--ink);max-width:220px;text-align:center}
-a.vanlink{display:block;color:var(--ink);text-decoration:none;font:400 21px/1.15 "Permanent Marker",cursive;transform:rotate(-4deg);transition:transform .2s}
-a.vanlink:hover{transform:rotate(0) scale(1.05)}
+/* my projects: three round stickers that link out */
+.projects{display:flex;flex-direction:column;align-items:center;gap:14px}
+.projects .lbl{font:400 17px/1 "Permanent Marker",cursive;color:#fff;text-shadow:1px 1px 0 var(--ink),2px 2px 0 var(--ink)}
+.stk{display:block;width:118px;text-decoration:none;color:var(--ink);text-align:center;transition:transform .2s}
+.stk:hover,.stk:focus-visible{transform:scale(1.06) rotate(-2deg)}
+.stk img{display:block;margin:0 auto;width:100px;height:100px;object-fit:cover;border-radius:50%;border:5px solid #fff;outline:2px solid var(--ink);box-shadow:3px 4px 0 var(--purple);rotate:-6deg}
+.stk:nth-of-type(2) img{border-radius:20px;rotate:5deg}
+.stk span{display:block;font:400 15px/1.1 "Permanent Marker",cursive;background:var(--paper);border:2px solid var(--ink);padding:4px 6px;margin-top:-10px;position:relative}
 .counter{transform:rotate(5deg);background:var(--ink);color:var(--orange);font:400 15px/1.3 "Atkinson Hyperlegible",sans-serif}
 .counter b{display:block;font:34px/1 "Bagel Fat One",Impact,sans-serif;color:var(--wall2);letter-spacing:.06em;font-variant-numeric:tabular-nums}
 button.dont{font:400 22px/1 "Bagel Fat One",Impact,sans-serif;background:var(--orange);color:var(--ink);border:3px solid var(--ink);border-radius:50% 46% 52% 44%;padding:26px 24px;box-shadow:5px 5px 0 var(--ink);transform:rotate(-9deg);cursor:pointer;min-height:44px}
@@ -108,21 +114,21 @@ img{color:transparent} /* no description text while a photo loads */
 .two{display:flex;gap:8px}.two>div{flex:calc(var(--r) * 100) 1 0;min-width:0}
 .two.three{flex-wrap:wrap}.two.three>div{flex-basis:calc(var(--r) * 110px)}
 .shot figcaption{font:19px/1.1 "Permanent Marker",cursive;color:var(--ink);text-align:center;padding:9px 4px 3px;text-wrap:balance}
-/* the title, the profile sticker, the sticker of the month and the van link sit in a left sidebar that stays put while the page scrolls; phones keep them on top */
+/* the title, the profile sticker, my projects and the sticker of the month sit in a left sidebar that stays put while the page scrolls; phones keep them on top */
 .sidejunk{display:flex;flex-direction:column;align-items:center;gap:22px}
 @media(min-width:701px){
 body{display:grid;grid-template-columns:250px minmax(0,1fr);align-items:start}
 .marquee{grid-column:1/-1}
-header{grid-column:1;grid-row:2/span 2;position:sticky;top:0;height:100vh;box-sizing:border-box;overflow:auto;scrollbar-width:none;padding:20px 14px;display:grid;grid-template-columns:auto 1fr;align-content:start;justify-items:center;gap:18px}
+header{grid-column:1;grid-row:2/span 2;position:sticky;top:min(0px,calc(100vh - var(--sideh,0px)));box-sizing:border-box;padding:20px 14px;display:grid;grid-template-columns:auto 1fr;align-content:start;justify-items:center;gap:18px}
 main.wall{grid-column:2;grid-row:2;padding-left:clamp(16px,2vw,32px)}
 footer{grid-column:2;grid-row:3}
 header h1{grid-column:1;grid-row:1/span 4;writing-mode:vertical-rl;rotate:180deg;font-size:96px;align-self:start}
 header h1 span{transform:none!important}
 header .me{grid-column:2;width:96px;rotate:4deg}
 header .sotm{grid-column:2;width:150px}.sotm figcaption{font-size:15px}
-header .sidejunk{grid-column:2}header .junk{font-size:13px;padding:10px;max-width:150px}header a.vanlink{font-size:16px}
+header .projects,header .sidejunk{grid-column:2}header .projects{gap:8px}header .stk img{width:84px;height:84px}header .junk{font-size:13px;padding:10px;max-width:150px}
 }
-@media(max-width:700px){header{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center}header .me{grid-column:1;grid-row:1}header h1{grid-column:2;grid-row:1}header .sotm{grid-column:3;grid-row:1}.sidejunk{grid-column:1/-1;flex-direction:row;justify-content:center;padding-top:14px}}
+@media(max-width:700px){header{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center}header .me{grid-column:1;grid-row:1}header h1{grid-column:2;grid-row:1}header .sotm{grid-column:3;grid-row:1}.projects{grid-column:1/-1;flex-direction:row;flex-wrap:wrap;justify-content:center;gap:10px 14px;padding-top:12px}.projects .lbl{flex-basis:100%;text-align:center}.stk{width:96px}.stk img{width:76px;height:76px;border-width:4px}.stk span{font-size:13px}.sidejunk{grid-column:1/-1;flex-direction:row;justify-content:center;padding-top:14px}}
 .mapback{display:none;position:fixed;z-index:51;top:14px;left:18px;font:400 22px/1 "Bagel Fat One",Impact,sans-serif;min-height:48px;padding:8px 18px 10px;border:3px solid var(--ink);border-radius:14px;background:var(--paper);color:var(--ink);box-shadow:5px 6px 0 var(--purple);transform:rotate(-1.5deg);cursor:pointer}
 .mapback:hover{background:var(--orange)}.mapback:focus-visible{outline:3px solid var(--purple);outline-offset:3px}
 .mapview .mapback{display:block}.mapview:has(.leg) .mapback{visibility:hidden}
@@ -170,13 +176,18 @@ html.mapview{overflow:hidden}.mapview body{visibility:hidden;transform:none}.map
 
 <header id="top">
   <h1 aria-label="emile.pink"><span>e</span><span>m</span><span>i</span><span>l</span><span>e</span><span class="dot">.</span><b class="br"></b><span>p</span><span>i</span><span>n</span><span>k</span></h1>
+  <nav class="projects" aria-label="My projects">
+    <div class="lbl">my projects</div>
+    <a class="stk" href="projects/van/"><img src="projects/thumbs/vespyr.webp" width="240" height="240" alt=""><span>vespyr</span></a>
+    <a class="stk" href="projects/van-data/"><img src="projects/thumbs/van-data.webp" width="240" height="240" alt=""><span>van data</span></a>
+    <a class="stk" href="https://slackdata.org"><img src="projects/thumbs/slackdata.webp" width="240" height="240" alt=""><span>slackdata</span></a>
+  </nav>
   <figure class="sotm" id="sticker-2026-12" aria-label="Sticker of the month">
     <figcaption>sticker of the month</figcaption>
     <img class="sticker" src="stickers/2026-12.webp" width="580" height="606" alt="A street sticker. Turquoise letters read 'Don't bust the crust!!!' over a desert crust pattern. A turquoise hand squirts white liquid over a photo of Elon Musk mid salute, with 'Bust on Musk!' in pink. Small print at the bottom: 'Protect sacred land, resist fascism! Respect the desert's fragile soil, stay on trails!'">
   </figure>
   <div class="sidejunk">
     <div class="junk counter" id="counter" hidden>visitors so far<b id="count">······</b></div>
-    <a class="junk vanlink" href="projects/van-data/">all my van's data on one screen</a>
   </div>
   <img class="me" src="adventures/emile-sticker.webp" width="452" height="1361" alt="Emile">
 </header>
@@ -571,7 +582,7 @@ html.mapview{overflow:hidden}.mapview body{visibility:hidden;transform:none}.map
   // Each page load drops the stickers somewhere random among the page's own content (no space added for them):
   // never on text, photos, the sticker of the month or each other. Where a gap is too small, a sticker shrinks to fit.
   const phone = matchMedia('(max-width:600px)'), narrow = matchMedia('(max-width:1000px)');
-  const KEEP_CLEAR = 'h2, p, .junk:not([hidden]), button, .photos > *, .sotm, .me';
+  const KEEP_CLEAR = 'h2, p, .junk:not([hidden]), button, .photos > *, .sotm, .me, .stk';
   const drags = [];
   const hit = (a, b) => a.l < b.r && a.r > b.l && a.t < b.b && a.b > b.t;
   const area = (a, b) => Math.max(0, Math.min(a.r, b.r) - Math.max(a.l, b.l)) * Math.max(0, Math.min(a.b, b.b) - Math.max(a.t, b.t));
@@ -880,6 +891,10 @@ html.mapview{overflow:hidden}.mapview body{visibility:hidden;transform:none}.map
   addEventListener('popstate', () => show(location.pathname === '/map' ? 'map' : 'list')); // browser back and forward
 
 }
+</script>
+<script>
+// the sidebar is taller than short laptop screens: it scrolls with the page until its bottom shows, then stays put
+(()=>{const h=document.querySelector('header');const set=()=>document.body.style.setProperty('--sideh',h.offsetHeight+'px');new ResizeObserver(set).observe(h);set()})();
 </script>
 </body>
 </html>
