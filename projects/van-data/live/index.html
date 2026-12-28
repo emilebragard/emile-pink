@@ -76,8 +76,6 @@ body{margin:0;background:var(--bg);color:var(--text);font:16px/1.25 "Segoe UI",s
 .legend{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:14px}
 .legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;background:var(--c)}
 .note{text-align:center;font-size:12px;color:var(--dim);padding-bottom:8px}
-.offline{background:#fb9100;color:#151515;border-radius:10px;padding:10px 14px;font-size:17px;font-weight:700;text-align:center}
-.offline small{display:block;font-size:13px;font-weight:400}
 /* pop-ups */
 .ov{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;padding:20px;z-index:5}
 .ov .box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;width:min(600px,100%);max-height:100%;overflow:auto}
@@ -111,13 +109,12 @@ body{margin:0;background:var(--bg);color:var(--text);font:16px/1.25 "Segoe UI",s
 </head>
 <body>
 <div class="wrap">
- <div class="offline span" id="offline" hidden></div>
  <div class="col">
  <div class="panel" id="flow"><svg id="fsvg" viewBox="0 0 560 240"></svg></div>
  <div class="panel" id="today">
   <div class="top">
    <div><div class="dim small" id="tHead">Today</div><div class="key" id="tKey"></div></div>
-   <div class="net"><div class="k">NET TODAY</div><div class="v" id="tNet">–</div><div class="cu" id="tCU"></div></div>
+   <div class="net"><div class="k" id="tNetK">NET TODAY</div><div class="v" id="tNet">–</div><div class="cu" id="tCU"></div></div>
   </div>
   <canvas id="chart"></canvas>
  </div>
@@ -390,10 +387,20 @@ function dayKey(shore, slots) {
     .concat(USE_PARTS.filter(p => !["ac", "vacuum", "kettle", "lap"].includes(p[0]) || has[p[0]]).map(p => [p[1], p[0]]))
     .map(k => `<span style="--c:var(--${k[1]})">${k[0]}</span>`).join("");
 }
+// The day the numbers are from: "Today" while the last reading is from today, else that date, and
+// "last updated" once the reading is over 30 minutes old (Emile, 2026-12-28: no offline banner)
+function rec() {
+  const t = live && live.now && live.now.t, day = (screen && screen.updated || t || "").slice(0, 10);
+  const age = t ? (Date.now() - new Date(t.replace(" ", "T"))) / 60000 : NaN;
+  const isToday = !day || day === new Date().toLocaleDateString("en-CA");
+  const date = day ? new Date(day + "T12:00:00").toLocaleDateString([], {weekday: "short", month: "short", day: "numeric"}) : "";
+  return {t, age, stale: age > 30, isToday, date, word: isToday ? "Today" : date, on: isToday ? "today" : "on " + date};
+}
 function drawToday() {
-  const t = screen && screen.today;
+  const t = screen && screen.today, r = rec();
   const charged = t ? (t.alt || 0) + (t.sol || 0) + (t.shore || 0) : NaN;
-  $("tHead").textContent = "Today" + (screen ? " · " + screen.updated.slice(11) : "") + " · tap for past days";
+  $("tHead").textContent = r.word + (screen ? " · " + (r.stale && r.t ? "last updated " + r.t.slice(11, 16) : screen.updated.slice(11, 16)) : "") + " · tap for past days";
+  $("tNetK").textContent = "NET " + (r.isToday ? "TODAY" : r.date.toUpperCase());
   const n = t ? t.net : null;
   $("tNet").textContent = n === null || n === undefined ? "–" : (n >= 0 ? "+" : "−") + kwh1(Math.abs(n));
   $("tNet").style.color = n >= 0 ? C("gain") : C("loss");
@@ -464,7 +471,7 @@ let popDay = 0;   // 0 = today, 1 = yesterday, ...
 function popDays() {
   const past = (screen && screen.past) || [];
   const t = screen && screen.today;
-  return [{d: "today", label: "Today", slots: screen ? screen.slots : [], lap: screen && screen.lap, ...(t || {})}]
+  return [{d: "today", label: rec().word, slots: screen ? screen.slots : [], lap: screen && screen.lap, ...(t || {})}]
     .concat(past.slice().reverse().map(p => ({...p, label: new Date(p.d + "T12:00:00").toLocaleDateString([], {weekday: "long", month: "short", day: "numeric"})})));
 }
 function drawPopDay() {
@@ -502,15 +509,15 @@ function drawInverter(s) {
 
 // ---- below the fold ----
 function drawMore() {
-  const days = screen && screen.days || [];   // up to 14, from the first day with data
+  const days = screen && screen.days || [], r = rec();   // up to 14, from the first day with data
   $("strip").style.gridTemplateColumns = `repeat(${Math.max(days.length, 1)},1fr)`;
-  $("stripHead").textContent = (days.length === 1 ? "Today" : "Last " + days.length + " days") + " · net kWh (green ahead, red behind)";
+  $("stripHead").textContent = (days.length === 1 ? r.word : "Last " + days.length + " days") + " · net kWh (green ahead, red behind)";
   $("strip").innerHTML = days.map(d => {
     const none = d.net === null || d.net === undefined;
     const bg = none ? "transparent" : d.net >= 0 ? C("gain") : C("loss"), fg = none ? C("dim") : d.net >= 0 ? "#fff" : "#151515";
     const wd = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"][new Date(d.d + "T12:00:00").getDay()];
     return `<div><div class="cell${d.today ? " today" : ""}" style="background:${bg};color:${fg}">${none ? "–" : (d.net >= 0 ? "+" : "−") + (Math.abs(d.net) / 1000).toFixed(1)}</div>
-      <div class="dl">${d.today ? "today" : wd + " " + Number(d.d.slice(8))}</div></div>`;
+      <div class="dl">${d.today && r.isToday ? "today" : wd + " " + Number(d.d.slice(8))}</div></div>`;
   }).join("");
   const sum = {use: 0, lap: 0, sl: 0, ac: 0, vacuum: 0, kettle: 0, heat: 0};
   for (const s of (screen ? screen.slots : [])) { const u = slotUse(s); for (const k in sum) sum[k] += u[k] * .25; }
@@ -518,14 +525,14 @@ function drawMore() {
   const parts = [["Water heating", sum.heat, "heat"], ["Kettle", sum.kettle, "kettle"], ["Vacuum", sum.vacuum, "vacuum"], ["Other AC", sum.ac, "ac"],
     ["Starlink", sum.sl, "sl"], ["Laptop", sum.lap, "lap"], ["Passive (always on)", sum.use, "use"]].filter(p => p[1] >= 1 || ["heat", "sl", "lap", "use"].includes(p[2]));
   const heatPct = used > 0 ? Math.round(100 * acDc / used) : 0;
-  $("uHead").innerHTML = "Used today · " + kwh(used) + (acDc > 0 ? ` · <b style="color:var(--text)">${heatPct}% went to heating water</b> (${kwh(acDc)})` : " · no water heating yet today");
+  $("uHead").innerHTML = "Used " + r.on + " · " + kwh(used) + (acDc > 0 ? ` · <b style="color:var(--text)">${heatPct}% went to heating water</b> (${kwh(acDc)})` : (r.isToday ? " · no water heating yet today" : " · no water heating"));
   $("uBar").innerHTML = parts.filter(p => p[1] > 0).map(p => `<div style="flex:${p[1]};background:var(--${p[2]})"></div>`).join("");
   $("uLeg").innerHTML = parts.map(p => `<span style="--c:var(--${p[2]})">${p[0]}  ${kwh(p[1])}${used > 0 ? "  (" + Math.round(100 * p[1] / used) + "%)" : ""}${p[2] === "sl" && slTime() ? "  · " + hm(slTime().on) : ""}</span>`).join("");
   const t = slTime();
   $("slTime").hidden = !t;
   if (t) {
     const busy = Math.min(t.busy, t.on);
-    $("slTxt").innerHTML = `Starlink today · on <b style="color:var(--text)">${hm(t.on)}</b> · busy <b style="color:var(--sl)">${hm(busy)}</b> · idle <b>${hm(t.on - busy)}</b>`;
+    $("slTxt").innerHTML = `Starlink ${rec().on} · on <b style="color:var(--text)">${hm(t.on)}</b> · busy <b style="color:var(--sl)">${hm(busy)}</b> · idle <b>${hm(t.on - busy)}</b>`;
     $("slBusy").style.width = (100 * busy / t.on) + "%";
   }
   drawLapDay();
@@ -536,7 +543,7 @@ function drawLapDay() {
   const l = screen && screen.lap;
   $("lapTime").hidden = !l;
   if (!l) return;
-  $("lapTxt").innerHTML = `Laptop today · from the van <b style="color:var(--text)">${hm(l.van_min * 60)}</b>`
+  $("lapTxt").innerHTML = `Laptop ${rec().on} · from the van <b style="color:var(--text)">${hm(l.van_min * 60)}</b>`
     + ` · on its battery <b style="color:var(--text)">${hm(l.batt_min * 60)}</b> · no reading <b>${hm(l.none_min * 60)}</b>`;
   const all = Math.max(1, l.van_min + l.batt_min + l.none_min);
   $("lapVan").style.width = (100 * l.van_min / all) + "%";
@@ -549,13 +556,7 @@ function draw() {
   drawFlow(s); drawTanks(); drawToday(); drawInverter(s); drawMore(); drawGas();
   // how old the reading is (the relay keeps the last one if the van goes offline)
   const t = live.now && live.now.t, age = t ? (Date.now() - new Date(t.replace(" ", "T"))) / 60000 : NaN;
-  // a banner once the van has been quiet for over an hour, so old numbers are not read as live
-  const hrs = age / 60, days = Math.floor(hrs / 24);
-  $("offline").hidden = !(hrs > 1);
-  if (hrs > 1) $("offline").innerHTML = "Van offline for " + (hrs < 24 ? Math.floor(hrs) + (Math.floor(hrs) === 1 ? " hour" : " hours")
-    : days < 7 ? days + (days === 1 ? " day" : " days") : days < 14 ? "over a week" : "over " + Math.floor(days / 7) + " weeks")
-    + "<small>Everything below is its last reading, not live.</small>";
-  $("note").textContent = (t ? "Van reading " + t.slice(11) + (age > 5 ? " (van offline since then)" : "") : "") + (LOCAL ? " · " : token ? " · admin · " : " · view only · ");
+  $("note").textContent = (t ? (age > 30 ? "Last updated " + rec().date + " " + t.slice(11, 16) : "Van reading " + t.slice(11)) : "") + (LOCAL ? " · " : token ? " · admin · " : " · view only · ");
   if (LOCAL) { const a = document.createElement("a"); a.href = "history.html"; a.textContent = "95-day history"; a.style.color = "inherit"; $("note").append(a); }
   else { const a = document.createElement("a"); a.href = "#"; a.textContent = token ? "sign out" : "admin sign-in"; a.style.color = "inherit";
     a.onclick = e => { e.preventDefault(); if (token) { signOut(); } else login(true); }; $("note").append(a); }
