@@ -80,6 +80,45 @@
     .role { grid-template-columns: 44px 1fr; }
     .num { font-size: 24px; }
   }
+
+  .jump, .bar { display: none; }
+  /* phones: a sticky jump bar, a bottom action bar, no wasted left column, bigger tap targets */
+  @media (max-width: 700px) {
+    html { scroll-behavior: smooth; scroll-padding-top: 56px; }
+    body { font-size: 16px; padding-bottom: 72px; }
+    header { padding: 28px 0 26px; }
+    h1 { font-size: 36px; }
+    .lede { font-size: 17px; margin-top: 10px; }
+    .links { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 20px; }
+    .links a { text-align: center; padding: 12px 10px; font-size: 15px; }
+    .links a.main { grid-column: 1 / -1; font-size: 17px; padding: 14px; }
+    .links a:nth-child(2) { grid-column: 1 / -1; }
+    .contact { display: none; }
+    .jump { display: flex; gap: 8px; overflow-x: auto; position: sticky; top: 0; z-index: 5; background: #fff; border-bottom: 1px solid var(--line); padding: 10px 18px; scrollbar-width: none; }
+    .jump::-webkit-scrollbar { display: none; }
+    .jump a { flex: none; text-decoration: none; font-weight: 600; font-size: 15px; color: var(--accent); background: var(--accent-2); border-radius: 999px; padding: 8px 16px; }
+    .body { padding-top: 22px; padding-bottom: 28px; gap: 8px; }
+    .role, .role:first-child { display: grid; grid-template-columns: auto 1fr; gap: 0 10px; align-items: center; padding: 22px 0; }
+    .role > div:last-child { display: contents; }
+    .role > div:last-child > * { grid-column: 1 / -1; }
+    .role > div:last-child > h2 { grid-column: 2; grid-row: 1; }
+    .role > .num { grid-row: 1; }
+    .role:first-child { padding-top: 0; }
+    .num { display: inline-block; font-size: 15px; margin-right: 8px; background: var(--accent); color: #fff; border-radius: 6px; padding: 4px 7px 3px; }
+    h2 { font-size: 28px; }
+    .promise { font-size: 17px; margin: 10px 0 12px; color: var(--ink); }
+    li { padding-left: 20px; margin-top: 10px; }
+    .agents { margin-left: 4px; }
+    .ba div { padding: 12px 14px; }
+    aside { padding: 20px 18px; margin-top: 8px; }
+    .block:first-child .stats, aside .block:first-child { display: block; }
+    .stat { display: grid; grid-template-columns: 112px 1fr; gap: 12px; align-items: baseline; }
+    .stat .v { font-size: 20px; }
+    .chips span { padding: 6px 12px; font-size: 14px; }
+    .bar { display: grid; grid-template-columns: 1fr 1fr 1.3fr; gap: 8px; position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; background: rgba(255,255,255,.96); border-top: 1px solid var(--line); padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); }
+    .bar a { text-align: center; text-decoration: none; font-weight: 600; font-size: 16px; padding: 12px 6px; border-radius: 999px; border: 1px solid var(--line); color: var(--ink); }
+    .bar a.main { background: var(--accent); border-color: var(--accent); color: #fff; }
+  }
 </style>
 </head>
 <body>
@@ -99,10 +138,12 @@
   </div>
 </header>
 
+<nav class="jump" aria-label="Jump to a role"><a href="#ai">AI lead</a><a href="#systems">Systems</a><a href="#software">Software</a><a href="#web">Web</a></nav>
+
 <div class="wrap body">
   <main>
 
-    <section class="role">
+    <section class="role" id="ai">
       <div class="num">01</div>
       <div>
         <h2>AI lead</h2>
@@ -127,7 +168,7 @@
       </div>
     </section>
 
-    <section class="role">
+    <section class="role" id="systems">
       <div class="num">02</div>
       <div>
         <h2>Systems engineer</h2>
@@ -140,7 +181,7 @@
       </div>
     </section>
 
-    <section class="role">
+    <section class="role" id="software">
       <div class="num">03</div>
       <div>
         <h2>Software engineer</h2>
@@ -153,7 +194,7 @@
       </div>
     </section>
 
-    <section class="role">
+    <section class="role" id="web">
       <div class="num">04</div>
       <div>
         <h2>Web developer</h2>
@@ -195,6 +236,8 @@
     <div class="terms"><b>Terms</b>Hourly and fully remote. Retainers and longer contracts priced to fit your company.</div>
   </aside>
 </div>
+
+<div class="bar"><a href="mailto:emile.bragard@gmail.com">Email</a><a href="tel:+14246530667">Call</a><a class="main" href="emile-bragard-resume.pdf">Resume</a></div>
 
 <footer>
   <div class="wrap"><a href="/">emile.pink</a></div>
