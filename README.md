@@ -11,7 +11,8 @@ My personal site. Plain HTML with no build step. GitHub Pages serves the `main` 
 - `stickers/`: sticker of the month images, named `YYYY-MM.webp`.
 - `wall-stickers/`: the draggable stickers.
 - `projects/van-data/`: the page about my van data project.
-- `van-electrical/`: live power readings from my van, view only. They update only while the van's Starlink is on.
+- `projects/van-data/live/`: live power readings from my van, view only. They update only while the van's Starlink is on.
+- `van-electrical/`: forwards the old address to `projects/van-data/live/`.
 - `favicon.png` and `CNAME`.
 
 ## Updating
