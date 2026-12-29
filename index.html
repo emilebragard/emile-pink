@@ -238,7 +238,7 @@ html.mapview{overflow:hidden}.mapview body{visibility:hidden;transform:none}.map
     </article>
 
     <article class="post" id="moab" data-at="-109.55,38.57" data-cover="adventures/moab-canyon-sunset.webp">
-      <div class="head"><h2>Moab</h2><p class="when"><svg viewBox="0 0 48 48" role="img" aria-label="nearly full, growing"><circle cx="24" cy="24" r="20" fill="#5a17b8"/><path d="M24 4A20 20 0 0 1 24 44A14.1 20 0 0 1 24 4Z" fill="#fff3d6"/><g fill="#2a0838" opacity=".16"><circle cx="31" cy="17" r="4"/><circle cx="33" cy="30" r="2.6"/><circle cx="17" cy="28" r="4.6"/><circle cx="19" cy="14" r="2.4"/></g><circle cx="24" cy="24" r="20" fill="none" stroke="#2a0838" stroke-width="3"/></svg>late November</p></div>
+      <div class="head"><h2>Moab</h2><p class="when"><svg viewBox="0 0 48 48" role="img" aria-label="nearly full, growing"><circle cx="24" cy="24" r="20" fill="#5a17b8"/><path d="M24 4A20 20 0 0 1 24 44A14.1 20 0 0 1 24 4Z" fill="#fff3d6"/><g fill="#2a0838" opacity=".16"><circle cx="31" cy="17" r="4"/><circle cx="33" cy="30" r="2.6"/><circle cx="17" cy="28" r="4.6"/><circle cx="19" cy="14" r="2.4"/></g><circle cx="24" cy="24" r="20" fill="none" stroke="#2a0838" stroke-width="3"/></svg>mid - late November</p></div>
       <div class="photos">
         <img style="--r:0.750" src="adventures/moab-slot.webp" width="1200" height="1600" loading="lazy" alt="People walking through a narrow, tall slot canyon toward light at the far end.">
         <video style="--r:0.5625" src="adventures/moab-slot-trees.mp4" poster="adventures/moab-slot-trees.webp" width="720" height="1280" muted loop playsinline controls preload="metadata" data-silent aria-label="Looking out of a dark slot canyon to yellow trees and red rock."></video>
@@ -922,7 +922,7 @@ html.mapview{overflow:hidden}.mapview body{visibility:hidden;transform:none}.map
     map.once('load', replace); document.fonts.ready.then(replace);
     // The trip by road, first stop to last, with arrows pointing the way it went. North to Squamish is purple; the way back south from Squamish is orange. The line is in map/route.json and follows highways between areas and towns only.
     const styled = new Promise(ok => map.once('style.load', ok)), road = async () => {
-      const data = await fetch('map/route.json').then(a => { if (!a.ok) throw a; return a.json(); });
+      const data = await fetch('map/route.json', { cache: 'no-cache' }).then(a => { if (!a.ok) throw a; return a.json(); });
       await styled;
       const c = Object.assign(document.createElement('canvas'), { width: 40, height: 40 }), g = c.getContext('2d');
       g.lineWidth = 5; g.lineJoin = 'round'; g.strokeStyle = '#2a0838'; g.fillStyle = '#fff3e8';
