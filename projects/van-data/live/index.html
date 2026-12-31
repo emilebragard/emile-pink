@@ -245,10 +245,11 @@ function state() {
     ac: Math.max(0, num(n.ac) || 0), sl: num(n.sl), mode: n.mode, auto: !!n.auto,
     lap: live && live.lap ? live.lap : null};   // laptop's latest reading (van-logger.py), null = none for 20 min
   s.invOn = s.mode === "Inverter only" || s.mode === "On";
-  // what the AC is used for, by the collector's watt bands (water heater ~775 W, kettle ~1,135 W, vacuum)
+  // what the AC is used for, by the collector's watt bands (water heater ~775 W, kettle ~1,135 W, vacuum ~590 W)
   const band = acBand(s.ac);
-  s.heater = band && band[0] === "heat" ? s.ac : 0;
-  s.appl = band && band[0] !== "heat" ? {k: band[0], name: band[1], w: s.ac} : null;
+  const both = band && band[0] === "heat+vacuum";   // water heater + vacuum: 770 W to the heater, the rest to the vacuum
+  s.heater = band && band[0] === "heat" ? s.ac : both ? 770 : 0;
+  s.appl = both ? {k: "vacuum", name: "Vacuum", w: s.ac - 770} : band && band[0] !== "heat" ? {k: band[0], name: band[1], w: s.ac} : null;
   s.otherAc = band ? 0 : s.ac;
   s.hold = live && live.hold;
   s.sw = tapped || (s.hold ? (s.hold.mode === "on" ? "On" : "Off") : s.auto ? "Auto" : s.invOn ? "On" : s.mode === "Off" ? "Off" : "");
@@ -360,7 +361,7 @@ function drawTanks() {
 }
 
 // ---- today ----
-const AC_BANDS = [["heat", "Water heater", 650, 950], ["kettle", "Kettle", 950, 1350], ["vacuum", "Vacuum", 1350, 2500]];
+const AC_BANDS = [["vacuum", "Vacuum", 450, 650], ["heat", "Water heater", 650, 950], ["kettle", "Kettle", 950, 1300], ["heat+vacuum", "Water heater + vacuum", 1300, 1450]];
 function acBand(w) { for (const b of (live && live.ac_bands) || AC_BANDS) if (w >= b[2] && w < b[3]) return b; return null; }
 // one slot's use split, battery side (W): AC out + ~10% inverter loss, by what the AC ran. Slots from before
 // 2026-12-07 have no split (s[8] null): all their AC was the water heater.
